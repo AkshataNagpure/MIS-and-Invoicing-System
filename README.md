@@ -4,6 +4,25 @@ The MIS and Invoicing System is a full-stack internship project for management i
 
 The invoicing modules are not part of this implementation.
 
+## Live Deployment
+
+- **Frontend Application:** https://mis-and-invoicing-system-lake.vercel.app
+- **Backend API:** https://codeb-mis-backend.onrender.com
+- **API Base URL:** https://codeb-mis-backend.onrender.com/api
+- **Backend Health Check:** https://codeb-mis-backend.onrender.com/api/health
+
+### Application Pages
+
+- Login: https://mis-and-invoicing-system-lake.vercel.app/login
+- Registration: https://mis-and-invoicing-system-lake.vercel.app/register
+- Email Verification: https://mis-and-invoicing-system-lake.vercel.app/verify-email
+- Forgot Password: https://mis-and-invoicing-system-lake.vercel.app/forgot-password
+- Reset Password: https://mis-and-invoicing-system-lake.vercel.app/reset-password
+- Admin Dashboard: https://mis-and-invoicing-system-lake.vercel.app/admin
+- Sales Person Dashboard: https://mis-and-invoicing-system-lake.vercel.app/sales
+
+**Note:** Dashboard pages require authentication. Verification and reset-password pages require valid tokens.
+
 ## Technology
 
 ### Backend
@@ -16,7 +35,7 @@ The invoicing modules are not part of this implementation.
 - Bean Validation
 - JJWT
 - BCrypt
-- Spring Boot Mail
+- Brevo Transactional Email API (Spring RestClient)
 - Maven
 - MySQL
 

@@ -1,252 +1,312 @@
-# MIS and Invoicing System End-User Guide
+# MIS and Invoicing System (CodeB)
+## Live Deployment
 
-## 1. Introduction
+- **Frontend Application:** https://mis-and-invoicing-system-lake.vercel.app
+- **Backend API:** https://codeb-mis-backend.onrender.com
+- **API Base URL:** https://codeb-mis-backend.onrender.com/api
+- **Backend Health Check:** https://codeb-mis-backend.onrender.com/api/health
 
-The MIS and Invoicing System is used for secure, role-based access to organizational information and future invoicing features.
+### Application Pages
 
-The authentication module allows users to:
+- Login: https://mis-and-invoicing-system-lake.vercel.app/login
+- Registration: https://mis-and-invoicing-system-lake.vercel.app/register
+- Email Verification: https://mis-and-invoicing-system-lake.vercel.app/verify-email
+- Forgot Password: https://mis-and-invoicing-system-lake.vercel.app/forgot-password
+- Reset Password: https://mis-and-invoicing-system-lake.vercel.app/reset-password
+- Admin Dashboard: https://mis-and-invoicing-system-lake.vercel.app/admin
+- Sales Person Dashboard: https://mis-and-invoicing-system-lake.vercel.app/sales
 
-- register as Sales Persons
-- verify their email address
-- sign in securely
-- reset forgotten passwords
-- use role-specific dashboards
-- sign out manually or automatically
+**Note:** Dashboard pages require authentication. Verification and reset-password pages require valid tokens.
+## 1. Cover Page / Project Information
 
-This guide covers current authentication and dashboard functionality. Invoicing modules are outside this implementation.
-
-## 2. System requirements
-
-- a current Google Chrome, Microsoft Edge, or Firefox browser
-- internet access to the deployed application
-- a working email address for registration verification
-- access to an administrator for account activation or support
-
-For local use, the operator may also need Java 21, MySQL, Node.js, and the project environment variables.
-
-## 3. Opening the application
-
-Open the application URL supplied by the administrator. Common local pages are:
-
-| Page | Local URL |
+| Item | Information |
 | --- | --- |
-| Login | `http://localhost:5173/login` |
-| Registration | `http://localhost:5173/register` |
-| Forgot password | `http://localhost:5173/forgot-password` |
-| Email verification | `http://localhost:5173/verify-email` |
-| Admin dashboard | `http://localhost:5173/admin/dashboard` |
-| Sales dashboard | `http://localhost:5173/sales/dashboard` |
+| Project | MIS and Invoicing System (CodeB) |
+| Document | End-User Guide |
+| For | Administrators and Sales Persons |
+| Version | 1.0 |
+| Last updated | December 26, 2026 |
 
-Screenshot placeholder:
+This guide covers the features currently available in the application. Screenshot locations below are placeholders; replace them with genuine screenshots captured from the running application.
 
-![MIS and Invoicing System login page](screenshots/login-placeholder.png)
+---
 
-## 4. Registration
+## Table of Contents
 
-1. Open the **Create an account** link.
-2. Enter your full name.
-3. Enter a valid email address.
-4. Enter a password that:
-   - is 8–72 characters
-   - contains an uppercase letter
-   - contains a lowercase letter
-   - contains a number
-   - contains a symbol
-5. Enter the same password in **Confirm password**.
-6. Select **Create account**.
+1. [Cover Page / Project Information](#1-cover-page--project-information)
+2. [Introduction](#2-introduction)
+3. [Purpose of the Application](#3-purpose-of-the-application)
+4. [System Requirements](#4-system-requirements)
+5. [How to Access the Application](#5-how-to-access-the-application)
+6. [User Registration](#6-user-registration)
+7. [Email Verification](#7-email-verification)
+8. [Resend Verification Email](#8-resend-verification-email)
+9. [User Login](#9-user-login)
+10. [Forgot Password](#10-forgot-password)
+11. [Reset Password](#11-reset-password)
+12. [Admin Dashboard](#12-admin-dashboard)
+13. [Admin User Management](#13-admin-user-management)
+14. [Sales Person Dashboard](#14-sales-person-dashboard)
+15. [Role-Based Access Control](#15-role-based-access-control)
+16. [Logout](#16-logout)
+17. [Session Management / Timeout](#17-session-management--timeout)
+18. [Error Messages and Troubleshooting](#18-error-messages-and-troubleshooting)
+19. [Security Guidelines](#19-security-guidelines)
+20. [Demo Login Credentials](#20-demo-login-credentials)
+21. [Support Information](#21-support-information)
 
-Public registration creates a `SALES_PERSON` account. The account begins unverified and cannot sign in until email verification succeeds.
+---
 
-Screenshot placeholder:
+## 2. Introduction
 
-![Registration form](screenshots/register-placeholder.png)
+The MIS and Invoicing System (CodeB) currently provides account registration, email verification, sign-in, password recovery, and role-specific dashboards. It gives Administrators tools to review and manage Sales Person accounts.
 
-## 5. Email verification
+The invoicing, customer, and transaction workflows are not currently available. The Sales Person dashboard includes an overview of planned sales areas, but those areas are not working invoicing or customer-management features.
 
-After registration:
+## 3. Purpose of the Application
 
-1. Open the verification email sent through Brevo.
-2. Open the link to `/verify-email?token=<token>`.
-3. Wait for the confirmation message.
+The application provides a controlled way for authorized users to:
+
+- Create and verify a Sales Person account.
+- Sign in and reach the dashboard allowed for their role.
+- Recover access if they forget their password.
+- Allow Administrators to view Sales Person account totals and activate or deactivate Sales Person accounts.
+
+Public registration does not create Administrator accounts. Administrator access is provisioned separately by an authorized system operator.
+
+## 4. System Requirements
+
+- A current version of Google Chrome, Microsoft Edge, Firefox, or another modern browser.
+- An internet connection to open the hosted application.
+- A working email inbox that can receive verification and password-reset messages.
+- A registered account that is active and, for public registrations, email-verified.
+
+The interface is responsive and can be used on desktop and mobile screen sizes. A system administrator may provide additional organization-specific requirements.
+
+## 5. How to Access the Application
+
+Open the configured production website:
+
+**[Open MIS and Invoicing System](https://mis-and-invoicing-system-lake.vercel.app)**
+
+If this address is unavailable, contact the system administrator for the current application link. Use only a link confirmed by your organization.
+
+The main pages are:
+
+| Page | Purpose |
+| --- | --- |
+| Login | Sign in to an existing account |
+| Registration | Create a Sales Person account |
+| Forgot password | Request a password-reset email |
+| Email verification | Verify an account or request another verification email |
+| Reset password | Set a new password from a valid reset link |
+| Admin dashboard | Review Sales Person totals and recent registrations |
+| Sales Person dashboard | View your profile and the sales-area overview |
+
+## 6. User Registration
+
+Public registration creates an **ACTIVE Sales Person account**. It does not create an Administrator account.
+
+1. Open the application and select **Create an account**.
+2. Enter your full name and email address.
+3. Choose a password that:
+   - is 8 to 72 characters long;
+   - contains uppercase and lowercase letters;
+   - contains a number and a symbol; and
+   - contains no spaces.
+4. Enter the same password in **Confirm password**.
+5. Select **Create account**.
+6. Wait for the confirmation message and check the inbox for the email address you entered.
+
+**Expected result:** The application confirms the registration and instructs you to verify your email before signing in. If the email address is already registered, the application reports that the account already exists; use Login or Forgot password instead.
+
+![Screenshot placeholder — capture the actual Registration page and insert it at screenshots/register-page.png](screenshots/register-page.png)
+
+## 7. Email Verification
+
+Publicly registered users must verify their email before they can sign in. Verification links normally expire after 24 hours and can be used once.
+
+1. Open the verification email from the MIS and Invoicing System.
+2. Select its verification link. It opens the Email Verification page and checks the link automatically.
+3. Wait for the success message.
 4. Select **Continue to sign in**.
 
-Verification links expire and are single-use. If no email arrives:
+**Expected result:** The page confirms that your email address was verified. You can then sign in.
 
-- check the spam or junk folder
-- confirm the email address was entered correctly
-- ask the administrator to confirm Brevo email configuration
-- open `/verify-email` and use **Request verification link** to resend
+If the link reports that it is invalid or expired, use the verification page to request another email. Do not forward or share the verification link.
 
-Screenshot placeholder:
+![Screenshot placeholder — capture the actual Email Verification page and insert it at screenshots/email-verification-page.png](screenshots/email-verification-page.png)
 
-![Email verification page](screenshots/verify-email-placeholder.png)
+## 8. Resend Verification Email
 
-## 6. Login
+Use this option if the original verification email did not arrive or the link expired.
+
+1. Open the **Email Verification** page from the application.
+2. Enter the email address used during registration.
+3. Select **Request verification link**.
+4. Check your inbox and spam/junk folder for a new message.
+5. Open the newest verification email and follow its link.
+
+**Expected result:** The page displays a general confirmation message. For privacy, it does not tell you whether an account exists or whether it is already verified. Only the newest valid link should be used.
+
+The same Email Verification page screenshot above may be used for this section; capture a separate screenshot if the resend form is shown more clearly.
+
+## 9. User Login
 
 1. Open the Login page.
-2. Enter the registered email address.
-3. Enter the password.
-4. Select **Sign in**.
+2. Enter your registered email address and password.
+3. Select **Sign in**.
+4. If the sign-in succeeds, the application opens the dashboard associated with your role:
+   - **ADMIN** opens the Admin Dashboard.
+   - **SALES_PERSON** opens the Sales Person Dashboard.
 
-An administrator is directed to the Admin Dashboard. A Sales Person is directed to the Sales Dashboard.
+**Expected result:** You see your role-specific dashboard. An unverified or inactive account cannot sign in. If your account is unverified, complete email verification; if it is inactive, contact an Administrator.
 
-You cannot sign in if:
+![Screenshot placeholder — capture the actual Login page and insert it at screenshots/login-page.png](screenshots/login-page.png)
 
-- the email or password is incorrect
-- the account is inactive
-- the email address is not verified
+## 10. Forgot Password
 
-Screenshot placeholder:
-
-![Login form](screenshots/login-form-placeholder.png)
-
-## 7. Forgot password
-
-1. Open **Forgot password?** from the Login page.
-2. Enter the account email.
+1. On the Login page, select **Forgot password?**.
+2. Enter the email address associated with your account.
 3. Select **Send reset link**.
+4. Check your inbox and spam/junk folder.
 
-The response does not confirm whether the email belongs to a registered account.
+**Expected result:** The page shows a general confirmation that instructions will be sent if an account exists. This message is the same for registered and unregistered email addresses.
 
-When Brevo is configured, the registered user receives a reset link by email. Open it before it expires. Reset links are not printed in backend logs.
+When the email arrives, use its link promptly. A reset link normally expires after 15 minutes and can be used once.
 
-Screenshot placeholder:
+![Screenshot placeholder — capture the actual Forgot Password page and insert it at screenshots/forgot-password-page.png](screenshots/forgot-password-page.png)
 
-![Forgot password form](screenshots/forgot-password-placeholder.png)
+## 11. Reset Password
 
-## 8. Reset password
-
-1. Open the reset link.
-2. Enter a new strong password.
-3. Enter the password again.
+1. Open the password-reset link from the email.
+2. Enter a new password that meets the password requirements shown on the page.
+3. Enter the same password in **Confirm new password**.
 4. Select **Reset password**.
-5. Sign in with the new password.
+5. After the success message, select **Sign in** and use the new password.
 
-The link expires after 15 minutes by default and cannot be reused. If it is invalid or expired, request another reset link.
+**Expected result:** The new password is saved. The reset link cannot be used again. If it has expired or was already used, return to Forgot password and request a new link.
 
-Screenshot placeholder:
+![Screenshot placeholder — capture the actual Reset Password page and insert it at screenshots/reset-password-page.png](screenshots/reset-password-page.png)
 
-![Reset password form](screenshots/reset-password-placeholder.png)
+## 12. Admin Dashboard
 
-## 9. Admin dashboard
+The Admin Dashboard presents account information for **Sales Person accounts only**:
 
-Administrators can:
+- **Total users:** all Sales Person accounts, including active and inactive accounts.
+- **Active users:** Sales Person accounts currently allowed to sign in.
+- **Inactive users:** Sales Person accounts that cannot sign in.
+- **Recently registered users:** up to five of the newest Sales Person registrations, with their name, email, and role.
+- The dashboard includes a **User management — Sales Persons** table.
 
-- view total Sales Person accounts
-- view active Sales Person accounts
-- view inactive Sales Person accounts
-- view recent Sales Person registrations
-- view the Sales Person user-management table
-- activate or deactivate Sales Person accounts
+Administrator accounts are excluded from these counts, recent registrations, and the Sales Person management table. The dashboard does not display invoicing or transaction reports.
 
-Administrator accounts are not displayed in Sales Person User Management. Administrator accounts cannot be modified through this table.
+![Screenshot placeholder — capture the actual Admin Dashboard summary and recent registrations, then insert it at screenshots/admin-dashboard.png](screenshots/admin-dashboard.png)
 
-You cannot deactivate your own account.
+## 13. Admin User Management
 
-Screenshot placeholder:
+The **User management — Sales Persons** table displays each Sales Person's name, email address, account status, email-verification state, and an available status action.
 
-![Admin dashboard](screenshots/admin-dashboard-placeholder.png)
+To change a Sales Person's account status:
 
-## 10. User activation and deactivation
+1. Open the Admin Dashboard and find the **User management — Sales Persons** table.
+2. Locate the Sales Person by name or email.
+3. Check the current status and verification state.
+4. Select **Deactivate** to make an active account inactive, or **Activate** to restore an inactive account.
+5. Confirm the updated status shown in the table.
 
-In **User management — Sales Persons**:
+**Expected result:** An inactive Sales Person can no longer sign in. Activating the account restores the ability to sign in, provided the email is verified.
 
-1. Locate the Sales Person.
-2. Select **Deactivate** to make the account inactive.
-3. Select **Activate** to restore access.
+Administrators can change Sales Person account status only. The table does not provide account deletion, role changes, password changes, or management of Administrator accounts. An Administrator cannot deactivate their own account through this feature.
 
-An inactive account cannot sign in. Dashboard data does not include the administrator account in user totals.
+![Screenshot placeholder — capture the actual Admin User Management table and insert it at screenshots/admin-user-management.png](screenshots/admin-user-management.png)
 
-## 11. Sales Person dashboard
+## 14. Sales Person Dashboard
 
-Sales Persons can view:
+The Sales Person Dashboard currently provides:
 
-- a personalized welcome
-- full name
-- email address
-- role
-- account status
-- the future sales module overview
+- A personalized welcome using the signed-in user's name.
+- Profile information: name, email address, role, and account status.
+- A **Sales module overview** showing planned sales-management and customer-activity areas.
 
-Sales Persons cannot manage other users or open Admin Dashboard controls.
+The overview cards are informational. Customer management, sales transactions, and invoicing workflows are not implemented and cannot be performed from this dashboard.
 
-Screenshot placeholder:
+![Screenshot placeholder — capture the actual Sales Person Dashboard and insert it at screenshots/sales-person-dashboard.png](screenshots/sales-person-dashboard.png)
 
-![Sales dashboard](screenshots/sales-dashboard-placeholder.png)
+## 15. Role-Based Access Control
 
-## 12. Role-based access
-
-| Account | Available access |
+| Role | Current access |
 | --- | --- |
-| `ADMIN` | Admin dashboard, user management, and sales API/profile access |
-| `SALES_PERSON` | Sales dashboard and authorized sales APIs |
+| **ADMIN** | Admin Dashboard, Sales Person account totals and recent registrations, Sales Person account activation/deactivation, and the Sales profile/dashboard view |
+| **SALES_PERSON** | Sales Person Dashboard and own profile information; no access to Admin-only management features |
 
-Opening an unauthorized page displays an Access Denied page. Backend APIs independently enforce the same role restrictions.
+The application restricts access both when opening protected pages and when requesting protected information. If you are not signed in, the application asks you to sign in. If your role is not permitted to open a page, it shows **Access denied**. Do not attempt to use another person's account or access.
 
-## 13. Logout
+![Screenshot placeholder — capture the actual Unauthorized Access page and insert it at screenshots/unauthorized-access-page.png](screenshots/unauthorized-access-page.png)
 
-Select **Logout** in the dashboard header.
+## 16. Logout
 
-Logout clears the current browser JWT and returns to the Login page.
+1. Select **Logout** in the dashboard header.
+2. Confirm that the application returns you to the Login page.
 
-Automatic logout also occurs after:
+**Expected result:** Your current sign-in is cleared from the browser session. Always log out when using a shared or public device.
 
-- JWT expiration
-- inactivity for the configured timeout, normally 15 minutes
+## 17. Session Management / Timeout
 
-## 14. Session and security behavior
+The application automatically ends a signed-in session after a period without activity or when the sign-in token expires. The normal inactivity limit is **15 minutes**. The token lifetime is **one hour by default**; the system operator may configure a different value.
 
-The MIS and Invoicing System provides:
+If you are returned to Login while working, sign in again. Save any work before leaving the application idle. The current system is focused on authentication and dashboards and does not provide invoicing or transaction work that can be saved.
 
-- BCrypt password hashing
-- signed, expiring JWT authentication
-- database-loaded user roles
-- protected React routes
-- backend role authorization
-- email verification
-- random, expiring, single-use reset and verification tokens
-- hashed token storage
-- inactive-account rejection
-- generic account-recovery responses
-- no password or password-hash response values
-- no reset or verification token values in normal API responses
+## 18. Error Messages and Troubleshooting
 
-Do not share login passwords, verification links, reset links, or JWTs.
-
-## 15. Troubleshooting
-
-| Problem | Resolution |
+| What you see | What to do |
 | --- | --- |
-| The Login page cannot connect | Confirm the backend is running on port 8080 |
-| HTTP 503 | Check MySQL, JWT, or Brevo API configuration |
-| Invalid credentials | Recheck email and password |
-| Email verification required | Complete verification or resend a link |
-| Account inactive | Ask an administrator to activate it |
-| Verification email missing | Check spam, verified sender configuration, Brevo API settings, and backend logs |
-| Reset email missing | Check spam and Brevo configuration |
-| Reset link expired | Request another password reset |
-| Reset link already used | Request a fresh link |
-| Access denied | Your role does not permit that page or operation |
-| Dashboard cannot load | Confirm login and `/api/health` |
-| Session ended unexpectedly | Sign in again; inactivity or JWT expiry may have ended it |
+| Email or password is incorrect | Check the email spelling and password. If necessary, request a password reset. |
+| Email verification is required | Open the verification email or request a new verification link. |
+| Verification link is invalid or expired | Request a new verification email and use the newest link. |
+| Passwords do not match | Enter the same password in both password fields. |
+| Password does not meet the requirements | Use 8–72 non-space characters, including uppercase and lowercase letters, a number, and a symbol. |
+| Account is inactive | Ask an Administrator to activate your Sales Person account. |
+| Email address is already registered | Return to Login or use Forgot password. |
+| No verification or reset email arrives | Check the email address and spam/junk folder. If it remains missing, contact the system administrator. |
+| Email service is temporarily unavailable | Wait and retry. If the problem continues, contact the system administrator. |
+| Access denied | Sign in with an account whose role is allowed to use that page, or ask the administrator for help. |
+| Session ended unexpectedly | Sign in again. The session may have timed out due to inactivity or token expiration. |
+| Page not found or website unavailable | Confirm that you are using the application link supplied by your organization. If the issue continues, contact support. |
+| Dashboard information does not load | Refresh the page and sign in again. If it continues, report the issue to the system administrator. |
 
-Health check:
+When reporting a problem, include the page name, the message shown, and the approximate time it happened. Do not send passwords, email links, verification/reset tokens, or other sign-in information.
 
-```powershell
-Invoke-RestMethod http://localhost:8080/api/health
-```
+## 19. Security Guidelines
 
-## 16. Support information
+- Use a unique password that you do not use for another service.
+- Do not share your password, verification link, password-reset link, or signed-in device.
+- Use only the application link confirmed by your organization.
+- Check the destination before entering your password.
+- Log out on shared devices.
+- Do not open or forward unexpected verification or password-reset messages.
+- Contact the system administrator if you receive an account email you did not request.
 
-For account support, contact the system administrator. Provide:
+## 20. Demo Login Credentials
 
-- the email address associated with the account
-- the page where the issue occurred
-- the error message
-- the approximate time
+The placeholders below are intentional. Replace them only after the project owner confirms that dedicated demonstration accounts exist and approves sharing their credentials. These accounts are for **demonstration and evaluation only**, not for production work. Do not enter production passwords in this document.
 
-Do not send passwords, JWTs, reset tokens, verification tokens, or database credentials.
+### Admin Demo Account
 
-## 17. Conclusion
+- **Role:** ADMIN
+- **Email:** `[akshatanagpure200@gmail.com]`
+- **Password:** `[Akshata@1234]`
 
-The MIS and Invoicing System authentication module provides secure registration, login, email verification, password recovery, role-based dashboards, account status management, and protected session behavior. Future project phases can add invoicing, customer, and sales transaction modules.
+### Sales Person Demo Account
+
+- **Role:** SALES_PERSON
+- **Email:** `[rameshwarinagpure1204@gmail.com]`
+- **Password:** `[Rameshwari@123456789]`
+
+## 21. Support Information
+
+No end-user support email address or phone number is configured in the project documentation. For help, contact your organization's system administrator:
+
+- **Support contact:** `[SYSTEM_ADMINISTRATOR_OR_SUPPORT_CONTACT]`
+
+When contacting support, provide your account email, the page where the issue occurred, the error message, and the approximate time. Never include your password, verification or reset link, token, or any secret information.
