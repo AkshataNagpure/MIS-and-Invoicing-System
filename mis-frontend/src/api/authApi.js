@@ -1,0 +1,76 @@
+import axios from 'axios'
+
+const apiClient = axios.create({
+  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
+  headers: {
+    'Content-Type': 'application/json',
+  },
+})
+
+let accessToken = null
+
+apiClient.interceptors.request.use((config) => {
+  if (accessToken) {
+    config.headers.Authorization = `Bearer ${accessToken}`
+  }
+  return config
+})
+
+export async function registerUser(registration) {
+  const response = await apiClient.post('/auth/register', registration)
+  return response.data
+}
+
+export async function loginUser(credentials) {
+  const response = await apiClient.post('/auth/login', credentials)
+  accessToken = response.data.token
+  return response.data
+}
+
+export async function requestPasswordReset(email) {
+  const response = await apiClient.post('/auth/forgot-password', { email })
+  return response.data
+}
+
+export async function resetPassword(resetRequest) {
+  const response = await apiClient.post('/auth/reset-password', resetRequest)
+  return response.data
+}
+
+export async function verifyEmail(token) {
+  const response = await apiClient.post('/auth/verify-email', { token })
+  return response.data
+}
+
+export async function resendEmailVerification(email) {
+  const response = await apiClient.post('/auth/resend-verification', { email })
+  return response.data
+}
+
+export async function getAdminDashboard() {
+  const response = await apiClient.get('/admin/dashboard')
+  return response.data
+}
+
+export async function getAdminUsers() {
+  const response = await apiClient.get('/admin/users')
+  return response.data
+}
+
+export async function updateUserStatus(userId, status) {
+  const response = await apiClient.patch(`/admin/users/${userId}/status`, { status })
+  return response.data
+}
+
+export async function getSalesProfile() {
+  const response = await apiClient.get('/sales/profile')
+  return response.data
+}
+
+export function getAccessToken() {
+  return accessToken
+}
+
+export function clearAccessToken() {
+  accessToken = null
+}
