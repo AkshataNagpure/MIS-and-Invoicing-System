@@ -8,6 +8,7 @@ import java.util.Date;
 import java.util.HexFormat;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -95,6 +96,35 @@ class MisBackendApplicationTests {
 	void nonHealthRoutesRemainDeniedUntilAuthenticationIsImplemented() throws Exception {
 		mockMvc.perform(get("/api/private"))
 				.andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void corsAllowsConfiguredVercelOriginAndRequiredPreflightHeaders() throws Exception {
+		mockMvc.perform(options("/api/auth/login")
+				.header("Origin", "https://mis-and-invoicing-system-lake.vercel.app")
+				.header("Access-Control-Request-Method", "POST")
+				.header("Access-Control-Request-Headers", "authorization,content-type"))
+				.andExpect(status().isOk())
+				.andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+						.header().string(
+								"Access-Control-Allow-Origin",
+								"https://mis-and-invoicing-system-lake.vercel.app"))
+				.andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+						.header().string("Access-Control-Allow-Credentials", org.hamcrest.Matchers.nullValue()))
+				.andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+						.header().string(
+								"Access-Control-Allow-Methods",
+								org.hamcrest.Matchers.containsString("PATCH")));
+	}
+
+	@Test
+	void corsRejectsOtherOrigins() throws Exception {
+		mockMvc.perform(options("/api/auth/login")
+				.header("Origin", "https://unapproved.example.com")
+				.header("Access-Control-Request-Method", "POST"))
+				.andExpect(status().isForbidden())
+				.andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+						.header().doesNotExist("Access-Control-Allow-Origin"));
 	}
 
 	@Test
