@@ -1,102 +1,130 @@
 package com.codeb.mis.auth.email;
 
+import java.util.List;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
-import org.springframework.mail.MailException;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class EmailDeliveryService {
 
     private static final Logger logger = LoggerFactory.getLogger(EmailDeliveryService.class);
+    private static final String BREVO_EMAIL_ENDPOINT = "https://api.brevo.com/v3/smtp/email";
 
-    private final JavaMailSender mailSender;
-    private final String smtpHost;
-    private final String fromAddress;
+    private final RestClient restClient;
+    private final String apiKey;
+    private final String fromEmail;
+    private final String fromName;
 
     public EmailDeliveryService(
-            JavaMailSender mailSender,
-            @Value("${spring.mail.host:}") String smtpHost,
-            @Value("${app.mail.from:}") String fromAddress) {
-        this.mailSender = mailSender;
-        this.smtpHost = smtpHost;
-        this.fromAddress = fromAddress;
+            RestClient brevoRestClient,
+            @Value("${app.brevo.api-key:}") String apiKey,
+            @Value("${app.brevo.from-email:}") String fromEmail,
+            @Value("${app.brevo.from-name:MIS and Invoicing System}") String fromName) {
+        this.restClient = brevoRestClient;
+        this.apiKey = apiKey;
+        this.fromEmail = fromEmail;
+        this.fromName = fromName;
     }
 
     public void sendPasswordResetLink(
             String recipient,
             String recipientName,
-            String resetLink,
-            boolean developmentFallbackAllowed) {
+            String resetLink) {
         send(
                 recipient,
+                recipientName,
                 "Reset your MIS and Invoicing System password",
                 """
-                Hello %s,
-
-                Use this secure link to reset your MIS and Invoicing System password:
-                %s
-
-                This link expires soon and can be used once.
-                If you did not request this change, ignore this email.
-                """.formatted(recipientName, resetLink),
-                developmentFallbackAllowed);
+                <html><body>
+                <p>Hello %s,</p>
+                <p>Use this secure link to reset your MIS and Invoicing System password:
+                <a href="%s">Reset your password</a></p>
+                <p>This link expires soon and can be used once.</p>
+                <p>If you did not request this change, ignore this email.</p>
+                </body></html>
+                """.formatted(escapeHtml(recipientName), escapeHtml(resetLink)));
     }
 
     public void sendEmailVerificationLink(
             String recipient,
             String recipientName,
-            String verificationLink,
-            boolean developmentFallbackAllowed) {
+            String verificationLink) {
         send(
                 recipient,
+                recipientName,
                 "Verify your MIS and Invoicing System email address",
                 """
-                Hello %s,
-
-                Verify your MIS and Invoicing System email address using this link:
-                %s
-
-                This link expires soon and can be used once.
-                """.formatted(recipientName, verificationLink),
-                developmentFallbackAllowed);
+                <html><body>
+                <p>Hello %s,</p>
+                <p>Verify your MIS and Invoicing System email address using this link:
+                <a href="%s">Verify email address</a></p>
+                <p>This link expires soon and can be used once.</p>
+                </body></html>
+                """.formatted(escapeHtml(recipientName), escapeHtml(verificationLink)));
     }
 
     private void send(
             String recipient,
+            String recipientName,
             String subject,
-            String text,
-            boolean developmentFallbackAllowed) {
-        if (smtpHost.isBlank() || fromAddress.isBlank()) {
-            if (developmentFallbackAllowed) {
-                logger.warn(
-                        "[DEVELOPMENT ONLY] SMTP is not configured; email to {} was not sent.",
-                        recipient);
-                return;
-            }
-            throw new ResponseStatusException(
-                    HttpStatus.SERVICE_UNAVAILABLE,
-                    "Email delivery is not configured.");
+            String htmlContent) {
+        if (apiKey.isBlank() || fromEmail.isBlank() || fromName.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Email delivery is not configured.");
         }
 
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setFrom(fromAddress);
-        message.setTo(recipient);
-        message.setSubject(subject);
-        message.setText(text);
+        BrevoEmailRequest request = new BrevoEmailRequest(
+                new Sender(fromName, fromEmail),
+                List.of(new Recipient(recipient, recipientName)),
+                subject,
+                htmlContent);
         try {
-            mailSender.send(message);
-        } catch (MailException exception) {
-            logger.error("Failed to send account email to user", exception);
+            restClient.post()
+                    .uri(BREVO_EMAIL_ENDPOINT)
+                    .header("api-key", apiKey)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(request)
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (RestClientResponseException exception) {
+            logger.error("Brevo email API returned HTTP status {}", exception.getStatusCode().value());
             throw new ResponseStatusException(
-                    HttpStatus.SERVICE_UNAVAILABLE,
-                    "Email delivery could not be completed.",
-                    exception);
+                    HttpStatus.SERVICE_UNAVAILABLE, "Email delivery could not be completed.");
+        } catch (RestClientException exception) {
+            logger.error(
+                    "Brevo email API request failed ({})",
+                    exception.getMostSpecificCause().getClass().getSimpleName());
+            throw new ResponseStatusException(
+                    HttpStatus.SERVICE_UNAVAILABLE, "Email delivery could not be completed.");
         }
+    }
+
+    private String escapeHtml(String value) {
+        return value.replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;")
+                .replace("\"", "&quot;")
+                .replace("'", "&#39;");
+    }
+
+    private record Sender(String name, String email) {
+    }
+
+    private record Recipient(String email, String name) {
+    }
+
+    private record BrevoEmailRequest(
+            Sender sender,
+            List<Recipient> to,
+            String subject,
+            String htmlContent) {
     }
 }

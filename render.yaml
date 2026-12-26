@@ -20,21 +20,13 @@ services:
         value: "3600"
       - key: FRONTEND_URL
         sync: false
-      - key: PASSWORD_RESET_DEVELOPMENT_MODE
-        value: "false"
-      - key: EMAIL_VERIFICATION_DEVELOPMENT_MODE
-        value: "false"
-      - key: SMTP_HOST
+      - key: BREVO_API_KEY
         sync: false
-      - key: SMTP_PORT
-        value: "587"
-      - key: SMTP_USERNAME
+      - key: BREVO_FROM_EMAIL
         sync: false
-      - key: SMTP_PASSWORD
-        sync: false
-      - key: SMTP_AUTH
-        value: "true"
-      - key: SMTP_STARTTLS
-        value: "true"
-      - key: SMTP_FROM
-        sync: false
+      - key: BREVO_FROM_NAME
+        value: MIS and Invoicing System
+      - key: BREVO_CONNECT_TIMEOUT_MS
+        value: "5000"
+      - key: BREVO_READ_TIMEOUT_MS
+        value: "10000"

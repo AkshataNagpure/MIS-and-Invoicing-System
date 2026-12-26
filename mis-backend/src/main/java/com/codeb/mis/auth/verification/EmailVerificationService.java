@@ -9,8 +9,6 @@ import java.time.temporal.ChronoUnit;
 import java.util.Base64;
 import java.util.Locale;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -24,13 +22,11 @@ import com.codeb.mis.auth.email.EmailDeliveryService;
 @Service
 public class EmailVerificationService {
 
-    private static final Logger logger = LoggerFactory.getLogger(EmailVerificationService.class);
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
     private final UserRepository userRepository;
     private final EmailVerificationTokenRepository tokenRepository;
     private final long expirationMinutes;
-    private final boolean developmentMode;
     private final String frontendUrl;
     private final EmailDeliveryService emailDeliveryService;
 
@@ -38,13 +34,11 @@ public class EmailVerificationService {
             UserRepository userRepository,
             EmailVerificationTokenRepository tokenRepository,
             @Value("${app.email-verification.expiration-minutes:1440}") long expirationMinutes,
-            @Value("${app.email-verification.development-mode:false}") boolean developmentMode,
             @Value("${app.frontend-url:http://localhost:5173}") String frontendUrl,
             EmailDeliveryService emailDeliveryService) {
         this.userRepository = userRepository;
         this.tokenRepository = tokenRepository;
         this.expirationMinutes = expirationMinutes;
-        this.developmentMode = developmentMode;
         this.frontendUrl = frontendUrl;
         this.emailDeliveryService = emailDeliveryService;
     }
@@ -98,18 +92,10 @@ public class EmailVerificationService {
                 hashToken(rawToken),
                 Instant.now().plus(expirationMinutes, ChronoUnit.MINUTES)));
 
-        if (developmentMode) {
-            String verificationLink = frontendUrl.replaceAll("/+$", "")
-                    + "/verify-email?token=" + rawToken;
-            logger.warn(
-                    "[DEVELOPMENT ONLY] Email verification link for {}: {}",
-                    user.getEmail(),
-                    verificationLink);
-        }
         String verificationLink = frontendUrl.replaceAll("/+$", "")
                 + "/verify-email?token=" + rawToken;
         emailDeliveryService.sendEmailVerificationLink(
-                user.getEmail(), user.getFullName(), verificationLink, developmentMode);
+                user.getEmail(), user.getFullName(), verificationLink);
     }
 
     private String createRawToken() {

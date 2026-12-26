@@ -65,7 +65,7 @@ Screenshot placeholder:
 
 After registration:
 
-1. Open the verification email if SMTP delivery is configured.
+1. Open the verification email sent through Brevo.
 2. Open the link to `/verify-email?token=<token>`.
 3. Wait for the confirmation message.
 4. Select **Continue to sign in**.
@@ -74,10 +74,8 @@ Verification links expire and are single-use. If no email arrives:
 
 - check the spam or junk folder
 - confirm the email address was entered correctly
-- ask the administrator to confirm SMTP configuration
+- ask the administrator to confirm Brevo email configuration
 - open `/verify-email` and use **Request verification link** to resend
-
-In local development, the administrator may also use the development verification link printed by the backend, but development links must not be enabled in production.
 
 Screenshot placeholder:
 
@@ -110,9 +108,7 @@ Screenshot placeholder:
 
 The response does not confirm whether the email belongs to a registered account.
 
-When SMTP is configured, the registered user receives a reset link by email. Open it before it expires.
-
-Development environments may instead print a reset link in backend logs. This mode must not be enabled in production.
+When Brevo is configured, the registered user receives a reset link by email. Open it before it expires. Reset links are not printed in backend logs.
 
 Screenshot placeholder:
 
@@ -222,12 +218,12 @@ Do not share login passwords, verification links, reset links, or JWTs.
 | Problem | Resolution |
 | --- | --- |
 | The Login page cannot connect | Confirm the backend is running on port 8080 |
-| HTTP 503 | Check MySQL, JWT, or SMTP configuration |
+| HTTP 503 | Check MySQL, JWT, or Brevo API configuration |
 | Invalid credentials | Recheck email and password |
 | Email verification required | Complete verification or resend a link |
 | Account inactive | Ask an administrator to activate it |
-| Verification email missing | Check spam, sender configuration, SMTP credentials, and server logs |
-| Reset email missing | Check spam and SMTP settings |
+| Verification email missing | Check spam, verified sender configuration, Brevo API settings, and backend logs |
+| Reset email missing | Check spam and Brevo configuration |
 | Reset link expired | Request another password reset |
 | Reset link already used | Request a fresh link |
 | Access denied | Your role does not permit that page or operation |

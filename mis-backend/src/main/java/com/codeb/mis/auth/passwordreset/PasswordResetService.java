@@ -11,8 +11,6 @@ import java.util.Locale;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,7 +23,6 @@ import com.codeb.mis.auth.email.EmailDeliveryService;
 @Service
 public class PasswordResetService {
 
-    private static final Logger logger = LoggerFactory.getLogger(PasswordResetService.class);
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
     private static final int BCRYPT_MAX_PASSWORD_BYTES = 72;
 
@@ -33,7 +30,6 @@ public class PasswordResetService {
     private final PasswordResetTokenRepository tokenRepository;
     private final PasswordEncoder passwordEncoder;
     private final long expirationMinutes;
-    private final boolean developmentMode;
     private final String frontendUrl;
     private final EmailDeliveryService emailDeliveryService;
 
@@ -42,14 +38,12 @@ public class PasswordResetService {
             PasswordResetTokenRepository tokenRepository,
             PasswordEncoder passwordEncoder,
             @Value("${app.password-reset.expiration-minutes:15}") long expirationMinutes,
-            @Value("${app.password-reset.development-mode:false}") boolean developmentMode,
             @Value("${app.frontend-url:http://localhost:5173}") String frontendUrl,
             EmailDeliveryService emailDeliveryService) {
         this.userRepository = userRepository;
         this.tokenRepository = tokenRepository;
         this.passwordEncoder = passwordEncoder;
         this.expirationMinutes = expirationMinutes;
-        this.developmentMode = developmentMode;
         this.frontendUrl = frontendUrl;
         this.emailDeliveryService = emailDeliveryService;
     }
@@ -69,18 +63,10 @@ public class PasswordResetService {
                     user,
                     hashToken(rawToken),
                     Instant.now().plus(expirationMinutes, ChronoUnit.MINUTES)));
-            if (developmentMode) {
-                String resetLink = frontendUrl.replaceAll("/+$", "")
-                        + "/reset-password?token=" + rawToken;
-                logger.warn(
-                        "[DEVELOPMENT ONLY] Password reset link for {}: {}",
-                        user.getEmail(),
-                        resetLink);
-            }
             String resetLink = frontendUrl.replaceAll("/+$", "")
                     + "/reset-password?token=" + rawToken;
             emailDeliveryService.sendPasswordResetLink(
-                    user.getEmail(), user.getFullName(), resetLink, developmentMode);
+                    user.getEmail(), user.getFullName(), resetLink);
         });
 
         return new PasswordResetResponse(

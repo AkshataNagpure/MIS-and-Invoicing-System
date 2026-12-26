@@ -57,7 +57,7 @@ CODEB-MIS/
 - Node.js 20 or newer
 - MySQL 8 or compatible
 - Maven is optional because the backend includes `mvnw.cmd`
-- An SMTP account for real verification and password-reset emails
+- A Brevo account with Transactional Email API enabled for verification and password-reset emails
 
 ## Database setup
 
@@ -102,19 +102,12 @@ Never commit real passwords or signing keys.
 | `ADMIN_BOOTSTRAP_PASSWORD` | With bootstrap | none | Initial admin password |
 | `FRONTEND_URL` | Recommended | `http://localhost:5173` | Base URL used in emailed links |
 | `PASSWORD_RESET_EXPIRATION_MINUTES` | No | `15` | Reset-link lifetime |
-| `PASSWORD_RESET_DEVELOPMENT_MODE` | No | `false` | Logs reset links during local development |
 | `EMAIL_VERIFICATION_EXPIRATION_MINUTES` | No | `1440` | Verification-link lifetime |
-| `EMAIL_VERIFICATION_DEVELOPMENT_MODE` | No | `false` | Logs verification links during local development |
-| `SMTP_HOST` | For email | none | SMTP server |
-| `SMTP_PORT` | No | `587` | SMTP port |
-| `SMTP_USERNAME` | For authenticated SMTP | none | SMTP username |
-| `SMTP_PASSWORD` | For authenticated SMTP | none | SMTP password or app credential |
-| `SMTP_AUTH` | No | `true` | Enables SMTP authentication |
-| `SMTP_STARTTLS` | No | `true` | Enables STARTTLS |
-| `SMTP_FROM` | For email | none | Sender address |
-| `SMTP_CONNECTION_TIMEOUT_MS` | No | `5000` | Connection timeout |
-| `SMTP_TIMEOUT_MS` | No | `5000` | Read timeout |
-| `SMTP_WRITE_TIMEOUT_MS` | No | `5000` | Write timeout |
+| `BREVO_API_KEY` | For email | none | Brevo API key; sent using the `api-key` header |
+| `BREVO_FROM_EMAIL` | For email | none | Verified sender email address in Brevo |
+| `BREVO_FROM_NAME` | No | `MIS and Invoicing System` | Sender display name |
+| `BREVO_CONNECT_TIMEOUT_MS` | No | `5000` | Brevo HTTP connection timeout |
+| `BREVO_READ_TIMEOUT_MS` | No | `10000` | Brevo HTTP response timeout |
 
 The repository includes [mis-backend/.env.example](<mis-backend/.env.example>) as a variable-name template.
 
@@ -132,7 +125,7 @@ $env:JWT_SECRET = [Convert]::ToBase64String($keyBytes)
 
 ## Run locally
 
-Set the database, JWT, and optional SMTP variables in PowerShell. Do not paste real secrets into source files.
+Set the database, JWT, and Brevo variables in PowerShell. Do not paste real secrets into source files.
 
 Example:
 
@@ -159,6 +152,17 @@ Pop-Location
 ```
 
 The Vite server proxies `/api` to `http://localhost:8080`. Open the URL printed by Vite, normally `http://localhost:5173`.
+
+To send verification or reset emails, configure Brevo in the backend process:
+
+```powershell
+$env:BREVO_API_KEY = "<brevo-api-key>"
+$env:BREVO_FROM_EMAIL = "verified-sender@example.com"
+$env:BREVO_FROM_NAME = "MIS and Invoicing System"
+$env:FRONTEND_URL = "http://localhost:5173"
+```
+
+The backend can start without Brevo credentials, but email-dependent operations return HTTP 503 until the API key and verified sender email are configured.
 
 ## Initial administrator
 
@@ -208,18 +212,14 @@ Duplicate email addresses return HTTP 409.
 
 ## Email verification
 
-Public registration creates an expiring, single-use verification token. With SMTP configured, the backend sends a link to `/verify-email?token=<token>`.
+Public registration creates an expiring, single-use verification token. With Brevo configured, the backend sends an HTML email containing a link to `/verify-email?token=<token>`.
 
-Configure the sender:
+Configure the verified Brevo sender:
 
 ```powershell
-$env:SMTP_HOST = "smtp.example.com"
-$env:SMTP_PORT = "587"
-$env:SMTP_USERNAME = "smtp-user"
-$env:SMTP_PASSWORD = "<smtp-password>"
-$env:SMTP_AUTH = "true"
-$env:SMTP_STARTTLS = "true"
-$env:SMTP_FROM = "noreply@example.com"
+$env:BREVO_API_KEY = "<brevo-api-key>"
+$env:BREVO_FROM_EMAIL = "noreply@example.com"
+$env:BREVO_FROM_NAME = "MIS and Invoicing System"
 ```
 
 Verification endpoints:
@@ -239,13 +239,7 @@ POST /api/auth/resend-verification
 
 Unverified users cannot log in. Invalid or expired verification tokens return HTTP 400.
 
-Development mode can log links for local testing:
-
-```powershell
-$env:EMAIL_VERIFICATION_DEVELOPMENT_MODE = "true"
-```
-
-Never enable development logging in production.
+The backend sends mail through `POST https://api.brevo.com/v3/smtp/email`. Email tokens and API keys are not written to application logs. If Brevo is not configured, email-dependent operations return HTTP 503; the application itself can still start.
 
 ## Login
 
@@ -294,7 +288,7 @@ Content-Type: application/json
 {"email":"alex@example.com"}
 ```
 
-The response is intentionally the same for known and unknown addresses. Configure SMTP and set `FRONTEND_URL` for known-account emails.
+The response is intentionally the same for known and unknown addresses. Configure Brevo and set `FRONTEND_URL` for known-account emails.
 
 Reset request:
 
@@ -313,11 +307,7 @@ Content-Type: application/json
 
 Reset tokens expire after 15 minutes by default, can be used once, and are stored only as SHA-256 hashes.
 
-Development mode can log reset links:
-
-```powershell
-$env:PASSWORD_RESET_DEVELOPMENT_MODE = "true"
-```
+Reset links are included only in the email and never in API responses or logs.
 
 ## Authorization and protected APIs
 
@@ -362,7 +352,7 @@ Database failure returns HTTP 503 with `databaseStatus: "DOWN"` and a null user 
 
 1. Set `baseUrl=http://localhost:8080`.
 2. Register a Sales Person.
-3. Read the verification email or the development verification link.
+3. Open the verification email delivered by Brevo.
 4. Call `/api/auth/verify-email`.
 5. Call `/api/auth/login` and save `token`.
 6. Add `Authorization: Bearer {{token}}` to protected requests.
@@ -378,7 +368,7 @@ Expected status codes:
 - 403: inactive, unverified, or insufficient role
 - 404: missing resource
 - 409: duplicate email
-- 503: database or SMTP/configuration failure
+- 503: database or Brevo/configuration failure
 
 ## Tests
 
@@ -403,18 +393,18 @@ npm run build
 Pop-Location
 ```
 
-The tests use H2 and a mocked JavaMailSender. They verify registration, login, JWT expiry, role authorization, password reset, email verification, and Sales-only user management. A mocked mail sender proves application behavior but does not prove an external SMTP provider works; perform a real SMTP test separately.
+The tests use H2 and mocked HTTP responses for Brevo. They verify registration, login, JWT expiry, role authorization, password reset, email verification, and Sales-only user management. No real emails are sent by the test suite. A real Brevo delivery test must be performed separately with valid Brevo credentials.
 
 ## Security behavior
 
-- Passwords and SMTP secrets are not committed.
+- Passwords and Brevo API keys are not committed.
 - Passwords use BCrypt.
 - JWTs are signed from an environment-provided key.
 - Reset and verification tokens are cryptographically random and expire.
 - Only token hashes are persisted.
 - Used and replaced tokens are invalidated.
 - Account recovery responses do not confirm registration.
-- Development reset and verification links must remain disabled in production.
+- Reset and verification tokens are not logged or returned by the API.
 - React inactivity logout supplements JWT expiration.
 
 ## Frontend environment
@@ -436,8 +426,7 @@ The project includes [Dockerfile](<mis-backend/Dockerfile>), [render.yaml](<rend
 
 1. Push the repository to GitHub.
 2. Create a Render Web Service using Docker or `render.yaml`.
-3. Set `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `FRONTEND_URL`, and SMTP variables.
-4. Keep both development-link modes false in production.
+3. Set `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `FRONTEND_URL`, `BREVO_API_KEY`, and `BREVO_FROM_EMAIL`. Set `BREVO_FROM_NAME` if desired.
 5. Use a hosted MySQL database and configure its network access.
 6. Verify `/api/health` after deployment.
 
@@ -464,7 +453,7 @@ git remote add origin <your-repository-url>
 git push -u origin main
 ```
 
-Do not commit `.env` files, database passwords, SMTP credentials, JWT secrets, or bootstrap administrator passwords.
+Do not commit `.env` files, database passwords, Brevo API keys, JWT secrets, or bootstrap administrator passwords.
 
 ## Run information
 

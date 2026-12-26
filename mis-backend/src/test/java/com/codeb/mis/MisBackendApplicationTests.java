@@ -14,7 +14,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.springframework.http.MediaType;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.junit.jupiter.api.Test;
@@ -43,11 +42,7 @@ import io.jsonwebtoken.security.Keys;
 		"spring.datasource.username=sa",
 		"spring.datasource.password=",
 		"app.jwt.secret=MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=",
-		"app.frontend-url=http://localhost:5173",
-		"app.password-reset.development-mode=true",
-		"app.email-verification.development-mode=true",
-		"spring.mail.host=smtp.test",
-		"app.mail.from=no-reply@example.test"
+		"app.frontend-url=http://localhost:5173"
 })
 @Transactional
 class MisBackendApplicationTests {
@@ -71,7 +66,7 @@ class MisBackendApplicationTests {
 	private EmailVerificationTokenRepository emailVerificationTokenRepository;
 
 	@MockBean
-	private JavaMailSender mailSender;
+	private com.codeb.mis.auth.email.EmailDeliveryService emailDeliveryService;
 
 	@Test
 	void healthEndpointReportsBackendDatabaseAndUserCount() throws Exception {
