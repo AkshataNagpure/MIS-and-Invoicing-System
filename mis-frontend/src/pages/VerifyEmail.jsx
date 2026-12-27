@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { BriefcaseBusiness } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { resendEmailVerification, verifyEmail } from '../api/authApi.js'
+import useAutoDismiss from '../hooks/useAutoDismiss.js'
 
 function VerifyEmail() {
   const [searchParams] = useSearchParams()
@@ -10,6 +11,12 @@ function VerifyEmail() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
   const [successMessage, setSuccessMessage] = useState('')
+  const [isVerified, setIsVerified] = useState(false)
+
+  const clearErrorMessage = useCallback(() => setErrorMessage(''), [])
+  const clearSuccessMessage = useCallback(() => setSuccessMessage(''), [])
+  useAutoDismiss(errorMessage, clearErrorMessage, 5000)
+  useAutoDismiss(successMessage, clearSuccessMessage, 5000)
 
   useEffect(() => {
     if (!token) {
@@ -20,6 +27,9 @@ function VerifyEmail() {
       .then((result) => {
         if (!cancelled) {
           setSuccessMessage(result.message)
+          if (result.message?.includes('verified successfully')) {
+            setIsVerified(true)
+          }
         }
       })
       .catch((error) => {
@@ -93,7 +103,7 @@ function VerifyEmail() {
               </div>
             )}
 
-            {successMessage.includes('verified successfully') && (
+            {isVerified && (
               <p className="auth-alternate">
                 <Link to="/login">Continue to sign in</Link>
               </p>

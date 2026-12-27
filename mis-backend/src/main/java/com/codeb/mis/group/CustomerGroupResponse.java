@@ -3,7 +3,7 @@ package com.codeb.mis.group;
 import java.time.LocalDateTime;
 
 public record CustomerGroupResponse(
-        Long groupId,
+        Integer groupId,
         String groupName,
         boolean active,
         LocalDateTime createdAt,

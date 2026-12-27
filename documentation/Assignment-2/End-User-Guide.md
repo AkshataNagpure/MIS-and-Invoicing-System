@@ -1,209 +1,349 @@
-# MIS and Invoicing System (Code-B)
-## Group Management End User Guide
+# Assignment 2 – Group Management
 
-| Item | Information |
-| --- | --- |
-| Project | MIS and Invoicing System |
-| Organization | Code-B |
-| Document | Group Management End User Guide |
-| Assignment | Assignment-2 |
-| Version | 1.0 |
-| Date | December 27, 2026 |
+## 1. Introduction and Purpose
 
-## 1. Introduction
+The Group Management module is part of the CodeB MIS and Invoicing System. It allows administrators to create, view, update, activate, and deactivate customer groups.
 
-Group Management is planned as an Administrator feature for organizing customers into business relationship groups, such as regional or brand-related customer groups.
+The module helps administrators organize customer groups, maintain their records, and manage their active status. It also checks whether a group is associated with a Chain before allowing deactivation.
 
-**Current implementation status:** Group Management is implemented for **ADMIN** users. Administrators can view, add, edit, and deactivate groups. The application stores groups in the MySQL `customer_groups` table. Chain Management is not implemented, so there is no Chain relationship restriction available yet.
+### Main Features
 
-## 2. Purpose
+- Add new customer groups.
+- View all groups, including active and inactive groups.
+- Edit existing group names.
+- Activate inactive groups.
+- Deactivate active groups using soft deletion.
+- Prevent duplicate group names.
+- Display total and active group counts.
+- Check Chain relationships before deactivation.
+- Restrict Group Management access to administrators.
 
-After implementation, customer groups will help Administrators organize customer data consistently for later business workflows involving Chains, Brands, Subzones, Estimates, and Invoices.
+## 2. Accessing the Application
 
-This guide records the planned end-user workflow without inventing features that are not currently available.
+Open the application using the following link:
 
-## 3. Accessing the Application
+**Live Application:**  
+[https://mis-and-invoicing-system-lake.vercel.app](https://mis-and-invoicing-system-lake.vercel.app)
 
-Open the live application:
+Log in using an administrator account to access the Admin Dashboard.
 
-- **Frontend:** https://mis-and-invoicing-system-lake.vercel.app
-- **Admin Dashboard:** https://mis-and-invoicing-system-lake.vercel.app/admin/dashboard
-- **Sales Person Dashboard:** https://mis-and-invoicing-system-lake.vercel.app/sales/dashboard
+![Login Page](../Screenshots/login.png)
 
-Sign in with an account authorized by the system administrator. The page must use an Administrator account for Group Management functions.
+After successful login, the administrator is redirected to the Admin Dashboard.
 
-## 4. Admin Dashboard
+![Admin Dashboard](../Screenshots/admin-dashboard.png)
 
-When Group Management is implemented, the Administrator Dashboard should provide a separate **Manage Groups** navigation item. It must remain separate from **User management — Sales Persons**.
+## 3. Admin Dashboard Navigation
 
-Actual screenshots are available in [the common screenshots folder](../Screenshots/):
+The Admin Dashboard provides access to the administrative features of the system.
 
-- [Current Admin Dashboard screenshot](../Screenshots/admin-dashboard.png)
-- [Current user-management screenshot](../Screenshots/user-management.png)
+To open Group Management:
 
-The implemented Dashboard includes a separate **Manage Groups** button. Selecting it opens `/admin/groups`.
+1. Log in using an administrator account.
+2. Open the Admin Dashboard.
+3. Locate the **Manage Groups** option.
+4. Click **Manage Groups**.
 
-![Current Admin Dashboard](../Screenshots/admin-dashboard.png)
+The application opens the Group Management Dashboard.
 
-## 5. Manage Groups Dashboard
+![Manage Groups Access](../Screenshots/admin-group-access.png)
 
-The planned dashboard will include:
+## 4. Group Management Dashboard
 
-- **Manage Groups** heading and description.
-- Total group count.
-- Add Group button.
-- A responsive table containing serial number, group name, status, Edit action, and Deactivate/Delete action.
-- Loading, empty, success, and error states.
-- Active and inactive group information.
+The Group Management Dashboard provides an overview of all customer groups.
 
-The actual Group Management dashboard screenshot is not available because the page has not been implemented.
+It displays:
 
-**Screenshot location reserved for a future actual capture:**
+- **Total Groups:** Total number of groups available in the system.
+- **Active Groups:** Number of groups currently active.
+- **Group ID:** Unique identifier assigned to each group.
+- **Group Name:** Name of the customer group.
+- **Status:** Current status of the group, Active or Inactive.
+- **Actions:** Available actions for managing groups.
 
-Reserved future file: `documentation/Screenshots/group-dashboard.png`
+Both active and inactive groups are displayed so administrators can view existing records.
 
-Do not use this reference until `group-dashboard.png` is captured from the running implementation.
+![Group Management Dashboard](../Screenshots/group-dashboard.png)
 
-## 6. Adding a New Group
+### Available Actions
 
-Planned workflow:
+The Actions column provides the following operations:
 
-1. Open **Manage Groups** as an Administrator.
-2. Select **Add Group**.
-3. Enter a unique group name.
-4. Select **Save**.
-5. Verify that the new active group appears in the list.
+- **Edit:** Update an existing group's name.
+- **Deactivate:** Change an active group's status to inactive.
+- **Activate:** Change an inactive group's status to active.
 
-Planned validation:
+The available activation action depends on the current status of the group.
 
-- The group name is required.
-- Empty or whitespace-only values are rejected.
-- Leading and trailing spaces are trimmed.
-- Duplicate names are rejected with: **"Group name already exists. Please enter a different group name."**
-- The new group is saved with an active status.
+## 5. Add Group Functionality
 
-The live form is displayed on the Manage Groups page.
+Administrators can create a new customer group using the Add Group option.
 
-**Reserved screenshot location:**
+### Steps to Add a Group
 
-Reserved future file: `documentation/Screenshots/add-group.png`
+1. Open the Group Management Dashboard.
+2. Click the **Add Group** button.
+3. Enter the group name.
+4. Click the Save button.
+5. After successful creation, the application returns to the Group Management Dashboard.
 
-## 7. Viewing Groups
+The system automatically generates a unique Group ID for the new group. A newly created group is assigned Active status.
 
-Groups are loaded from the backend and MySQL database. The table shows the serial number, group name, active/inactive status, Edit action, and Deactivate action. The dashboard also shows total and active group counts.
+![Add Group Form](../Screenshots/add-group.png)
 
-## 8. Editing a Group
+### Validation
 
-Planned workflow:
+The group name is mandatory.
 
-1. Open **Manage Groups**.
-2. Find the group in the list.
-3. Select **Edit**.
-4. Update the group name.
-5. Select **Update**.
-6. Verify that the updated name appears in the list.
+The system validates the entered name and prevents:
 
-Planned validation:
+- Empty group names.
+- Duplicate group names.
+- Group names containing only blank spaces.
 
-- The name is mandatory.
-- Empty or whitespace-only values are rejected.
-- Duplicate names are rejected.
-- The current unchanged name remains valid.
+Group names are checked without considering uppercase or lowercase differences.
 
-The live Edit form is displayed on the Manage Groups page.
+For example, if a group named `Retail` already exists, creating another group named `RETAIL` is not allowed.
 
-**Reserved screenshot location:**
+![Add Group Validation](../Screenshots/add-group-validation.png)
 
-Reserved future file: `documentation/Screenshots/edit-group.png`
+## 6. View Groups
 
-## 9. Deactivating a Group
+The Group Management Dashboard displays all available groups.
 
-Planned workflow:
+Administrators can view:
 
-1. Open **Manage Groups**.
-2. Select **Delete** or **Deactivate** for the group.
-3. Confirm the action.
-4. Verify that the group is marked inactive rather than deleted.
+- Group ID.
+- Group Name.
+- Group Status.
+- Available actions.
 
-Planned behavior:
+Both active and inactive records remain visible in the group list.
 
-- Inactive groups remain in MySQL for history.
-- A deactivated group is not permanently removed.
-- An already-inactive group is handled without creating a duplicate or invalid update.
+The dashboard also displays the total number of groups and the number of active groups.
 
-The live Deactivate control is available for active groups in the table.
+![Group List](../Screenshots/group-list.png)
 
-**Reserved screenshot location:**
+![Group Status List](../Screenshots/group-status-list.png)
 
-Reserved future file: `documentation/Screenshots/deactivate-group.png`
+## 7. Update Group Name
 
-## 10. Chain Relationship Restriction
+Administrators can update the name of an existing group.
 
-There is no Chain Management module or Chain entity in the project. The application therefore does not perform a Chain-to-group relationship check.
+### Steps to Update a Group
 
-No Chain-related deactivation message is currently implemented. A Chain restriction must be added later if Chain Management creates a real relationship to `customer_groups`.
+1. Open the Group Management Dashboard.
+2. Locate the group that needs to be updated.
+3. Click the **Edit** action.
+4. The existing group name appears in the form.
+5. Enter the updated group name.
+6. Click the Update or Save button.
+7. After successful updating, the application returns to the Group Management Dashboard.
 
-## 11. Validation and Error Messages
+The Group ID remains unchanged when a group name is updated.
 
-The following Group Management message is specified for future implementation:
+![Edit Group Form](../Screenshots/edit-group.png)
 
-| Condition | Specified message |
-| --- | --- |
-| Empty or whitespace-only name | Group name is required. |
-| Duplicate or case-insensitive duplicate name | Group name already exists. Please enter a different group name. |
-| Invalid group ID | Group was not found. |
-| Already-inactive group | This group is already inactive. |
-| Group linked to a Chain | Not applicable: Chain relationships are not implemented. |
+### Update Validation
 
-## 12. Role-Based Access
+The system checks that:
 
-The roles currently implemented are:
+- The group name is not empty.
+- The updated name is not already used by another group.
+- The existing group record is updated instead of creating a new record.
 
-| Role | Current access |
-| --- | --- |
-| ADMIN | Admin Dashboard, Sales Person account information and status management, and protected Admin APIs. |
-| SALES_PERSON | Sales Person Dashboard and own profile. |
+![Edit Group Validation](../Screenshots/edit-group-validation.png)
 
-Implemented Group Management permissions:
+## 8. Deactivate Group
 
-- **ADMIN:** view, add, edit, and deactivate groups.
-- **SALES_PERSON:** no access to Group Management APIs or the protected `/admin/groups` page.
+Administrators can deactivate groups that are no longer required.
 
-Both the frontend route and Spring Security backend endpoints enforce the Admin-only boundary.
+Deactivation is performed using a soft-delete approach. The group record is not permanently removed from the database. Its status is changed to Inactive.
 
-## 13. Troubleshooting
+### Steps to Deactivate a Group
 
-| Problem | What to do |
-| --- | --- |
-| Manage Groups is missing | Sign in as an Administrator and open `/admin/groups` or use the Manage Groups button. |
-| A Group API does not respond | Refresh the page and confirm the backend is running and MySQL is available. |
-| Group data does not appear | Check the loading or error message and verify your Administrator session. |
-| Duplicate name rejected | Use a different name. Duplicate detection is not case-sensitive. |
-| A group cannot be deactivated | The group may already be inactive or the request may be invalid. |
-| Access-denied response | Sign in with an account whose role is permitted for the requested feature. |
-| Session ended | Sign in again if the JWT expired or the inactivity period ended. |
+1. Open the Group Management Dashboard.
+2. Locate the active group.
+3. Click the **Deactivate** action.
+4. Review the confirmation message.
+5. Confirm the deactivation.
+6. After successful deactivation, the application returns to the Group Management Dashboard.
+7. The group's status is displayed as Inactive.
 
-## 14. Security Guidelines
+![Deactivate Confirmation](../Screenshots/deactivate-confirmation.png)
 
-- Sign out when finished, especially on a shared device.
-- Do not share passwords or bearer tokens.
-- Use only the application URL supplied by your organization.
-- Do not publish account credentials in screenshots or documentation.
-- Administrators should verify the selected group before editing or deactivation.
-- Report unexpected access or account activity to the system administrator.
+![Deactivate Success](../Screenshots/deactivate-success.png)
 
-## 15. Support Information
+### Chain Relationship Check
 
-No Group Management support contact is configured in the project. Contact the organization's system administrator for access or implementation questions.
+Before deactivating a group, the backend checks whether the group is associated with any Chain ID.
 
-## 16. Current Implementation Scope
+- If the group is not associated with a Chain ID, deactivation is allowed.
+- If the group is associated with a Chain ID, deactivation is blocked to maintain the existing relationship.
 
-The implemented module includes:
+The group status is changed only when the deactivation check is successful.
 
-- `customer_groups` database table.
-- Group entity, repository, service, controller, and request/response DTOs.
-- Admin-only `/api/groups` endpoints.
-- Group Management frontend page and Admin Dashboard navigation.
-- Trimmed names, mandatory validation, case-insensitive duplicate prevention, editing, and soft deactivation.
+### Important Note
 
-Chain relationship validation and Group screenshots are pending because no Chain module or captured Group screenshot exists.
+Deactivation does not permanently delete the group or its database record. The group remains available in the dashboard with Inactive status.
+
+## 9. Activate Group
+
+Administrators can activate groups that were previously deactivated.
+
+### Steps to Activate a Group
+
+1. Open the Group Management Dashboard.
+2. Locate the inactive group.
+3. Click the **Activate** action.
+4. Review the confirmation message.
+5. Confirm the activation.
+6. After successful activation, the application returns to the Group Management Dashboard.
+7. The group's status is displayed as Active.
+
+Activation updates the existing group record instead of creating a new record. The Group ID and original creation timestamp remain unchanged.
+
+![Activate Confirmation](../Screenshots/activate-confirmation.png)
+
+![Activate Success](../Screenshots/activate-success.png)
+
+## 10. Validation and Error Handling
+
+The Group Management module includes validation and error handling to maintain accurate records.
+
+The system handles the following situations:
+
+| Situation | Expected Behaviour |
+|---|---|
+| Empty group name | Displays a validation message |
+| Duplicate group name | Prevents group creation or update |
+| Invalid group details | Displays an appropriate error |
+| Group not found | Displays an appropriate error |
+| Deactivation of a Chain-linked group | Prevents deactivation |
+| Successful group creation | Displays a success message |
+| Successful group update | Displays a success message |
+| Successful activation | Displays a success message |
+| Successful deactivation | Displays a success message |
+
+The dashboard also provides loading, empty, and error states when retrieving group information.
+
+## 11. Security and Access Restrictions
+
+Group Management is restricted to users with the ADMIN role.
+
+- Administrators can access and manage groups.
+- Sales Persons cannot access administrative Group Management features.
+- Backend authorization protects the Group Management APIs.
+- Unauthorized requests are rejected by the system.
+
+This ensures that only authorized administrators can modify group information.
+
+![Unauthorized Access](../Screenshots/sales-person-group-access-denied.png)
+
+## 12. Database Overview
+
+Group Management uses MySQL to store and maintain customer group records.
+
+The `group` table stores the group information.
+
+### Database Table: `group`
+
+| Field | Datatype | Description |
+|---|---|---|
+| `group_id` | INT (Primary Key) | Unique identifier for each group |
+| `group_name` | VARCHAR(255) | Unique name of the customer group |
+| `is_active` | BOOLEAN | Indicates whether the group is active or inactive |
+| `created_at` | DATETIME | Date and time when the group was created |
+| `updated_at` | DATETIME | Date and time when the group was last updated |
+
+### Database Operations
+
+- A new group is stored with `is_active = true`.
+- Updating a group changes its existing record.
+- Deactivation updates `is_active` to `false`.
+- Activation updates `is_active` to `true`.
+- Existing records are retained instead of being permanently deleted.
+- The Group ID and creation timestamp remain unchanged during activation, deactivation, and name updates.
+
+## 13. Application Deployment
+
+The application is deployed using the following services:
+
+| Component | Deployment |
+|---|---|
+| Frontend | Vercel |
+| Backend | Render |
+| Database | MySQL |
+
+### Application Links
+
+- **Frontend:** [https://mis-and-invoicing-system-lake.vercel.app](https://mis-and-invoicing-system-lake.vercel.app)
+- **Backend:** [https://codeb-mis-backend.onrender.com](https://codeb-mis-backend.onrender.com)
+- **Backend Health Check:** [https://codeb-mis-backend.onrender.com/api/health](https://codeb-mis-backend.onrender.com/api/health)
+- **GitHub Repository:** [https://github.com/AkshataNagpure/MIS-and-Invoicing-System](https://github.com/AkshataNagpure/MIS-and-Invoicing-System)
+
+## 14. Troubleshooting
+
+### Unable to Access Group Management
+
+- Make sure you are logged in.
+- Verify that you are using an administrator account.
+- Check whether your account is active.
+- Contact the system administrator if access is still unavailable.
+
+### Unable to Add a Group
+
+- Make sure the group name is entered.
+- Check whether the group name already exists.
+- Try entering a different group name.
+
+### Unable to Update a Group
+
+- Make sure the group name is valid.
+- Check whether another group already uses the updated name.
+- Try again after correcting the validation error.
+
+### Unable to Deactivate a Group
+
+- Confirm that the selected group is currently active.
+- Check whether the group is associated with a Chain ID.
+- A group linked to a Chain cannot be deactivated.
+
+### Unable to Activate a Group
+
+- Confirm that the selected group is currently inactive.
+- Refresh the dashboard and try again.
+- Check whether the backend service is available.
+
+### Dashboard Data Not Loading
+
+- Check your internet connection.
+- Refresh the application.
+- Ensure that the backend service is running.
+- Try again after the backend becomes available.
+
+## 15. Current Implementation Scope
+
+The Group Management module includes the following functionality:
+
+- Create customer groups.
+- View all customer groups.
+- Update group names.
+- Activate inactive groups.
+- Deactivate active groups using soft deletion.
+- Display active and inactive group records.
+- Display total and active group counts.
+- Validate mandatory and duplicate group names.
+- Check Chain relationships before deactivation.
+- Restrict access to administrators.
+
+The Chain relationship is used for the deactivation dependency check. A separate Chain Management dashboard or Chain CRUD interface is not part of this assignment.
+
+## 16. Related Documentation
+
+For more information about the application, refer to:
+
+- [Project README](../../README.md)
+- [Assignment 1 – End User Guide](../Assignment-1/End-User-Guide.md)
+
+**End of Assignment 2 – Group Management**

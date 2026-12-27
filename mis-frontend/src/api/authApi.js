@@ -82,6 +82,11 @@ export async function deactivateGroup(groupId) {
   return response.data
 }
 
+export async function activateGroup(groupId) {
+  const response = await apiClient.patch(`/groups/${groupId}/activate`)
+  return response.data
+}
+
 export async function getSalesProfile() {
   const response = await apiClient.get('/sales/profile')
   return response.data

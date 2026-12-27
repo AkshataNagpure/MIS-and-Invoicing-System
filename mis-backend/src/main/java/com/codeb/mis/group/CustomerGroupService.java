@@ -1,7 +1,6 @@
 package com.codeb.mis.group;
 
 import java.util.List;
-import java.util.Locale;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -9,13 +8,19 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.codeb.mis.chain.CustomerChainRepository;
+
 @Service
 public class CustomerGroupService {
 
     private final CustomerGroupRepository repository;
+    private final CustomerChainRepository chainRepository;
 
-    public CustomerGroupService(CustomerGroupRepository repository) {
+    public CustomerGroupService(
+            CustomerGroupRepository repository,
+            CustomerChainRepository chainRepository) {
         this.repository = repository;
+        this.chainRepository = chainRepository;
     }
 
     @Transactional(readOnly = true)
@@ -26,7 +31,7 @@ public class CustomerGroupService {
     }
 
     @Transactional(readOnly = true)
-    public CustomerGroupResponse getGroup(Long groupId) {
+    public CustomerGroupResponse getGroup(Integer groupId) {
         return CustomerGroupResponse.from(findGroup(groupId));
     }
 
@@ -42,7 +47,7 @@ public class CustomerGroupService {
     }
 
     @Transactional
-    public CustomerGroupResponse updateGroup(Long groupId, CustomerGroupRequest request) {
+    public CustomerGroupResponse updateGroup(Integer groupId, CustomerGroupRequest request) {
         CustomerGroup group = findGroup(groupId);
         String name = normalizeRequestName(request.groupName());
         validateUniqueName(name, groupId);
@@ -55,16 +60,31 @@ public class CustomerGroupService {
     }
 
     @Transactional
-    public CustomerGroupResponse deactivateGroup(Long groupId) {
+    public CustomerGroupResponse deactivateGroup(Integer groupId) {
         CustomerGroup group = findGroup(groupId);
         if (!group.isActive()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "This group is already inactive.");
+        }
+        if (chainRepository.existsByGroup_GroupId(groupId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "This group cannot be deactivated because it is associated with one or more chains.");
         }
         group.deactivate();
         return CustomerGroupResponse.from(repository.saveAndFlush(group));
     }
 
-    private CustomerGroup findGroup(Long groupId) {
+    @Transactional
+    public CustomerGroupResponse activateGroup(Integer groupId) {
+        CustomerGroup group = findGroup(groupId);
+        if (group.isActive()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "This group is already active.");
+        }
+        group.activate();
+        return CustomerGroupResponse.from(repository.saveAndFlush(group));
+    }
+
+    private CustomerGroup findGroup(Integer groupId) {
         return repository.findById(groupId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Group was not found."));
@@ -74,12 +94,16 @@ public class CustomerGroupService {
         if (groupName == null || groupName.trim().isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Group name is required.");
         }
-        return groupName.trim();
+        String trimmed = groupName.trim();
+        if (trimmed.length() > 255) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Group name must not exceed 255 characters.");
+        }
+        return trimmed;
     }
 
-    private void validateUniqueName(String name, Long excludedGroupId) {
-        String normalizedName = name.toLowerCase(Locale.ROOT);
-        repository.findByNormalizedName(normalizedName).ifPresent(existing -> {
+    private void validateUniqueName(String name, Integer excludedGroupId) {
+        repository.findByGroupNameIgnoreCase(name).ifPresent(existing -> {
             if (!existing.getGroupId().equals(excludedGroupId)) {
                 throw duplicateNameException();
             }
@@ -89,6 +113,6 @@ public class CustomerGroupService {
     private ResponseStatusException duplicateNameException() {
         return new ResponseStatusException(
                 HttpStatus.CONFLICT,
-                "Group name already exists. Please enter a different group name.");
+                "Group Already Exists!");
     }
 }

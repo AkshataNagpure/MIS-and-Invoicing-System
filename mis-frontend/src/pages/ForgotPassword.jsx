@@ -1,13 +1,19 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { BriefcaseBusiness } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { requestPasswordReset } from '../api/authApi.js'
+import useAutoDismiss from '../hooks/useAutoDismiss.js'
 
 function ForgotPassword() {
   const [email, setEmail] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [message, setMessage] = useState('')
   const [errorMessage, setErrorMessage] = useState('')
+
+  const clearMessage = useCallback(() => setMessage(''), [])
+  const clearErrorMessage = useCallback(() => setErrorMessage(''), [])
+  useAutoDismiss(message, clearMessage, 5000)
+  useAutoDismiss(errorMessage, clearErrorMessage, 5000)
 
   async function handleSubmit(event) {
     event.preventDefault()

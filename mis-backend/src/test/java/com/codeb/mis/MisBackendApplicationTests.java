@@ -622,8 +622,7 @@ class MisBackendApplicationTests {
 						{"groupName":"persian darbar"}
 						"""))
 				.andExpect(status().isConflict())
-				.andExpect(jsonPath("$.message").value(
-						"Group name already exists. Please enter a different group name."));
+				.andExpect(jsonPath("$.message").value("Group Already Exists!"));
 
 		mockMvc.perform(post("/api/groups")
 				.header("Authorization", "Bearer " + adminToken)

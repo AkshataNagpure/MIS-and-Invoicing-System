@@ -17,22 +17,19 @@ import jakarta.validation.constraints.Size;
 
 @Entity
 @Table(name = "customer_groups", uniqueConstraints = {
-        @UniqueConstraint(name = "uk_customer_groups_name", columnNames = "normalized_name")
+        @UniqueConstraint(name = "uk_customer_groups_group_name", columnNames = "group_name")
 })
 public class CustomerGroup {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "group_id")
-    private Long groupId;
+    private Integer groupId;
 
     @NotBlank
     @Size(max = 255)
     @Column(name = "group_name", nullable = false, length = 255)
     private String groupName;
-
-    @Column(name = "normalized_name", nullable = false, length = 255)
-    private String normalizedName;
 
     @Column(name = "is_active", nullable = false)
     private boolean active = true;
@@ -53,7 +50,7 @@ public class CustomerGroup {
         this.active = true;
     }
 
-    public Long getGroupId() {
+    public Integer getGroupId() {
         return groupId;
     }
 
@@ -74,11 +71,17 @@ public class CustomerGroup {
     }
 
     public void updateName(String groupName) {
-        this.groupName = groupName;
-        this.normalizedName = groupName.toLowerCase(java.util.Locale.ROOT);
+        if (groupName == null || groupName.trim().isEmpty()) {
+            throw new IllegalArgumentException("Group name is required.");
+        }
+        this.groupName = groupName.trim();
     }
 
     public void deactivate() {
         this.active = false;
+    }
+
+    public void activate() {
+        this.active = true;
     }
 }

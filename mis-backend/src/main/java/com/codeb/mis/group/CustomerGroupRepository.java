@@ -5,7 +5,7 @@ import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface CustomerGroupRepository extends JpaRepository<CustomerGroup, Long> {
-    Optional<CustomerGroup> findByNormalizedName(String normalizedName);
+public interface CustomerGroupRepository extends JpaRepository<CustomerGroup, Integer> {
+    Optional<CustomerGroup> findByGroupNameIgnoreCase(String groupName);
     List<CustomerGroup> findAllByOrderByActiveDescGroupNameAsc();
 }

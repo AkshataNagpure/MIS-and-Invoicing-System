@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { BriefcaseBusiness, Eye, EyeOff } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { resetPassword } from '../api/authApi.js'
+import useAutoDismiss from '../hooks/useAutoDismiss.js'
 
 const passwordPattern =
   /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s])\S{8,72}$/
@@ -18,6 +19,11 @@ function ResetPassword() {
     token ? '' : 'This reset link is missing its token. Request a new link.',
   )
   const [successMessage, setSuccessMessage] = useState('')
+
+  const clearErrorMessage = useCallback(() => setErrorMessage(''), [])
+  const clearSuccessMessage = useCallback(() => setSuccessMessage(''), [])
+  useAutoDismiss(errorMessage, clearErrorMessage, 5000)
+  useAutoDismiss(successMessage, clearSuccessMessage, 5000)
 
   async function handleSubmit(event) {
     event.preventDefault()

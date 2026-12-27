@@ -1,30 +1,91 @@
-# MIS and Invoicing System Authentication
+# MIS and Invoicing System
 
-The MIS and Invoicing System is a full-stack internship project for management information and invoicing. This repository implements the authentication module: registration, login, JWT security, role-based dashboards, password recovery, email verification, account activation/deactivation, and protected API access.
+The **MIS and Invoicing System** is a full-stack internship project developed using Java, Spring Boot, React, and MySQL.
 
-The invoicing modules are not part of this implementation.
+The project currently includes two implemented assignments:
+
+- **Assignment 1 – Authentication Module:** User registration, login, JWT authentication, role-based access, email verification, password recovery, and account activation/deactivation.
+- **Assignment 2 – Group Management:** Create, view, update, activate, and deactivate customer groups with database validation and Chain relationship checks.
+
+The application provides separate dashboards and protected functionality for Admin and Sales Person users.
 
 ## Live Deployment
 
-- **Frontend Application:** https://mis-and-invoicing-system-lake.vercel.app
-- **Backend API:** https://codeb-mis-backend.onrender.com
-- **API Base URL:** https://codeb-mis-backend.onrender.com/api
-- **Backend Health Check:** https://codeb-mis-backend.onrender.com/api/health
+| Component | URL |
+|---|---|
+| Frontend Application | [Open Application](https://mis-and-invoicing-system-lake.vercel.app) |
+| Backend API | [Backend URL](https://codeb-mis-backend.onrender.com) |
+| API Base URL | https://codeb-mis-backend.onrender.com/api |
+| Backend Health Check | [Check Backend Health](https://codeb-mis-backend.onrender.com/api/health) |
+| GitHub Repository | [MIS and Invoicing System](https://github.com/AkshataNagpure/MIS-and-Invoicing-System) |
 
 ### Application Pages
 
-- Login: https://mis-and-invoicing-system-lake.vercel.app/login
-- Registration: https://mis-and-invoicing-system-lake.vercel.app/register
-- Email Verification: https://mis-and-invoicing-system-lake.vercel.app/verify-email
-- Forgot Password: https://mis-and-invoicing-system-lake.vercel.app/forgot-password
-- Reset Password: https://mis-and-invoicing-system-lake.vercel.app/reset-password
-- Admin Dashboard: https://mis-and-invoicing-system-lake.vercel.app/admin/dashboard
-- Sales Person Dashboard: https://mis-and-invoicing-system-lake.vercel.app/sales/dashboard
-- Group Management: https://mis-and-invoicing-system-lake.vercel.app/admin/groups
+| Page | URL |
+|---|---|
+| Login | https://mis-and-invoicing-system-lake.vercel.app/login |
+| Registration | https://mis-and-invoicing-system-lake.vercel.app/register |
+| Email Verification | https://mis-and-invoicing-system-lake.vercel.app/verify-email |
+| Forgot Password | https://mis-and-invoicing-system-lake.vercel.app/forgot-password |
+| Reset Password | https://mis-and-invoicing-system-lake.vercel.app/reset-password |
+| Admin Dashboard | https://mis-and-invoicing-system-lake.vercel.app/admin/dashboard |
+| Sales Person Dashboard | https://mis-and-invoicing-system-lake.vercel.app/sales/dashboard |
+| Group Management | https://mis-and-invoicing-system-lake.vercel.app/admin/groups |
 
-**Note:** Dashboard pages require authentication. Verification and reset-password pages require valid tokens.
+**Note:** Dashboard pages require authentication. Email verification and password reset pages require valid tokens.
 
-## Technology
+## Features
+
+### Assignment 1 – Authentication Module
+
+- User registration.
+- User login and logout.
+- JWT-based authentication.
+- Role-based access control.
+- Admin Dashboard.
+- Sales Person Dashboard.
+- Email verification.
+- Forgot password and reset password.
+- Secure password hashing using BCrypt.
+- Admin user management.
+- Sales Person account activation and deactivation.
+- Protected backend APIs.
+
+### Assignment 2 – Group Management
+
+- Group Management Dashboard.
+- Add new customer groups.
+- Automatically generated Group IDs.
+- View active and inactive groups.
+- Display total group count and active group count.
+- Update existing group names.
+- Validate mandatory group names.
+- Prevent duplicate group names.
+- Activate inactive groups.
+- Deactivate active groups using soft deletion.
+- Check Chain relationships before deactivation.
+- Admin-only access to Group Management.
+
+### Group Activation and Deactivation
+
+The Group Management dashboard displays both active and inactive groups.
+
+The Actions column provides:
+
+- **Edit:** Update an existing group name.
+- **Deactivate:** Change an active group to inactive.
+- **Activate:** Change an inactive group to active.
+
+Group records are not permanently deleted.
+
+Before deactivation, the backend checks whether the group is associated with any Chain ID.
+
+- If a Chain relationship exists, deactivation is blocked.
+- If no Chain relationship exists, deactivation is allowed.
+
+Reactivation updates the existing record and does not create a new group.
+
+## Technology Stack
 
 ### Backend
 
@@ -32,11 +93,11 @@ The invoicing modules are not part of this implementation.
 - Spring Boot 3.3.5
 - Spring Security
 - Spring Data JPA
-- Spring Web / REST
+- Spring Web / REST APIs
 - Bean Validation
 - JJWT
 - BCrypt
-- Brevo Transactional Email API (Spring RestClient)
+- Brevo Transactional Email API
 - Maven
 - MySQL
 
@@ -48,124 +109,226 @@ The invoicing modules are not part of this implementation.
 - React Router DOM
 - Axios
 - Bootstrap 5
-- Lucide React icons
+- Lucide React
 - Oxlint
 
-## Project structure
+### Deployment
+
+- Vercel – Frontend hosting
+- Render – Backend hosting
+- MySQL – Database
+
+## Project Structure
 
 ```text
 CODEB-MIS/
+│
 ├── mis-backend/
-│   ├── src/main/java/com/codeb/mis/
-│   ├── src/main/resources/application.properties
-│   ├── src/test/java/com/codeb/mis/
+│   ├── src/
+│   │   ├── main/
+│   │   │   ├── java/com/codeb/mis/
+│   │   │   └── resources/
+│   │   │       ├── application.properties
+│   │   │       └── db/migrations/
+│   │   │           └── group_management_schema.sql
+│   │   └── test/
+│   │       └── java/com/codeb/mis/
+│   │
 │   ├── Dockerfile
+│   ├── mvnw
 │   └── mvnw.cmd
+│
 ├── mis-frontend/
 │   ├── src/
+│   ├── public/
 │   ├── .env.example
-│   └── package.json
-├── render.yaml
-├── vercel.json
+│   ├── package.json
+│   ├── vite.config.js
+│   └── vercel.json
+│
 ├── documentation/
 │   ├── Assignment-1/
 │   │   └── End-User-Guide.md
+│   │
 │   ├── Assignment-2/
 │   │   └── End-User-Guide.md
+│   │
 │   └── Screenshots/
+│
+├── render.yaml
 └── README.md
 ```
 
 ## Prerequisites
 
+Install the following software before running the project:
+
 - JDK 21
 - Node.js 20 or newer
 - MySQL 8 or compatible
-- Maven is optional because the backend includes `mvnw.cmd`
-- A Brevo account with Transactional Email API enabled for verification and password-reset emails
+- Git
+- VS Code or Eclipse
+- MySQL Workbench (recommended)
 
-## Database setup
+Maven installation is optional because the backend includes Maven Wrapper scripts.
 
-Create the database:
+## Database Setup
+
+Create the MySQL database:
 
 ```sql
-CREATE DATABASE codeb_mis CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE codeb_mis
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_unicode_ci;
 ```
 
-Hibernate uses `spring.jpa.hibernate.ddl-auto=update`. This is suitable for local development but not as a production migration strategy.
+Select the database:
 
-The `users` table stores:
+```sql
+USE codeb_mis;
+```
 
-| Field | Type | Purpose |
-| --- | --- | --- |
-| `user_id` | INT, primary key | User identifier |
-| `full_name` | VARCHAR(100) | User display name |
-| `email` | VARCHAR(100), unique | Login and email address |
+### Users Table
+
+The `users` table stores user account information.
+
+| Field | Type | Description |
+|---|---|---|
+| `user_id` | INT, Primary Key | Unique user identifier |
+| `full_name` | VARCHAR(100) | User's full name |
+| `email` | VARCHAR(100), Unique | User email address |
 | `password_hash` | VARCHAR(255) | BCrypt password hash |
-| `role` | `ADMIN` or `SALES_PERSON` | Authorization role |
-| `status` | `ACTIVE` or `INACTIVE` | Account status |
-| `email_verified` | BOOLEAN | Email verification state |
-| `created_at` | TIMESTAMP | Registration time |
+| `role` | VARCHAR | User role: ADMIN or SALES_PERSON |
+| `status` | VARCHAR | Account status: ACTIVE or INACTIVE |
+| `email_verified` | BOOLEAN | Email verification status |
+| `created_at` | TIMESTAMP | Account creation time |
 
-The `customer_groups` table stores:
+### Group Table
 
-| Field | Type | Purpose |
-| --- | --- | --- |
-| `group_id` | BIGINT, primary key | Group identifier |
-| `group_name` | VARCHAR(255), unique display name | Group name |
-| `normalized_name` | VARCHAR(255), unique | Case-insensitive duplicate detection key |
-| `is_active` | BOOLEAN | Active or inactive status |
-| `created_at` | DATETIME | Creation time |
-| `updated_at` | DATETIME | Last update time |
+The `group` table stores customer group information.
 
-Hibernate creates or updates this table because `spring.jpa.hibernate.ddl-auto=update`. Groups are never permanently deleted; deactivation sets `is_active=false`.
+| Field | Type | Description |
+|---|---|---|
+| `group_id` | INT, Primary Key, Auto Increment | Unique group identifier |
+| `group_name` | VARCHAR(255), Unique, Not Null | Unique customer group name |
+| `is_active` | BOOLEAN | Indicates whether the group is active |
+| `created_at` | DATETIME | Group creation timestamp |
+| `updated_at` | DATETIME | Last modification timestamp |
 
-Password reset and email verification tokens are stored separately with SHA-256 token hashes, expiry timestamps, and usage timestamps. Raw reset or verification tokens are not stored.
+**Important:** MySQL treats `GROUP` as a reserved keyword. Database queries and JPA table mapping must handle the table name using appropriate quoting.
 
-## Backend environment variables
+### Chain Relationship
 
-Never commit real passwords or signing keys.
+The `customer_chains` table maintains the relationship between Chains and Groups through `group_id`.
 
-| Variable | Required | Default | Purpose |
-| --- | --- | --- | --- |
-| `SERVER_PORT` | No | `8080` | Backend HTTP port |
-| `DB_URL` | Yes | `jdbc:mysql://localhost:3306/codeb_mis` | MySQL JDBC URL |
-| `DB_USERNAME` | Yes | `root` | MySQL username |
-| `DB_PASSWORD` | Yes | none | MySQL password |
-| `JWT_SECRET` | Yes | none | Base64 key with at least 32 bytes |
-| `JWT_EXPIRATION_SECONDS` | No | `3600` | JWT lifetime |
-| `BOOTSTRAP_ADMIN_ENABLED` | No | `false` | Enables one-time admin creation |
-| `ADMIN_BOOTSTRAP_NAME` | With bootstrap | none | Initial admin name |
-| `ADMIN_BOOTSTRAP_EMAIL` | With bootstrap | none | Initial admin email |
-| `ADMIN_BOOTSTRAP_PASSWORD` | With bootstrap | none | Initial admin password |
-| `FRONTEND_URL` | Recommended | `http://localhost:5173` | Base URL used in emailed links |
-| `PASSWORD_RESET_EXPIRATION_MINUTES` | No | `15` | Reset-link lifetime |
-| `EMAIL_VERIFICATION_EXPIRATION_MINUTES` | No | `1440` | Verification-link lifetime |
-| `BREVO_API_KEY` | For email | none | Brevo API key; sent using the `api-key` header |
-| `BREVO_FROM_EMAIL` | For email | none | Verified sender email address in Brevo |
-| `BREVO_FROM_NAME` | No | `MIS and Invoicing System` | Sender display name |
-| `BREVO_CONNECT_TIMEOUT_MS` | No | `5000` | Brevo HTTP connection timeout |
-| `BREVO_READ_TIMEOUT_MS` | No | `10000` | Brevo HTTP response timeout |
+The relationship is:
 
-The repository includes [mis-backend/.env.example](<mis-backend/.env.example>) as a variable-name template.
+`customer_chains.group_id` → `group.group_id`
 
-## Generate a JWT key
+Before deactivating a group, the backend checks whether any Chain record references that group.
 
-PowerShell:
+- Groups linked to a Chain cannot be deactivated.
+- Groups without a Chain relationship can be deactivated.
+
+A separate Chain Management dashboard or Chain CRUD interface is not part of Assignment 2.
+
+### Database Migration
+
+The Group Management schema migration script is located at:
+
+`mis-backend/src/main/resources/db/migrations/group_management_schema.sql`
+
+The intended final database structure contains:
+
+- One `group` table.
+- No `customer_groups` table.
+- No `normalized_name` column.
+- Preserved existing group records and IDs.
+- A valid Chain foreign-key relationship.
+
+**Important:** Back up the database before applying the migration. Hibernate's `ddl-auto=update` does not automatically rename existing tables. Verify the migration before starting the application.
+
+Verification queries:
+
+```sql
+SHOW TABLES;
+
+DESCRIBE `group`;
+
+SELECT * FROM `group`;
+```
+
+Verify the Chain relationship:
+
+```sql
+SELECT
+    TABLE_NAME,
+    COLUMN_NAME,
+    REFERENCED_TABLE_NAME,
+    REFERENCED_COLUMN_NAME
+FROM INFORMATION_SCHEMA.KEY_COLUMN_USAGE
+WHERE TABLE_SCHEMA = 'codeb_mis'
+  AND TABLE_NAME = 'customer_chains'
+  AND COLUMN_NAME = 'group_id';
+```
+
+## Backend Environment Variables
+
+Never commit real passwords, API keys, or JWT secrets.
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `SERVER_PORT` | No | Backend port; default 8080 |
+| `DB_URL` | Yes | MySQL JDBC URL |
+| `DB_USERNAME` | Yes | MySQL username |
+| `DB_PASSWORD` | Yes | MySQL password |
+| `JWT_SECRET` | Yes | Base64 JWT signing key |
+| `JWT_EXPIRATION_SECONDS` | No | JWT lifetime; default 3600 seconds |
+| `BOOTSTRAP_ADMIN_ENABLED` | No | Enables one-time admin creation |
+| `ADMIN_BOOTSTRAP_NAME` | With bootstrap | Initial administrator name |
+| `ADMIN_BOOTSTRAP_EMAIL` | With bootstrap | Initial administrator email |
+| `ADMIN_BOOTSTRAP_PASSWORD` | With bootstrap | Initial administrator password |
+| `FRONTEND_URL` | Recommended | Frontend base URL |
+| `PASSWORD_RESET_EXPIRATION_MINUTES` | No | Password reset token lifetime |
+| `EMAIL_VERIFICATION_EXPIRATION_MINUTES` | No | Email verification token lifetime |
+| `BREVO_API_KEY` | For email | Brevo API key |
+| `BREVO_FROM_EMAIL` | For email | Verified Brevo sender address |
+| `BREVO_FROM_NAME` | No | Email sender display name |
+| `BREVO_CONNECT_TIMEOUT_MS` | No | Brevo connection timeout |
+| `BREVO_READ_TIMEOUT_MS` | No | Brevo response timeout |
+
+The repository includes an environment variable template:
+
+[Backend .env.example](mis-backend/.env.example)
+
+### Generate a JWT Secret
+
+Run the following PowerShell commands:
 
 ```powershell
 $keyBytes = New-Object byte[] 32
 $generator = [System.Security.Cryptography.RandomNumberGenerator]::Create()
 $generator.GetBytes($keyBytes)
 $generator.Dispose()
+
 $env:JWT_SECRET = [Convert]::ToBase64String($keyBytes)
 ```
 
-## Run locally
+Use the generated value as your JWT secret. Keep it private.
 
-Set the database, JWT, and Brevo variables in PowerShell. Do not paste real secrets into source files.
+## Run the Project Locally
 
-Example:
+### 1. Clone the Repository
+
+```powershell
+git clone https://github.com/AkshataNagpure/MIS-and-Invoicing-System.git
+
+cd MIS-and-Invoicing-System
+```
+
+### 2. Configure the Backend
+
+Set the required environment variables in PowerShell:
 
 ```powershell
 $env:DB_URL = "jdbc:mysql://localhost:3306/codeb_mis"
@@ -174,60 +337,84 @@ $env:DB_PASSWORD = "<your-mysql-password>"
 $env:JWT_SECRET = "<your-base64-jwt-key>"
 ```
 
-Start the backend:
+Configure Brevo for email verification and password recovery:
+
+```powershell
+$env:BREVO_API_KEY = "<your-brevo-api-key>"
+$env:BREVO_FROM_EMAIL = "<your-verified-sender-email>"
+$env:BREVO_FROM_NAME = "MIS and Invoicing System"
+$env:FRONTEND_URL = "http://localhost:5173"
+```
+
+The backend can start without Brevo credentials, but email-dependent operations require a valid API key and verified sender.
+
+### 3. Start the Backend
+
+From the project root:
 
 ```powershell
 .\mis-backend\mvnw.cmd -f .\mis-backend\pom.xml spring-boot:run
 ```
 
-Start the frontend in another terminal:
+Backend URL:
+
+http://localhost:8080
+
+Health check:
+
+http://localhost:8080/api/health
+
+### 4. Start the Frontend
+
+Open another terminal:
 
 ```powershell
-Push-Location .\mis-frontend
+cd mis-frontend
+
 npm install
+
 npm run dev
-Pop-Location
 ```
 
-The Vite server proxies `/api` to `http://localhost:8080`. Open the URL printed by Vite, normally `http://localhost:5173`.
+Frontend URL:
 
-To send verification or reset emails, configure Brevo in the backend process:
+http://localhost:5173
 
-```powershell
-$env:BREVO_API_KEY = "<brevo-api-key>"
-$env:BREVO_FROM_EMAIL = "verified-sender@example.com"
-$env:BREVO_FROM_NAME = "MIS and Invoicing System"
-$env:FRONTEND_URL = "http://localhost:5173"
-```
+The Vite development server proxies `/api` requests to the local Spring Boot backend.
 
-The backend can start without Brevo credentials, but email-dependent operations return HTTP 503 until the API key and verified sender email are configured.
+## Initial Administrator Setup
 
-## Initial administrator
+There is no fixed production administrator password.
 
-There is no fixed production administrator password. Create the first admin with environment variables:
+To create the first administrator, configure:
 
 ```powershell
 $env:BOOTSTRAP_ADMIN_ENABLED = "true"
 $env:ADMIN_BOOTSTRAP_NAME = "System Administrator"
 $env:ADMIN_BOOTSTRAP_EMAIL = "admin@example.com"
 $env:ADMIN_BOOTSTRAP_PASSWORD = "<unique-strong-admin-password>"
-.\mis-backend\mvnw.cmd -f .\mis-backend\pom.xml spring-boot:run
 ```
 
-After the account is created, restart with:
+Start the backend.
+
+After the administrator account is created, disable bootstrap:
 
 ```powershell
 $env:BOOTSTRAP_ADMIN_ENABLED = "false"
 ```
 
-The bootstrap does not overwrite an existing account.
+The bootstrap process does not overwrite an existing administrator account.
 
-## Public registration
+## Authentication APIs
+
+### Registration
 
 ```http
 POST /api/auth/register
 Content-Type: application/json
 ```
+
+Example request:
 
 ```json
 {
@@ -238,53 +425,16 @@ Content-Type: application/json
 }
 ```
 
-Public registration always assigns `SALES_PERSON`, `ACTIVE`, and `emailVerified=false`. The password must:
+Public registration assigns the `SALES_PERSON` role.
 
-- contain 8–72 characters
-- contain uppercase and lowercase letters
-- contain a number
-- contain a symbol
-- contain no more than 72 bytes when UTF-8 encoded
-
-Duplicate email addresses return HTTP 409.
-
-## Email verification
-
-Public registration creates an expiring, single-use verification token. With Brevo configured, the backend sends an HTML email containing a link to `/verify-email?token=<token>`.
-
-Configure the verified Brevo sender:
-
-```powershell
-$env:BREVO_API_KEY = "<brevo-api-key>"
-$env:BREVO_FROM_EMAIL = "noreply@example.com"
-$env:BREVO_FROM_NAME = "MIS and Invoicing System"
-```
-
-Verification endpoints:
-
-```http
-POST /api/auth/verify-email
-POST /api/auth/resend-verification
-```
-
-```json
-{"token":"<verification-token>"}
-```
-
-```json
-{"email":"alex@example.com"}
-```
-
-Unverified users cannot log in. Invalid or expired verification tokens return HTTP 400.
-
-The backend sends mail through `POST https://api.brevo.com/v3/smtp/email`. Email tokens and API keys are not written to application logs. If Brevo is not configured, email-dependent operations return HTTP 503; the application itself can still start.
-
-## Login
+### Login
 
 ```http
 POST /api/auth/login
 Content-Type: application/json
 ```
+
+Example request:
 
 ```json
 {
@@ -293,224 +443,278 @@ Content-Type: application/json
 }
 ```
 
-Successful login returns:
+Successful login returns a JWT token and user information.
 
-```json
-{
-  "token": "<jwt>",
-  "tokenType": "Bearer",
-  "expiresInSeconds": 3600,
-  "user": {
-    "userId": 1,
-    "fullName": "Alex Morgan",
-    "email": "alex@example.com",
-    "role": "SALES_PERSON",
-    "status": "ACTIVE",
-    "emailVerified": true
-  }
-}
+### Email Verification
+
+```http
+POST /api/auth/verify-email
 ```
 
-Invalid credentials return 401. Inactive accounts return 403. Unverified accounts return 403 until email verification succeeds.
+```http
+POST /api/auth/resend-verification
+```
 
-## Password recovery
-
-Forgot-password request:
+### Password Recovery
 
 ```http
 POST /api/auth/forgot-password
-Content-Type: application/json
 ```
-
-```json
-{"email":"alex@example.com"}
-```
-
-The response is intentionally the same for known and unknown addresses. Configure Brevo and set `FRONTEND_URL` for known-account emails.
-
-Reset request:
 
 ```http
 POST /api/auth/reset-password
-Content-Type: application/json
 ```
 
-```json
-{
-  "token":"<reset-token>",
-  "password":"NewStrongPass1!",
-  "confirmPassword":"NewStrongPass1!"
-}
-```
+Password reset and email verification tokens are time-limited and single-use.
 
-Reset tokens expire after 15 minutes by default, can be used once, and are stored only as SHA-256 hashes.
+## Group Management APIs
 
-Reset links are included only in the email and never in API responses or logs.
+All Group Management APIs require ADMIN authorization.
 
-## Authorization and protected APIs
-
-Send the login token:
+Send the JWT token in the request header:
 
 ```http
-Authorization: Bearer <jwt>
+Authorization: Bearer <jwt-token>
 ```
 
-| API | Required role |
-| --- | --- |
-| `GET /api/health` | Public |
-| `POST /api/auth/**` | Public |
-| `GET /api/admin/dashboard` | `ADMIN` |
-| `GET /api/admin/users` | `ADMIN` |
-| `PATCH /api/admin/users/{userId}/status` | `ADMIN` |
-| `GET /api/sales/profile` | `ADMIN` or `SALES_PERSON` |
-| `GET /api/groups` | `ADMIN` |
-| `GET /api/groups/{groupId}` | `ADMIN` |
-| `POST /api/groups` | `ADMIN` |
-| `PUT /api/groups/{groupId}` | `ADMIN` |
-| `PATCH /api/groups/{groupId}/deactivate` | `ADMIN` |
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/groups` | Retrieve all groups |
+| GET | `/api/groups/{groupId}` | Retrieve a group by ID |
+| POST | `/api/groups` | Create a new group |
+| PUT | `/api/groups/{groupId}` | Update a group |
+| PATCH | `/api/groups/{groupId}/deactivate` | Deactivate a group |
+| PATCH | `/api/groups/{groupId}/activate` | Activate a group |
 
-Admin user management only lists and modifies `SALES_PERSON` accounts. An account cannot deactivate itself. The existing database admin account is never removed by user-management operations.
+**Note:** These routes should be kept in sync with the actual backend controller mappings.
 
-Frontend route protection supplements backend authorization. Spring Security remains the authoritative permission boundary.
+### Group Management Rules
 
-## Health check
+- Group names must be unique.
+- Empty group names are not allowed.
+- Group IDs are generated automatically.
+- Newly created groups are active.
+- Updating a group does not change its Group ID.
+- Deactivation uses soft deletion.
+- Reactivation updates the existing group record.
+- Deactivation is blocked when a Chain relationship exists.
+- Group records are not permanently deleted.
 
-```powershell
-Invoke-RestMethod http://localhost:8080/api/health
-```
+## Authorization and Security
 
-Example when MySQL is available:
+The application uses JWT authentication and role-based access control.
 
-```json
-{
-  "backendStatus": "UP",
-  "databaseStatus": "UP",
-  "totalUserCount": 1
-}
-```
+| Feature | ADMIN | SALES_PERSON |
+|---|---|---|
+| Login | Yes | Yes |
+| Admin Dashboard | Yes | No |
+| Sales Person Dashboard | Yes | Yes |
+| User Management | Yes | No |
+| Group Management | Yes | No |
 
-Database failure returns HTTP 503 with `databaseStatus: "DOWN"` and a null user count.
+Security features include:
 
-## Postman testing
+- BCrypt password hashing.
+- JWT-based authentication.
+- Role-based authorization.
+- Protected backend APIs.
+- Email verification.
+- Secure password reset.
+- Time-limited verification and reset tokens.
+- Admin-only Group Management operations.
 
-1. Set `baseUrl=http://localhost:8080`.
-2. Register a Sales Person.
-3. Open the verification email delivered by Brevo.
-4. Call `/api/auth/verify-email`.
-5. Call `/api/auth/login` and save `token`.
-6. Add `Authorization: Bearer {{token}}` to protected requests.
-7. Test `/api/admin/dashboard`, `/api/admin/users`, and `/api/sales/profile`.
-8. Patch a Sales Person status with `ACTIVE` or `INACTIVE`.
-9. Test forgot password, the reset link, and token reuse.
+Backend authorization is the authoritative access-control layer. Frontend route protection provides an additional security layer.
 
-Expected status codes:
+## Postman Testing
 
-- 200–204: successful operations
-- 400: validation or invalid/expired token
-- 401: missing or invalid JWT
-- 403: inactive, unverified, or insufficient role
-- 404: missing resource
-- 409: duplicate email
-- 503: database or Brevo/configuration failure
+The APIs can be tested using Postman.
 
-## Tests
+Recommended testing sequence:
 
-Run all backend tests:
+1. Register a Sales Person account.
+2. Verify the email using the verification link.
+3. Log in and obtain a JWT token.
+4. Test protected Sales Person APIs.
+5. Log in as an administrator.
+6. Test Admin Dashboard APIs.
+7. Test user management.
+8. Create a new group.
+9. Test empty and duplicate group-name validation.
+10. Update an existing group.
+11. Test group activation and deactivation.
+12. Test Chain-linked deactivation restrictions.
+
+## Testing
+
+### Backend Tests
+
+Run the backend test suite:
 
 ```powershell
 .\mis-backend\mvnw.cmd -f .\mis-backend\pom.xml test
 ```
 
-Run a clean backend build:
+Run a clean test build:
 
 ```powershell
 .\mis-backend\mvnw.cmd -f .\mis-backend\pom.xml clean test
 ```
 
-Run frontend checks:
+### Frontend Checks
 
 ```powershell
-Push-Location .\mis-frontend
+cd mis-frontend
+
 npm run lint
+
 npm run build
-Pop-Location
 ```
 
-The tests use H2 and mocked HTTP responses for Brevo. They verify registration, login, JWT expiry, role authorization, password reset, email verification, Sales-only user management, and Admin-only Group Management CRUD. No real emails are sent by the test suite. A real Brevo delivery test must be performed separately with valid Brevo credentials.
+Run these commands before committing changes.
 
-## Security behavior
+Tests using H2 and mocked Brevo responses do not replace testing against the actual MySQL database or a real email delivery test.
 
-- Passwords and Brevo API keys are not committed.
-- Passwords use BCrypt.
-- JWTs are signed from an environment-provided key.
-- Reset and verification tokens are cryptographically random and expire.
-- Only token hashes are persisted.
-- Used and replaced tokens are invalidated.
-- Account recovery responses do not confirm registration.
-- Reset and verification tokens are not logged or returned by the API.
-- React inactivity logout supplements JWT expiration.
+## Deployment
 
-## Frontend environment
+### Frontend – Vercel
 
-[mis-frontend/.env.example](<mis-frontend/.env.example>) contains:
+The frontend is deployed on Vercel.
+
+Configuration:
+
+| Setting | Value |
+|---|---|
+| Root Directory | `mis-frontend` |
+| Framework | Vite |
+| Build Command | `npm run build` |
+| Output Directory | `dist` |
+| Environment Variable | `VITE_API_BASE_URL=https://<backend-host>/api` |
+
+### Backend – Render
+
+The backend is deployed on Render.
+
+Configure the required environment variables:
+
+- `DB_URL`
+- `DB_USERNAME`
+- `DB_PASSWORD`
+- `JWT_SECRET`
+- `FRONTEND_URL`
+- `BREVO_API_KEY`
+- `BREVO_FROM_EMAIL`
+
+Use a hosted MySQL database and configure database connectivity before deploying.
+
+After deployment, verify the backend health endpoint and test the frontend against the deployed API.
+
+## Frontend Environment Variables
+
+The frontend environment template is available at:
+
+[Frontend .env.example](mis-frontend/.env.example)
 
 | Variable | Default | Purpose |
-| --- | --- | --- |
-| `VITE_API_BASE_URL` | `/api` | Backend API base |
+|---|---|---|
+| `VITE_API_BASE_URL` | `/api` | Backend API base URL |
 | `VITE_INACTIVITY_MINUTES` | `15` | Browser inactivity timeout |
 
-For Vite, set `VITE_API_BASE_URL=https://<backend-host>/api` in production.
-
-## Deployment preparation
-
-The project includes [Dockerfile](<mis-backend/Dockerfile>), [render.yaml](<render.yaml>), and [Vercel configuration](<mis-frontend/vercel.json>).
-
-### Render-compatible backend
-
-1. Push the repository to GitHub.
-2. Create a Render Web Service using Docker or `render.yaml`.
-3. Set `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `FRONTEND_URL`, `BREVO_API_KEY`, and `BREVO_FROM_EMAIL`. Set `BREVO_FROM_NAME` if desired.
-5. Use a hosted MySQL database and configure its network access.
-6. Verify `/api/health` after deployment.
-
-Deployment is complete only after the hosted backend and database have been tested.
-
-### Vercel frontend
-
-1. Set the Vercel project root to `mis-frontend`.
-2. Set `VITE_API_BASE_URL=https://<backend-host>/api`.
-3. Set `VITE_INACTIVITY_MINUTES=15`.
-4. Run `npm run build`.
-5. Use `vercel.json` for SPA route fallback.
-
-### GitHub
-
-Before pushing:
-
-```powershell
-git init
-git add .
-git commit -m "Complete MIS and Invoicing System authentication"
-git branch -M main
-git remote add origin <your-repository-url>
-git push -u origin main
-```
-
-Do not commit `.env` files, database passwords, Brevo API keys, JWT secrets, or bootstrap administrator passwords.
-
-## Run information
-
-- Health: `http://localhost:8080/api/health`
-- Frontend: `http://localhost:5173`
-- Login: `http://localhost:5173/login`
-- Registration: `http://localhost:5173/register`
-- Forgot password: `http://localhost:5173/forgot-password`
-- Email verification: `http://localhost:5173/verify-email`
-- Admin groups: `http://localhost:5173/admin/groups`
-
-## End-user documentation
+For production, configure `VITE_API_BASE_URL` with the deployed backend API URL.
 
 ## Documentation
 
-- Assignment-1: [Login and Registration End User Guide](documentation/Assignment-1/End-User-Guide.md)
-- Assignment-2: [Group Management End User Guide](documentation/Assignment-2/End-User-Guide.md)
+The project includes separate End-User Guides for each assignment.
+
+### Assignment 1 – Authentication Module
+
+[Open Assignment 1 End-User Guide](documentation/Assignment-1/End-User-Guide.md)
+
+Covers:
+
+- Registration.
+- Login.
+- Email verification.
+- Forgot password.
+- Reset password.
+- Admin Dashboard.
+- Sales Person Dashboard.
+- User Management.
+
+### Assignment 2 – Group Management
+
+[Open Assignment 2 End-User Guide](documentation/Assignment-2/End-User-Guide.md)
+
+Covers:
+
+- Group Management Dashboard.
+- Add Group.
+- View Groups.
+- Update Group.
+- Activate Group.
+- Deactivate Group.
+- Chain relationship validation.
+- Database overview.
+
+### Screenshots
+
+All assignment screenshots are maintained in one shared folder:
+
+`documentation/Screenshots/`
+
+Screenshots are referenced from the corresponding End-User Guide using relative Markdown image paths.
+
+## Git Commands
+
+Check the current changes:
+
+```powershell
+git status
+```
+
+Stage the project changes:
+
+```powershell
+git add .
+```
+
+Commit:
+
+```powershell
+git commit -m "Update MIS authentication and Group Management"
+```
+
+Push to GitHub:
+
+```powershell
+git push origin main
+```
+
+Do not commit:
+
+- `.env` files.
+- Database passwords.
+- JWT secrets.
+- Brevo API keys.
+- Administrator bootstrap passwords.
+
+## Local Application URLs
+
+| Component | Local URL |
+|---|---|
+| Frontend | http://localhost:5173 |
+| Backend | http://localhost:8080 |
+| Health Check | http://localhost:8080/api/health |
+| Login | http://localhost:5173/login |
+| Registration | http://localhost:5173/register |
+| Forgot Password | http://localhost:5173/forgot-password |
+| Email Verification | http://localhost:5173/verify-email |
+| Admin Dashboard | http://localhost:5173/admin/dashboard |
+| Sales Person Dashboard | http://localhost:5173/sales/dashboard |
+| Group Management | http://localhost:5173/admin/groups |
+
+---
+
+**Project:** MIS and Invoicing System  
+**Backend:** Java 21 and Spring Boot  
+**Frontend:** React and Vite  
+**Database:** MySQL

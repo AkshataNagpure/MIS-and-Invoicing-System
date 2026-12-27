@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { LogOut, ShieldCheck, Users, FolderKanban } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import useAuth from '../auth/useAuth.js'
+import useAutoDismiss from '../hooks/useAutoDismiss.js'
 import {
   getAdminDashboard,
   getAdminUsers,
@@ -14,6 +15,14 @@ function AdminDashboard() {
   const [dashboard, setDashboard] = useState(null)
   const [users, setUsers] = useState([])
   const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
+  const [pendingUserAction, setPendingUserAction] = useState(null)
+  const [updatingStatus, setUpdatingStatus] = useState(false)
+
+  const clearError = useCallback(() => setError(''), [])
+  const clearSuccess = useCallback(() => setSuccess(''), [])
+  useAutoDismiss(error, clearError, 5000)
+  useAutoDismiss(success, clearSuccess, 5000)
 
   async function loadData() {
     setError('')
@@ -48,12 +57,37 @@ function AdminDashboard() {
     }
   }, [])
 
-  async function changeStatus(userId, status) {
+  function requestStatusChange(user, nextStatus) {
+    setError('')
+    setSuccess('')
+    setPendingUserAction({ user, nextStatus })
+  }
+
+  function cancelStatusChange() {
+    if (updatingStatus) return
+    setPendingUserAction(null)
+  }
+
+  async function confirmStatusChange() {
+    if (!pendingUserAction) return
+    const { user, nextStatus } = pendingUserAction
+    setError('')
+    setSuccess('')
+    setUpdatingStatus(true)
     try {
-      await updateUserStatus(userId, status)
+      await updateUserStatus(user.userId, nextStatus)
+      setPendingUserAction(null)
+      setSuccess(
+        nextStatus === 'ACTIVE'
+          ? 'User activated successfully.'
+          : 'User deactivated successfully.',
+      )
       await loadData()
     } catch (updateError) {
+      setPendingUserAction(null)
       setError(updateError.response?.data?.message || 'Could not update user status.')
+    } finally {
+      setUpdatingStatus(false)
     }
   }
 
@@ -87,7 +121,8 @@ function AdminDashboard() {
             Manage Groups
           </button>
         </header>
-        {error && <div className="alert alert-danger">{error}</div>}
+        {error && <div className="alert alert-danger" role="alert">{error}</div>}
+        {success && <div className="alert alert-success" role="status">{success}</div>}
 
         <div className="stat-grid">
           <article className="stat-card">
@@ -129,10 +164,12 @@ function AdminDashboard() {
                     <td>{user.emailVerified ? 'Yes' : 'No'}</td>
                     <td>
                       <button
-                        className="btn btn-sm btn-outline-primary"
+                        className={`btn btn-sm ${
+                          user.status === 'ACTIVE' ? 'btn-outline-danger' : 'btn-outline-success'
+                        }`}
                         onClick={() =>
-                          changeStatus(
-                            user.userId,
+                          requestStatusChange(
+                            user,
                             user.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE',
                           )}
                         type="button"
@@ -160,6 +197,73 @@ function AdminDashboard() {
           </div>
         </section>
       </section>
+      {pendingUserAction && (
+        <div
+          aria-labelledby="user-status-modal-title"
+          aria-modal="true"
+          className="modal d-block group-modal-backdrop"
+          role="dialog"
+          tabIndex={-1}
+        >
+          <div className="modal-dialog modal-dialog-centered">
+            <div className="modal-content">
+              <div className="modal-header">
+                <h2 className="modal-title fs-5" id="user-status-modal-title">
+                  {pendingUserAction.nextStatus === 'ACTIVE'
+                    ? 'Confirm Activation'
+                    : 'Confirm Deactivation'}
+                </h2>
+                <button
+                  aria-label="Close"
+                  className="btn-close"
+                  disabled={updatingStatus}
+                  onClick={cancelStatusChange}
+                  type="button"
+                />
+              </div>
+              <div className="modal-body">
+                <p className="mb-2">
+                  Are you sure you want to{' '}
+                  {pendingUserAction.nextStatus === 'ACTIVE' ? 'activate' : 'deactivate'}{' '}
+                  <strong>{pendingUserAction.user.fullName}</strong> (
+                  {pendingUserAction.user.email})?
+                </p>
+                <p className="text-secondary small mb-0">
+                  {pendingUserAction.nextStatus === 'ACTIVE'
+                    ? 'This Sales Person account will be marked ACTIVE and will be able to sign in again.'
+                    : 'This Sales Person account will be marked INACTIVE and will not be able to sign in until activated again.'}
+                </p>
+              </div>
+              <div className="modal-footer">
+                <button
+                  className="btn btn-outline-secondary"
+                  disabled={updatingStatus}
+                  onClick={cancelStatusChange}
+                  type="button"
+                >
+                  Cancel
+                </button>
+                <button
+                  className={`btn ${
+                    pendingUserAction.nextStatus === 'ACTIVE' ? 'btn-success' : 'btn-danger'
+                  }`}
+                  disabled={updatingStatus}
+                  onClick={confirmStatusChange}
+                  type="button"
+                >
+                  {updatingStatus
+                    ? pendingUserAction.nextStatus === 'ACTIVE'
+                      ? 'Activating...'
+                      : 'Deactivating...'
+                    : pendingUserAction.nextStatus === 'ACTIVE'
+                      ? 'Confirm Activate'
+                      : 'Confirm Deactivate'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   )
 }

@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { BriefcaseBusiness, Eye, EyeOff } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { registerUser } from '../api/authApi.js'
+import useAutoDismiss from '../hooks/useAutoDismiss.js'
 
 const initialFields = {
   fullName: '',
@@ -21,6 +22,11 @@ function Register() {
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
+
+  const clearFormError = useCallback(() => setFormError(''), [])
+  const clearSuccessMessage = useCallback(() => setSuccessMessage(''), [])
+  useAutoDismiss(formError, clearFormError, 5000)
+  useAutoDismiss(successMessage, clearSuccessMessage, 5000)
 
   function handleChange(event) {
     const { name, value } = event.target

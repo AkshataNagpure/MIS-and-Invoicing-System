@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { BriefcaseBusiness, Eye, EyeOff } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import useAuth from '../auth/useAuth.js'
+import useAutoDismiss from '../hooks/useAutoDismiss.js'
 
 function Login() {
   const { signIn } = useAuth()
@@ -12,6 +13,11 @@ function Login() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
   const [signedInUser, setSignedInUser] = useState(null)
+
+  const clearErrorMessage = useCallback(() => setErrorMessage(''), [])
+  const clearSignedInUser = useCallback(() => setSignedInUser(null), [])
+  useAutoDismiss(errorMessage, clearErrorMessage, 5000)
+  useAutoDismiss(signedInUser, clearSignedInUser, 5000)
 
   async function handleSubmit(event) {
     event.preventDefault()

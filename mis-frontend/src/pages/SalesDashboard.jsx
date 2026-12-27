@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { BarChart3, LogOut, ShoppingBag } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import useAuth from '../auth/useAuth.js'
+import useAutoDismiss from '../hooks/useAutoDismiss.js'
 import { getSalesProfile } from '../api/authApi.js'
 
 function SalesDashboard() {
@@ -9,6 +10,9 @@ function SalesDashboard() {
   const navigate = useNavigate()
   const [profile, setProfile] = useState(null)
   const [error, setError] = useState('')
+
+  const clearError = useCallback(() => setError(''), [])
+  useAutoDismiss(error, clearError, 5000)
 
   useEffect(() => {
     getSalesProfile()
