@@ -18,8 +18,9 @@ The invoicing modules are not part of this implementation.
 - Email Verification: https://mis-and-invoicing-system-lake.vercel.app/verify-email
 - Forgot Password: https://mis-and-invoicing-system-lake.vercel.app/forgot-password
 - Reset Password: https://mis-and-invoicing-system-lake.vercel.app/reset-password
-- Admin Dashboard: https://mis-and-invoicing-system-lake.vercel.app/admin
-- Sales Person Dashboard: https://mis-and-invoicing-system-lake.vercel.app/sales
+- Admin Dashboard: https://mis-and-invoicing-system-lake.vercel.app/admin/dashboard
+- Sales Person Dashboard: https://mis-and-invoicing-system-lake.vercel.app/sales/dashboard
+- Group Management: https://mis-and-invoicing-system-lake.vercel.app/admin/groups
 
 **Note:** Dashboard pages require authentication. Verification and reset-password pages require valid tokens.
 
@@ -66,7 +67,12 @@ CODEB-MIS/
 │   └── package.json
 ├── render.yaml
 ├── vercel.json
-├── END_USER_GUIDE.md
+├── documentation/
+│   ├── Assignment-1/
+│   │   └── End-User-Guide.md
+│   ├── Assignment-2/
+│   │   └── End-User-Guide.md
+│   └── Screenshots/
 └── README.md
 ```
 
@@ -100,6 +106,19 @@ The `users` table stores:
 | `status` | `ACTIVE` or `INACTIVE` | Account status |
 | `email_verified` | BOOLEAN | Email verification state |
 | `created_at` | TIMESTAMP | Registration time |
+
+The `customer_groups` table stores:
+
+| Field | Type | Purpose |
+| --- | --- | --- |
+| `group_id` | BIGINT, primary key | Group identifier |
+| `group_name` | VARCHAR(255), unique display name | Group name |
+| `normalized_name` | VARCHAR(255), unique | Case-insensitive duplicate detection key |
+| `is_active` | BOOLEAN | Active or inactive status |
+| `created_at` | DATETIME | Creation time |
+| `updated_at` | DATETIME | Last update time |
+
+Hibernate creates or updates this table because `spring.jpa.hibernate.ddl-auto=update`. Groups are never permanently deleted; deactivation sets `is_active=false`.
 
 Password reset and email verification tokens are stored separately with SHA-256 token hashes, expiry timestamps, and usage timestamps. Raw reset or verification tokens are not stored.
 
@@ -344,6 +363,11 @@ Authorization: Bearer <jwt>
 | `GET /api/admin/users` | `ADMIN` |
 | `PATCH /api/admin/users/{userId}/status` | `ADMIN` |
 | `GET /api/sales/profile` | `ADMIN` or `SALES_PERSON` |
+| `GET /api/groups` | `ADMIN` |
+| `GET /api/groups/{groupId}` | `ADMIN` |
+| `POST /api/groups` | `ADMIN` |
+| `PUT /api/groups/{groupId}` | `ADMIN` |
+| `PATCH /api/groups/{groupId}/deactivate` | `ADMIN` |
 
 Admin user management only lists and modifies `SALES_PERSON` accounts. An account cannot deactivate itself. The existing database admin account is never removed by user-management operations.
 
@@ -412,7 +436,7 @@ npm run build
 Pop-Location
 ```
 
-The tests use H2 and mocked HTTP responses for Brevo. They verify registration, login, JWT expiry, role authorization, password reset, email verification, and Sales-only user management. No real emails are sent by the test suite. A real Brevo delivery test must be performed separately with valid Brevo credentials.
+The tests use H2 and mocked HTTP responses for Brevo. They verify registration, login, JWT expiry, role authorization, password reset, email verification, Sales-only user management, and Admin-only Group Management CRUD. No real emails are sent by the test suite. A real Brevo delivery test must be performed separately with valid Brevo credentials.
 
 ## Security behavior
 
@@ -439,7 +463,7 @@ For Vite, set `VITE_API_BASE_URL=https://<backend-host>/api` in production.
 
 ## Deployment preparation
 
-The project includes [Dockerfile](<mis-backend/Dockerfile>), [render.yaml](<render.yaml>), and [vercel.json](<vercel.json>).
+The project includes [Dockerfile](<mis-backend/Dockerfile>), [render.yaml](<render.yaml>), and [Vercel configuration](<mis-frontend/vercel.json>).
 
 ### Render-compatible backend
 
@@ -482,7 +506,11 @@ Do not commit `.env` files, database passwords, Brevo API keys, JWT secrets, or 
 - Registration: `http://localhost:5173/register`
 - Forgot password: `http://localhost:5173/forgot-password`
 - Email verification: `http://localhost:5173/verify-email`
+- Admin groups: `http://localhost:5173/admin/groups`
 
 ## End-user documentation
 
-See [END_USER_GUIDE.md](<END_USER_GUIDE.md>) for complete user instructions.
+## Documentation
+
+- Assignment-1: [Login and Registration End User Guide](documentation/Assignment-1/End-User-Guide.md)
+- Assignment-2: [Group Management End User Guide](documentation/Assignment-2/End-User-Guide.md)

@@ -10,6 +10,8 @@ import java.util.HexFormat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -592,6 +594,73 @@ class MisBackendApplicationTests {
 						"""))
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.message").value("Reset token is invalid or expired."));
+	}
+
+	@Test
+	void groupManagementSupportsAdminCrudAndRejectsSalesPerson() throws Exception {
+		String adminToken = tokenFor("group-admin@example.com", Role.ADMIN);
+		String salesToken = tokenFor("group-sales@example.com", Role.SALES_PERSON);
+
+		mockMvc.perform(get("/api/groups")
+				.header("Authorization", "Bearer " + salesToken))
+				.andExpect(status().isForbidden());
+
+		mockMvc.perform(post("/api/groups")
+				.header("Authorization", "Bearer " + adminToken)
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{"groupName":"  Persian Darbar  "}
+						"""))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.groupName").value("Persian Darbar"))
+				.andExpect(jsonPath("$.active").value(true));
+
+		mockMvc.perform(post("/api/groups")
+				.header("Authorization", "Bearer " + adminToken)
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{"groupName":"persian darbar"}
+						"""))
+				.andExpect(status().isConflict())
+				.andExpect(jsonPath("$.message").value(
+						"Group name already exists. Please enter a different group name."));
+
+		mockMvc.perform(post("/api/groups")
+				.header("Authorization", "Bearer " + adminToken)
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{"groupName":"   "}
+						"""))
+				.andExpect(status().isBadRequest());
+
+		mockMvc.perform(get("/api/groups")
+				.header("Authorization", "Bearer " + adminToken))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.length()").value(1));
+
+		mockMvc.perform(put("/api/groups/1")
+				.header("Authorization", "Bearer " + adminToken)
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{"groupName":"Mumbai Darbar"}
+						"""))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.groupName").value("Mumbai Darbar"));
+
+		mockMvc.perform(patch("/api/groups/1/deactivate")
+				.header("Authorization", "Bearer " + adminToken))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.active").value(false));
+
+		mockMvc.perform(patch("/api/groups/1/deactivate")
+				.header("Authorization", "Bearer " + adminToken))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.message").value("This group is already inactive."));
+
+		mockMvc.perform(get("/api/groups/999")
+				.header("Authorization", "Bearer " + adminToken))
+				.andExpect(status().isNotFound())
+				.andExpect(jsonPath("$.message").value("Group was not found."));
 	}
 
 	private String tokenFor(String email, Role role) {

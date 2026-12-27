@@ -62,6 +62,26 @@ export async function updateUserStatus(userId, status) {
   return response.data
 }
 
+export async function getGroups() {
+  const response = await apiClient.get('/groups')
+  return response.data
+}
+
+export async function createGroup(groupName) {
+  const response = await apiClient.post('/groups', { groupName })
+  return response.data
+}
+
+export async function updateGroup(groupId, groupName) {
+  const response = await apiClient.put(`/groups/${groupId}`, { groupName })
+  return response.data
+}
+
+export async function deactivateGroup(groupId) {
+  const response = await apiClient.patch(`/groups/${groupId}/deactivate`)
+  return response.data
+}
+
 export async function getSalesProfile() {
   const response = await apiClient.get('/sales/profile')
   return response.data

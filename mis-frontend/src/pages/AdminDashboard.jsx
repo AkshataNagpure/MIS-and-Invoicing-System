@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { LogOut, ShieldCheck, Users } from 'lucide-react'
+import { LogOut, ShieldCheck, Users, FolderKanban } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import useAuth from '../auth/useAuth.js'
 import {
@@ -78,6 +78,14 @@ function AdminDashboard() {
         <header className="dashboard-heading">
           <p className="eyebrow">Administration</p>
           <h1>Admin dashboard</h1>
+          <button
+            className="btn btn-primary mt-3"
+            onClick={() => navigate('/admin/groups')}
+            type="button"
+          >
+            <FolderKanban size={18} className="me-2" />
+            Manage Groups
+          </button>
         </header>
         {error && <div className="alert alert-danger">{error}</div>}
 

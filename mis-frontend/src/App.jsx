@@ -7,6 +7,7 @@ import ResetPassword from './pages/ResetPassword.jsx'
 import VerifyEmail from './pages/VerifyEmail.jsx'
 import AdminDashboard from './pages/AdminDashboard.jsx'
 import SalesDashboard from './pages/SalesDashboard.jsx'
+import ManageGroups from './pages/ManageGroups.jsx'
 import ProtectedRoute from './auth/ProtectedRoute.jsx'
 import NotFound from './pages/NotFound.jsx'
 import AuthProvider from './auth/AuthProvider.jsx'
@@ -37,6 +38,14 @@ function App() {
             element={
               <ProtectedRoute requiredRole="SALES_PERSON">
                 <SalesDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/groups"
+            element={
+              <ProtectedRoute requiredRole="ADMIN">
+                <ManageGroups />
               </ProtectedRoute>
             }
           />

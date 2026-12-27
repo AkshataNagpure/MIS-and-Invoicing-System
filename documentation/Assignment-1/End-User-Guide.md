@@ -13,8 +13,8 @@
 - Email Verification: https://mis-and-invoicing-system-lake.vercel.app/verify-email
 - Forgot Password: https://mis-and-invoicing-system-lake.vercel.app/forgot-password
 - Reset Password: https://mis-and-invoicing-system-lake.vercel.app/reset-password
-- Admin Dashboard: https://mis-and-invoicing-system-lake.vercel.app/admin
-- Sales Person Dashboard: https://mis-and-invoicing-system-lake.vercel.app/sales
+- Admin Dashboard: https://mis-and-invoicing-system-lake.vercel.app/admin/dashboard
+- Sales Person Dashboard: https://mis-and-invoicing-system-lake.vercel.app/sales/dashboard
 
 **Note:** Dashboard pages require authentication. Verification and reset-password pages require valid tokens.
 ## 1. Cover Page / Project Information
@@ -25,7 +25,7 @@
 | Document | End-User Guide |
 | For | Administrators and Sales Persons |
 | Version | 1.0 |
-| Last updated | December 26, 2026 |
+| Last updated | December 27, 2026 |
 
 This guide covers the features currently available in the application. Screenshot locations below are placeholders; replace them with genuine screenshots captured from the running application.
 
@@ -62,6 +62,8 @@ This guide covers the features currently available in the application. Screensho
 The MIS and Invoicing System (CodeB) currently provides account registration, email verification, sign-in, password recovery, and role-specific dashboards. It gives Administrators tools to review and manage Sales Person accounts.
 
 The invoicing, customer, and transaction workflows are not currently available. The Sales Person dashboard includes an overview of planned sales areas, but those areas are not working invoicing or customer-management features.
+
+**Assignment-2 implementation status:** The Group Management module described in the Assignment-2 requirements is not currently implemented in this project. There is no Groups page, `customer_groups` table, Group API, or Chain entity. Therefore, this guide does not provide live Group Management instructions or claim that Group Management is available.
 
 ## 3. Purpose of the Application
 
@@ -120,7 +122,7 @@ Public registration creates an **ACTIVE Sales Person account**. It does not crea
 
 **Expected result:** The application confirms the registration and instructs you to verify your email before signing in. If the email address is already registered, the application reports that the account already exists; use Login or Forgot password instead.
 
-![Screenshot placeholder — capture the actual Registration page and insert it at screenshots/register-page.png](screenshots/register-page.png)
+![Registration page](../Screenshots/registration.png)
 
 ## 7. Email Verification
 
@@ -135,7 +137,7 @@ Publicly registered users must verify their email before they can sign in. Verif
 
 If the link reports that it is invalid or expired, use the verification page to request another email. Do not forward or share the verification link.
 
-![Screenshot placeholder — capture the actual Email Verification page and insert it at screenshots/email-verification-page.png](screenshots/email-verification-page.png)
+![Email Verification page](../Screenshots/email-verification.png)
 
 ## 8. Resend Verification Email
 
@@ -162,7 +164,7 @@ The same Email Verification page screenshot above may be used for this section; 
 
 **Expected result:** You see your role-specific dashboard. An unverified or inactive account cannot sign in. If your account is unverified, complete email verification; if it is inactive, contact an Administrator.
 
-![Screenshot placeholder — capture the actual Login page and insert it at screenshots/login-page.png](screenshots/login-page.png)
+![Login page](../Screenshots/login.png)
 
 ## 10. Forgot Password
 
@@ -175,7 +177,7 @@ The same Email Verification page screenshot above may be used for this section; 
 
 When the email arrives, use its link promptly. A reset link normally expires after 15 minutes and can be used once.
 
-![Screenshot placeholder — capture the actual Forgot Password page and insert it at screenshots/forgot-password-page.png](screenshots/forgot-password-page.png)
+![Forgot Password page](../Screenshots/forgot-password.png)
 
 ## 11. Reset Password
 
@@ -187,7 +189,7 @@ When the email arrives, use its link promptly. A reset link normally expires aft
 
 **Expected result:** The new password is saved. The reset link cannot be used again. If it has expired or was already used, return to Forgot password and request a new link.
 
-![Screenshot placeholder — capture the actual Reset Password page and insert it at screenshots/reset-password-page.png](screenshots/reset-password-page.png)
+![Reset Password page](../Screenshots/reset-password.png)
 
 ## 12. Admin Dashboard
 
@@ -201,7 +203,7 @@ The Admin Dashboard presents account information for **Sales Person accounts onl
 
 Administrator accounts are excluded from these counts, recent registrations, and the Sales Person management table. The dashboard does not display invoicing or transaction reports.
 
-![Screenshot placeholder — capture the actual Admin Dashboard summary and recent registrations, then insert it at screenshots/admin-dashboard.png](screenshots/admin-dashboard.png)
+![Admin Dashboard summary and recent registrations](../Screenshots/admin-dashboard.png)
 
 ## 13. Admin User Management
 
@@ -219,7 +221,9 @@ To change a Sales Person's account status:
 
 Administrators can change Sales Person account status only. The table does not provide account deletion, role changes, password changes, or management of Administrator accounts. An Administrator cannot deactivate their own account through this feature.
 
-![Screenshot placeholder — capture the actual Admin User Management table and insert it at screenshots/admin-user-management.png](screenshots/admin-user-management.png)
+**Manage Groups status:** A Manage Groups option is not currently available in the Admin Dashboard. Group CRUD, soft deletion, and Chain relationship validation are pending Assignment-2 implementation.
+
+![Admin User Management table](../Screenshots/user-management.png)
 
 ## 14. Sales Person Dashboard
 
@@ -231,7 +235,7 @@ The Sales Person Dashboard currently provides:
 
 The overview cards are informational. Customer management, sales transactions, and invoicing workflows are not implemented and cannot be performed from this dashboard.
 
-![Screenshot placeholder — capture the actual Sales Person Dashboard and insert it at screenshots/sales-person-dashboard.png](screenshots/sales-person-dashboard.png)
+![Sales Person Dashboard](../Screenshots/sales-dashboard.png)
 
 ## 15. Role-Based Access Control
 
@@ -242,7 +246,7 @@ The overview cards are informational. Customer management, sales transactions, a
 
 The application restricts access both when opening protected pages and when requesting protected information. If you are not signed in, the application asks you to sign in. If your role is not permitted to open a page, it shows **Access denied**. Do not attempt to use another person's account or access.
 
-![Screenshot placeholder — capture the actual Unauthorized Access page and insert it at screenshots/unauthorized-access-page.png](screenshots/unauthorized-access-page.png)
+![Unauthorized Access page](../Screenshots/unauthorized-access.png)
 
 ## 16. Logout
 
@@ -274,6 +278,7 @@ If you are returned to Login while working, sign in again. Save any work before 
 | Session ended unexpectedly | Sign in again. The session may have timed out due to inactivity or token expiration. |
 | Page not found or website unavailable | Confirm that you are using the application link supplied by your organization. If the issue continues, contact support. |
 | Dashboard information does not load | Refresh the page and sign in again. If it continues, report the issue to the system administrator. |
+| Manage Groups is unavailable | This is the current implementation status. Group Management has not yet been added to the application. |
 
 When reporting a problem, include the page name, the message shown, and the approximate time it happened. Do not send passwords, email links, verification/reset tokens, or other sign-in information.
 
@@ -289,19 +294,7 @@ When reporting a problem, include the page name, the message shown, and the appr
 
 ## 20. Demo Login Credentials
 
-The placeholders below are intentional. Replace them only after the project owner confirms that dedicated demonstration accounts exist and approves sharing their credentials. These accounts are for **demonstration and evaluation only**, not for production work. Do not enter production passwords in this document.
-
-### Admin Demo Account
-
-- **Role:** ADMIN
-- **Email:** `[akshatanagpure200@gmail.com]`
-- **Password:** `[Akshata@1234]`
-
-### Sales Person Demo Account
-
-- **Role:** SALES_PERSON
-- **Email:** `[rameshwarinagpure1204@gmail.com]`
-- **Password:** `[Rameshwari@123456789]`
+No demo credentials are published in this guide. Obtain a valid Administrator or Sales Person account through your project administrator. Do not enter or share production passwords in documentation.
 
 ## 21. Support Information
 
