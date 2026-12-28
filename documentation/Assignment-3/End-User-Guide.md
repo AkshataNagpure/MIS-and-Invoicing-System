@@ -396,4 +396,9 @@ Stores chain information created through Assignment 3.
 
 ![Chains Table Records](../Screenshots/chain-table-records.png)
 
+
+## 15. Conclusion
+
+The Chain Management module enables administrators to manage company records under their respective Groups. It provides features for adding, viewing, editing, filtering, activating, and deactivating Chains, along with GSTIN validation. The relationship between Groups and Chains helps maintain consistent and organized business data within the system.
+
 **End of Assignment 3**

@@ -301,4 +301,8 @@ for User(sales person):- username:- rameshwarinagpure1204@gmail.com
 passsword:- Rameshwari@123456789
 
 
+## 21.Conclusion
+
+The Authentication Module provides a secure and structured way to access the MIS and Invoicing System. It supports user registration, email verification, login, password recovery, and role-based access control. Administrators can also manage Sales Person accounts. These features help protect user accounts and ensure that users can access only the functionalities permitted by their roles.
+
 **End of Assignment 1**

@@ -342,24 +342,10 @@ The application is deployed using the following services:
 - Ensure that the backend service is available.
 - Try again after the backend becomes available.
 
-## 15. Current Implementation Scope
 
-The Group Management module includes the following functionality:
+## 15.Conclusion
 
-- Create customer groups.
-- View all customer groups.
-- Update group names.
-- Activate inactive groups.
-- Deactivate active groups using soft deletion.
-- Display active and inactive group records.
-- Display total and active group counts.
-- Validate mandatory and duplicate group names.
-- Check Chain relationships before deactivation.
-- Restrict access to Administrators.
-
-The Chain relationship is used for the deactivation dependency check. Chain Management functionality is documented separately in Assignment 3.
-
-
+The Group Management module allows administrators to create, view, update, activate, and deactivate Groups within the MIS and Invoicing System. It provides proper validation and prevents the deactivation of a Group when it is associated with existing Chains. This module helps maintain organized Group records and supports the structured management of business information.
 
 
 **End of Assignment 2**

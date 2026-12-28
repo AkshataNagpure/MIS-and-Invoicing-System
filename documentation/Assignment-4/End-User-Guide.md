@@ -351,10 +351,6 @@ Group and Company information is retrieved through the existing relationships:
 
 ## 13. Conclusion
 
-The Brand Management module extends the existing MIS and Invoicing System by allowing administrators to manage Brands under existing Chains (Companies).
-
-It provides Brand creation, editing, filtering, activation, deactivation, validation, and role-based access control.
-
-The module maintains the relationship between Groups, Chains, and Brands while preserving existing Group Management and Chain Management functionality.
+The Brand Management module enables administrators to manage Brands associated with existing Chains. It supports adding, viewing, editing, filtering, activating, and deactivating Brand records. The module also maintains the relationship between Groups, Chains, and Brands and prevents the deactivation of a Chain when associated Brands exist. This helps ensure data consistency and organized brand management within the MIS and Invoicing System.
 
 **End of Assignment 4**
