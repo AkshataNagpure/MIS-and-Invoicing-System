@@ -1,10 +1,10 @@
-# Assignment 3 – Chain / Company Management
+# Assignment 3 – Chain  Management
 
 ## MIS and Invoicing System — End-User Guide
 
 ## 1. Introduction and Purpose
 
-The **Chain / Company Management** module is part of the **MIS and Invoicing System**. It allows Administrators (`ADMIN`) to manage customer companies (chains) under the customer groups created in Assignment 2.
+The **Chain Management** module is part of the **MIS and Invoicing System**. It allows Administrators (`ADMIN`) to manage customer companies (chains) under the customer groups created in Assignment 2.
 
 Each company is associated with one customer group and has a unique 15-character GSTN (GSTIN) number.
 
@@ -12,7 +12,7 @@ The module helps administrators add, view, update, filter, activate, and deactiv
 
 ### Main Features
 
-- View all companies/chains, including ACTIVE and INACTIVE records.
+- View all chains, including ACTIVE and INACTIVE records.
 - Add new companies under active customer groups.
 - Edit company name, GSTN number, and associated group.
 - Filter companies by group.
@@ -27,9 +27,9 @@ The module helps administrators add, view, update, filter, activate, and deactiv
 
 ### Business Rules
 
-- One Group can have multiple Companies/Chains.
-- Every Company/Chain must belong to exactly one Group.
-- Every Company/Chain must have a unique 15-character GSTN number.
+- One Group can have multiple Chains.
+- Every Chain must belong to exactly one Group.
+- Every Chain must have a unique 15-character GSTN number.
 - A GSTN number cannot be reused, even if the existing company is INACTIVE.
 - Only active Groups can be selected when adding a company or changing its Group.
 - Company records are never permanently deleted.
@@ -78,7 +78,7 @@ The Chain Management Dashboard provides an overview of all customer companies an
 - **Add Company Button:** Opens the form to add a new company.
 - **Total Groups:** Displays the total number of customer groups.
 - **Total Chains:** Displays the total number of companies/chains.
-- **Companies / Chains Table:** Displays company records and their details.
+- **Chains Table:** Displays company records and their details.
 - **Filter by Group:** Allows administrators to view companies belonging to a selected group.
 - **Notifications:** Displays success and error messages after operations.
 - **Responsive Layout:** Adjusts the dashboard layout according to screen size.
@@ -105,9 +105,9 @@ The summary counts refresh automatically after adding, editing, activating, or d
 
 ---
 
-## 5. View Companies / Chain List
+## 5. View Chain List
 
-The Companies / Chains table displays all company records stored in the database.
+The Chains table displays all company records stored in the database.
 
 ### Table Columns
 
@@ -378,11 +378,11 @@ Stores customer group information created in Assignment 2.
 
 ### customer_chains
 
-Stores company/chain information created through Assignment 3.
+Stores chain information created through Assignment 3.
 
 | Column | Description |
 | --- | --- |
-| chain_id | Unique auto-generated company/chain ID. |
+| chain_id | Unique auto-generated chain ID. |
 | company_name | Name of the company. |
 | gstn_no | Unique 15-character GSTN number. |
 | group_id | Associated customer group ID. |
@@ -390,12 +390,7 @@ Stores company/chain information created through Assignment 3.
 | created_at | Company creation date and time. |
 | updated_at | Last updated date and time. |
 
-### Database Relationship
-
-- One customer group can have multiple companies.
-- Each company is associated with a customer group through `group_id`.
-- GSTN numbers are unique across company records.
-- Company activation and deactivation are managed through the `is_active` column.
+### Database Structure
 
 ![Customer Chains Table Structure](../Screenshots/chain-table-structure.png)
 
