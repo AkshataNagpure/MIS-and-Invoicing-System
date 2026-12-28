@@ -1,10 +1,22 @@
 # Assignment 2 – Group Management
 
+## MIS and Invoicing System — End-User Guide
+
+## Live Deployment
+
+- **Frontend Application:** https://mis-and-invoicing-system-lake.vercel.app
+- **Group Management Page:** https://mis-and-invoicing-system-lake.vercel.app/admin/groups
+- **Backend API:** https://codeb-mis-backend.onrender.com
+- **API Base URL:** https://codeb-mis-backend.onrender.com/api
+- **Backend Health Check:** https://codeb-mis-backend.onrender.com/api/health
+
 ## 1. Introduction and Purpose
 
-The Group Management module is part of the MIS and Invoicing System. It allows administrators to create, view, update, activate, and deactivate customer groups.
+The Group Management module is part of the MIS and Invoicing System. It allows Administrators to create, view, update, activate, and deactivate customer groups.
 
-The module helps administrators organize customer groups, maintain their records, and manage their active status. It also checks whether a group is associated with a Chain before allowing deactivation.
+The module helps administrators organize customer groups, maintain their records, and manage their active status.
+
+It also checks whether a group is associated with a Chain before allowing deactivation.
 
 ### Main Features
 
@@ -16,20 +28,25 @@ The module helps administrators organize customer groups, maintain their records
 - Prevent duplicate group names.
 - Display total and active group counts.
 - Check Chain relationships before deactivation.
-- Restrict Group Management access to administrators.
+- Restrict Group Management access to Administrators.
 
 ## 2. Accessing the Application
 
 Open the application using the following link:
 
-**Live Application:**  
+**Live Application:**
+
 [https://mis-and-invoicing-system-lake.vercel.app](https://mis-and-invoicing-system-lake.vercel.app)
 
-Log in using an administrator account to access the Admin Dashboard.
+**Group Management Page:**
+
+https://mis-and-invoicing-system-lake.vercel.app/admin/groups
+
+Log in using an Administrator account to access the Admin Dashboard.
 
 ![Login Page](../Screenshots/login.png)
 
-After successful login, the administrator is redirected to the Admin Dashboard.
+After successful login, the Administrator is redirected to the Admin Dashboard.
 
 ![Admin Dashboard](../Screenshots/admin-dashboard.png)
 
@@ -37,9 +54,9 @@ After successful login, the administrator is redirected to the Admin Dashboard.
 
 The Admin Dashboard provides access to the administrative features of the system.
 
-To open Group Management:
+### Steps to Open Group Management
 
-1. Log in using an administrator account.
+1. Log in using an Administrator account.
 2. Open the Admin Dashboard.
 3. Locate the **Manage Groups** option.
 4. Click **Manage Groups**.
@@ -52,7 +69,7 @@ The application opens the Group Management Dashboard.
 
 The Group Management Dashboard provides an overview of all customer groups.
 
-It displays:
+### Dashboard Information
 
 - **Total Groups:** Total number of groups available in the system.
 - **Active Groups:** Number of groups currently active.
@@ -73,7 +90,7 @@ The Actions column provides the following operations:
 - **Deactivate:** Change an active group's status to inactive.
 - **Activate:** Change an inactive group's status to active.
 
-The available activation action depends on the current status of the group.
+The available action depends on the current status of the group.
 
 ## 5. Add Group Functionality
 
@@ -87,7 +104,9 @@ Administrators can create a new customer group using the Add Group option.
 4. Click the Save button.
 5. After successful creation, the application returns to the Group Management Dashboard.
 
-The system automatically generates a unique Group ID for the new group. A newly created group is assigned Active status.
+The system automatically generates a unique Group ID for the new group.
+
+A newly created group is assigned Active status.
 
 ![Add Group Form](../Screenshots/add-group.png)
 
@@ -211,12 +230,11 @@ Activation updates the existing group record instead of creating a new record. T
 
 The Group Management module includes validation and error handling to maintain accurate records.
 
-The system handles the following situations:
-
 | Situation | Expected Behaviour |
 |---|---|
 | Empty group name | Displays a validation message |
 | Duplicate group name | Prevents group creation or update |
+| Group name containing only spaces | Displays a validation message |
 | Invalid group details | Displays an appropriate error |
 | Group not found | Displays an appropriate error |
 | Deactivation of a Chain-linked group | Prevents deactivation |
@@ -229,14 +247,14 @@ The dashboard also provides loading, empty, and error states when retrieving gro
 
 ## 11. Security and Access Restrictions
 
-Group Management is restricted to users with the ADMIN role.
+Group Management is restricted to users with the `ADMIN` role.
 
 - Administrators can access and manage groups.
 - Sales Persons cannot access administrative Group Management features.
 - Backend authorization protects the Group Management APIs.
 - Unauthorized requests are rejected by the system.
 
-This ensures that only authorized administrators can modify group information.
+This ensures that only authorized Administrators can modify group information.
 
 ![Unauthorized Access](../Screenshots/sales-person-group-access-denied.png)
 
@@ -244,17 +262,17 @@ This ensures that only authorized administrators can modify group information.
 
 Group Management uses MySQL to store and maintain customer group records.
 
-The `group` table stores the group information.
+The `customer_groups` table stores the group information.
 
-### Database Table: `group`
+### Database Table: `customer_groups`
 
 | Field | Datatype | Description |
 |---|---|---|
-| `group_id` | INT (Primary Key) | Unique identifier for each group |
+| `group_id` | INT (Primary Key, Auto Increment) | Unique identifier for each group |
 | `group_name` | VARCHAR(255) | Unique name of the customer group |
-| `is_active` | BOOLEAN | Indicates whether the group is active or inactive |
-| `created_at` | DATETIME | Date and time when the group was created |
-| `updated_at` | DATETIME | Date and time when the group was last updated |
+| `is_active` | BIT(1) | Indicates whether the group is active or inactive |
+| `created_at` | DATETIME(6) | Date and time when the group was created |
+| `updated_at` | DATETIME(6) | Date and time when the group was last updated |
 
 ### Database Operations
 
@@ -264,6 +282,7 @@ The `group` table stores the group information.
 - Activation updates `is_active` to `true`.
 - Existing records are retained instead of being permanently deleted.
 - The Group ID and creation timestamp remain unchanged during activation, deactivation, and name updates.
+- Group names must be unique.
 
 ## 13. Application Deployment
 
@@ -278,6 +297,7 @@ The application is deployed using the following services:
 ### Application Links
 
 - **Frontend:** [https://mis-and-invoicing-system-lake.vercel.app](https://mis-and-invoicing-system-lake.vercel.app)
+- **Group Management:** https://mis-and-invoicing-system-lake.vercel.app/admin/groups
 - **Backend:** [https://codeb-mis-backend.onrender.com](https://codeb-mis-backend.onrender.com)
 - **Backend Health Check:** [https://codeb-mis-backend.onrender.com/api/health](https://codeb-mis-backend.onrender.com/api/health)
 - **GitHub Repository:** [https://github.com/AkshataNagpure/MIS-and-Invoicing-System](https://github.com/AkshataNagpure/MIS-and-Invoicing-System)
@@ -287,7 +307,7 @@ The application is deployed using the following services:
 ### Unable to Access Group Management
 
 - Make sure you are logged in.
-- Verify that you are using an administrator account.
+- Verify that you are using an Administrator account.
 - Check whether your account is active.
 - Contact the system administrator if access is still unavailable.
 
@@ -319,7 +339,7 @@ The application is deployed using the following services:
 
 - Check your internet connection.
 - Refresh the application.
-- Ensure that the backend service is running.
+- Ensure that the backend service is available.
 - Try again after the backend becomes available.
 
 ## 15. Current Implementation Scope
@@ -335,9 +355,9 @@ The Group Management module includes the following functionality:
 - Display total and active group counts.
 - Validate mandatory and duplicate group names.
 - Check Chain relationships before deactivation.
-- Restrict access to administrators.
+- Restrict access to Administrators.
 
-The Chain relationship is used for the deactivation dependency check. A separate Chain Management dashboard or Chain CRUD interface is not part of this assignment.
+The Chain relationship is used for the deactivation dependency check. Chain Management functionality is documented separately in Assignment 3.
 
 ## 16. Related Documentation
 
@@ -345,5 +365,6 @@ For more information about the application, refer to:
 
 - [Project README](../../README.md)
 - [Assignment 1 – End User Guide](../Assignment-1/End-User-Guide.md)
+- [Assignment 3 – End User Guide](../Assignment-3/End-User-Guide.md)
 
 **End of Assignment 2 – Group Management**

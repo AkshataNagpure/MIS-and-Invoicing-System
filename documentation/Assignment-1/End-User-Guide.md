@@ -294,12 +294,10 @@ When reporting a problem, include the page name, the message shown, and the appr
 
 ## 20. Demo Login Credentials
 
-No demo credentials are published in this guide. Obtain a valid Administrator or Sales Person account through your project administrator. Do not enter or share production passwords in documentation.
+for Admin:-username:-akshatanagpure200@gmail.com   
+passsword:-Akshata@1234  
 
-## 21. Support Information
+for User(sales person):- username:- rameshwarinagpure1204@gmail.com   
+passsword:- Rameshwari@123456789
 
-No end-user support email address or phone number is configured in the project documentation. For help, contact your organization's system administrator:
 
-- **Support contact:** `[SYSTEM_ADMINISTRATOR_OR_SUPPORT_CONTACT]`
-
-When contacting support, provide your account email, the page where the issue occurred, the error message, and the approximate time. Never include your password, verification or reset link, token, or any secret information.
