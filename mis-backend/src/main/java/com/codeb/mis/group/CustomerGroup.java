@@ -16,8 +16,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 @Entity
-@Table(name = "customer_groups", uniqueConstraints = {
-        @UniqueConstraint(name = "uk_customer_groups_group_name", columnNames = "group_name")
+@Table(name = "`groups`", uniqueConstraints = {
+        @UniqueConstraint(name = "uk_groups_group_name", columnNames = "group_name")
 })
 public class CustomerGroup {
 

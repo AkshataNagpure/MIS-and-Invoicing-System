@@ -218,17 +218,17 @@ The `users` table stores user account information.
 
 ### Group Table
 
-The `group` table stores customer group information.
+The `` `groups` `` table stores customer group information.
 
 | Field | Type | Description |
 |---|---|---|
 | `group_id` | INT, Primary Key, Auto Increment | Unique group identifier |
 | `group_name` | VARCHAR(255), Unique, Not Null | Unique customer group name |
-| `is_active` | BOOLEAN | Indicates whether the group is active |
-| `created_at` | DATETIME | Group creation timestamp |
-| `updated_at` | DATETIME | Last modification timestamp |
+| `is_active` | BIT(1), Not Null | Indicates whether the group is active |
+| `created_at` | DATETIME(6), Not Null | Group creation timestamp |
+| `updated_at` | DATETIME(6), Not Null | Last modification timestamp |
 
-**Important:** MySQL treats `GROUP` as a reserved keyword. Database queries and JPA table mapping must handle the table name using appropriate quoting.
+**Important:** MySQL 8.0+ treats `GROUPS` as a reserved keyword. Database queries and JPA table mapping quote the table name (`` `groups` ``).
 
 ### Chain Relationship
 
@@ -236,7 +236,7 @@ The `chains` table maintains the relationship between Chains and Groups through 
 
 The relationship is:
 
-`chains.group_id` → `group.group_id`
+`` `groups`.group_id `` → `chains.group_id`
 
 Before deactivating a group, the backend checks whether any Chain record references that group.
 
@@ -247,28 +247,29 @@ A separate Chain Management dashboard or Chain CRUD interface is not part of Ass
 
 ### Database Migration
 
-The Group Management schema migration script is located at:
+Schema scripts are located in `mis-backend/src/main/resources/db/migrations/`:
 
-`mis-backend/src/main/resources/db/migrations/group_management_schema.sql`
+- `rename_customer_groups_to_groups.sql` — safe, ordered migration replacing `customer_groups` with `` `groups` `` while preserving all Group IDs and `chains` records/relationships.
+- `group_management_schema.sql` — fresh schema reference for `` `groups` `` and `chains`.
+- `chain_management_schema.sql` — fresh schema / legacy `customer_chains` → `chains` script.
 
 The intended final database structure contains:
 
-- One `group` table.
-- No `customer_groups` table.
-- No `normalized_name` column.
-- Preserved existing group records and IDs.
-- A valid Chain foreign-key relationship.
+- One `` `groups` `` table (no `customer_groups` table and no `normalized_name` column).
+- One `chains` table referencing `` `groups`.group_id ``.
+- Preserved existing Group and Chain records and IDs.
+- A valid `fk_chains_group_id` foreign-key relationship.
 
-**Important:** Back up the database before applying the migration. Hibernate's `ddl-auto=update` does not automatically rename existing tables. Verify the migration before starting the application.
+**Important:** Back up the database before applying the migration. Hibernate's `ddl-auto=update` does not automatically migrate or rename existing tables. Verify the migration before starting the application.
 
 Verification queries:
 
 ```sql
 SHOW TABLES;
 
-DESCRIBE `group`;
+DESCRIBE `groups`;
 
-SELECT * FROM `group`;
+SELECT * FROM `groups`;
 ```
 
 Verify the Chain relationship:

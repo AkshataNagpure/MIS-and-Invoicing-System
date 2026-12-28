@@ -20,7 +20,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * Removes the legacy {@code normalized_name} column (and its unique index) from an
- * existing {@code customer_groups} table without dropping the table or losing data.
+ * existing {@code groups} table without dropping the table or losing data.
  * Required because {@code spring.jpa.hibernate.ddl-auto=update} does not drop
  * removed columns automatically, leaving a {@code NOT NULL} column with no default
  * value that causes {@code INSERT} statements (Add Group) to fail with HTTP 503.
@@ -29,7 +29,7 @@ import org.springframework.stereotype.Component;
 public class CustomerGroupSchemaCleanup implements ApplicationRunner {
 
     private static final Logger logger = LoggerFactory.getLogger(CustomerGroupSchemaCleanup.class);
-    private static final String TABLE_NAME = "customer_groups";
+    private static final String TABLE_NAME = "groups";
     private static final String LEGACY_COLUMN = "normalized_name";
     private static final Pattern SAFE_IDENTIFIER = Pattern.compile("[A-Za-z0-9_]+");
 

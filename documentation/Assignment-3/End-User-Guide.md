@@ -93,7 +93,7 @@ The dashboard contains two summary cards.
 
 ### Total Groups
 
-Displays the total number of records available in the `customer_groups` table, including active and inactive groups.
+Displays the total number of records available in the `` `groups` `` table, including active and inactive groups.
 
 ### Total Chains
 
@@ -364,7 +364,7 @@ If a Sales Person attempts to access `/admin/chains`, the application redirects 
 
 The Chain Management module uses the following MySQL tables:
 
-### customer_groups
+### `groups`
 
 Stores customer group information created in Assignment 2.
 

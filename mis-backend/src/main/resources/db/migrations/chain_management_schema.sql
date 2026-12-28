@@ -2,7 +2,7 @@
 -- Project: MIS and Invoicing System
 --
 -- SAFETY NOTES:
---   - Does NOT touch `users` or `customer_groups` tables or their records.
+--   - Does NOT touch `users` or `groups` tables or their records.
 --   - Deletes ONLY the legacy `customer_chains` table (and its rows) if present.
 --   - Run manually on LOCAL MySQL first, verify everything works, and only run on
 --     the live Render database with explicit approval and a verified backup.
@@ -21,8 +21,8 @@ FROM INFORMATION_SCHEMA.KEY_COLUMN_USAGE
 WHERE TABLE_SCHEMA = DATABASE()
   AND REFERENCED_TABLE_NAME = 'customer_chains';
 
--- Verify `customer_groups` exists and its primary key is INT
-SHOW CREATE TABLE customer_groups;
+-- Verify `groups` exists and its primary key is INT
+SHOW CREATE TABLE `groups`;
 
 -- ============================================================================
 -- STEP 2: Drop legacy `customer_chains` table (ONLY after Step 1 returns 0 rows)
@@ -43,7 +43,7 @@ CREATE TABLE IF NOT EXISTS chains (
     PRIMARY KEY (chain_id),
     UNIQUE KEY uk_chains_gstn_no (gstn_no),
     CONSTRAINT fk_chains_group_id
-        FOREIGN KEY (group_id) REFERENCES customer_groups (group_id)
+        FOREIGN KEY (group_id) REFERENCES `groups` (group_id)
 );
 
 -- ============================================================================
@@ -52,5 +52,5 @@ CREATE TABLE IF NOT EXISTS chains (
 SHOW TABLES;
 SHOW CREATE TABLE chains;
 SELECT COUNT(*) AS users_count FROM users;
-SELECT COUNT(*) AS groups_count FROM customer_groups;
+SELECT COUNT(*) AS groups_count FROM `groups`;
 SELECT COUNT(*) AS chains_count FROM chains;

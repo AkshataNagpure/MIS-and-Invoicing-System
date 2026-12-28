@@ -262,9 +262,9 @@ This ensures that only authorized Administrators can modify group information.
 
 Group Management uses MySQL to store and maintain customer group records.
 
-The `customer_groups` table stores the group information.
+The `` `groups` `` table stores the group information.
 
-### Database Table: `customer_groups`
+### Database Table: `` `groups` ``
 
 | Field | Datatype | Description |
 |---|---|---|

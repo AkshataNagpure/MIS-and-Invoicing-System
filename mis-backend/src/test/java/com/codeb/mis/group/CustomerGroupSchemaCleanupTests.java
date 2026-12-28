@@ -21,19 +21,19 @@ class CustomerGroupSchemaCleanupTests {
         try (Connection conn = dataSource.getConnection();
                 Statement stmt = conn.createStatement()) {
             stmt.execute("""
-                    CREATE TABLE customer_groups (
+                    CREATE TABLE "groups" (
                         group_id INT AUTO_INCREMENT PRIMARY KEY,
                         group_name VARCHAR(255) NOT NULL,
                         normalized_name VARCHAR(255) NOT NULL,
                         is_active BOOLEAN NOT NULL DEFAULT TRUE,
                         created_at DATETIME(6) NOT NULL,
                         updated_at DATETIME(6) NOT NULL,
-                        CONSTRAINT uk_customer_groups_group_name UNIQUE (group_name),
-                        CONSTRAINT uk_customer_groups_name UNIQUE (normalized_name)
+                        CONSTRAINT uk_groups_group_name UNIQUE (group_name),
+                        CONSTRAINT uk_groups_name UNIQUE (normalized_name)
                     )
                     """);
             stmt.execute("""
-                    INSERT INTO customer_groups (group_name, normalized_name, is_active, created_at, updated_at)
+                    INSERT INTO "groups" (group_name, normalized_name, is_active, created_at, updated_at)
                     VALUES ('Existing Group', 'existing group', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
                     """);
         }
@@ -46,17 +46,17 @@ class CustomerGroupSchemaCleanupTests {
         try (Connection conn = dataSource.getConnection();
                 Statement stmt = conn.createStatement()) {
             // Existing row is preserved
-            try (ResultSet rs = stmt.executeQuery("SELECT COUNT(*), MAX(group_name) FROM customer_groups")) {
+            try (ResultSet rs = stmt.executeQuery("SELECT COUNT(*), MAX(group_name) FROM \"groups\"")) {
                 assertTrue(rs.next());
                 assertEquals(1, rs.getInt(1));
                 assertEquals("Existing Group", rs.getString(2));
             }
             // New inserts without normalized_name succeed
             stmt.execute("""
-                    INSERT INTO customer_groups (group_name, is_active, created_at, updated_at)
+                    INSERT INTO "groups" (group_name, is_active, created_at, updated_at)
                     VALUES ('New Group', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
                     """);
-            try (ResultSet rs = stmt.executeQuery("SELECT COUNT(*) FROM customer_groups")) {
+            try (ResultSet rs = stmt.executeQuery("SELECT COUNT(*) FROM \"groups\"")) {
                 assertTrue(rs.next());
                 assertEquals(2, rs.getInt(1));
             }
@@ -73,13 +73,13 @@ class CustomerGroupSchemaCleanupTests {
         try (Connection conn = dataSource.getConnection();
                 Statement stmt = conn.createStatement()) {
             stmt.execute("""
-                    CREATE TABLE customer_groups (
+                    CREATE TABLE "groups" (
                         group_id INT AUTO_INCREMENT PRIMARY KEY,
                         group_name VARCHAR(255) NOT NULL,
                         is_active BOOLEAN NOT NULL DEFAULT TRUE,
                         created_at DATETIME(6) NOT NULL,
                         updated_at DATETIME(6) NOT NULL,
-                        CONSTRAINT uk_customer_groups_group_name UNIQUE (group_name)
+                        CONSTRAINT uk_groups_group_name UNIQUE (group_name)
                     )
                     """);
         }
@@ -102,7 +102,7 @@ class CustomerGroupSchemaCleanupTests {
         try (Connection conn = dataSource.getConnection();
                 ResultSet cols = conn.getMetaData().getColumns(conn.getCatalog(), conn.getSchema(), "%", "%")) {
             while (cols.next()) {
-                if ("customer_groups".equalsIgnoreCase(cols.getString("TABLE_NAME"))
+                if ("groups".equalsIgnoreCase(cols.getString("TABLE_NAME"))
                         && columnName.equalsIgnoreCase(cols.getString("COLUMN_NAME"))) {
                     return true;
                 }
