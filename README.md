@@ -89,7 +89,7 @@ Reactivation updates the existing record and does not create a new group.
 ### Assignment 3 – Chain / Company Management
 
 - Chain / Company Management Dashboard (`/admin/chains`) with sidebar navigation and responsive layout.
-- Add, view, edit, activate, and softly deactivate Companies/Chains linked to existing Groups (`customer_chains` table).
+- Add, view, edit, activate, and softly deactivate Companies/Chains linked to existing Groups (`chains` table).
 - Summary cards displaying **Total Groups** and **Total Chains** from backend APIs.
 - Right-side **Filter by Group** panel (All Groups + dynamic Groups fetched from MySQL; collapses on mobile).
 - Valid 15-character GSTIN format and case-insensitive uniqueness validation (including inactive Chain records).
@@ -232,11 +232,11 @@ The `group` table stores customer group information.
 
 ### Chain Relationship
 
-The `customer_chains` table maintains the relationship between Chains and Groups through `group_id`.
+The `chains` table maintains the relationship between Chains and Groups through `group_id`.
 
 The relationship is:
 
-`customer_chains.group_id` → `group.group_id`
+`chains.group_id` → `group.group_id`
 
 Before deactivating a group, the backend checks whether any Chain record references that group.
 
@@ -281,7 +281,7 @@ SELECT
     REFERENCED_COLUMN_NAME
 FROM INFORMATION_SCHEMA.KEY_COLUMN_USAGE
 WHERE TABLE_SCHEMA = 'codeb_mis'
-  AND TABLE_NAME = 'customer_chains'
+  AND TABLE_NAME = 'chains'
   AND COLUMN_NAME = 'group_id';
 ```
 

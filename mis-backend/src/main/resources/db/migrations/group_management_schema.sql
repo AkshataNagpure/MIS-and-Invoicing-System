@@ -32,16 +32,18 @@ CREATE TABLE IF NOT EXISTS customer_groups (
 --   ALTER TABLE customer_groups DROP INDEX uk_customer_groups_name;
 --   ALTER TABLE customer_groups DROP COLUMN normalized_name;
 
--- 3. Minimal customer_chains table linking future Chain records to customer_groups.group_id.
+-- 3. `chains` table linking Chain records to customer_groups.group_id.
 -- Run after confirming customer_groups.group_id is INT.
-CREATE TABLE IF NOT EXISTS customer_chains (
+CREATE TABLE IF NOT EXISTS chains (
     chain_id INT NOT NULL AUTO_INCREMENT,
-    chain_name VARCHAR(255) NOT NULL,
+    company_name VARCHAR(255) NOT NULL,
+    gstn_no VARCHAR(15) NOT NULL,
     group_id INT NOT NULL,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at DATETIME(6) NOT NULL,
     updated_at DATETIME(6) NOT NULL,
     PRIMARY KEY (chain_id),
-    CONSTRAINT fk_customer_chains_group_id
+    UNIQUE KEY uk_chains_gstn_no (gstn_no),
+    CONSTRAINT fk_chains_group_id
         FOREIGN KEY (group_id) REFERENCES customer_groups (group_id)
 );

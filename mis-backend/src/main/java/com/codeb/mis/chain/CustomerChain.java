@@ -24,12 +24,12 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 /**
- * Persistence entity mapped to the existing {@code customer_chains} table.
+ * Persistence entity mapped to the {@code chains} table.
  * Each chain/company belongs to one {@link CustomerGroup} and carries a unique GSTN number.
  */
 @Entity
-@Table(name = "customer_chains", uniqueConstraints = {
-        @UniqueConstraint(name = "uk_customer_chains_gstn_no", columnNames = "gstn_no")
+@Table(name = "chains", uniqueConstraints = {
+        @UniqueConstraint(name = "uk_chains_gstn_no", columnNames = "gstn_no")
 })
 public class CustomerChain {
 
@@ -53,7 +53,7 @@ public class CustomerChain {
     @JoinColumn(
             name = "group_id",
             nullable = false,
-            foreignKey = @ForeignKey(name = "fk_customer_chains_group_id"))
+            foreignKey = @ForeignKey(name = "fk_chains_group_id"))
     private CustomerGroup group;
 
     @Column(name = "is_active", nullable = false)

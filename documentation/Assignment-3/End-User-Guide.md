@@ -97,7 +97,7 @@ Displays the total number of records available in the `customer_groups` table, i
 
 ### Total Chains
 
-Displays the total number of records available in the `customer_chains` table, including active and inactive companies.
+Displays the total number of records available in the `chains` table, including active and inactive companies.
 
 The summary counts refresh automatically after adding, editing, activating, or deactivating a company.
 
@@ -376,7 +376,7 @@ Stores customer group information created in Assignment 2.
 | created_at | Group creation date and time. |
 | updated_at | Last updated date and time. |
 
-### customer_chains
+### chains
 
 Stores chain information created through Assignment 3.
 
@@ -392,6 +392,6 @@ Stores chain information created through Assignment 3.
 
 ### Database Structure
 
-![Customer Chains Table Structure](../Screenshots/chain-table-structure.png)
+![Chains Table Structure](../Screenshots/chain-table-structure.png)
 
-![Customer Chains Table Records](../Screenshots/chain-table-records.png)
+![Chains Table Records](../Screenshots/chain-table-records.png)

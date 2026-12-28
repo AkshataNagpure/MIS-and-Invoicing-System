@@ -17,7 +17,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * Safely reconciles the legacy {@code chain_name} column on an existing
- * {@code customer_chains} table with {@code company_name} without dropping the
+ * {@code chains} table with {@code company_name} without dropping the
  * table or losing any existing rows.
  * Required because {@code spring.jpa.hibernate.ddl-auto=update} adds
  * {@code company_name} while leaving the old {@code chain_name NOT NULL} column
@@ -28,7 +28,7 @@ import org.springframework.stereotype.Component;
 public class CustomerChainSchemaCleanup implements ApplicationRunner {
 
     private static final Logger logger = LoggerFactory.getLogger(CustomerChainSchemaCleanup.class);
-    private static final String TABLE_NAME = "customer_chains";
+    private static final String TABLE_NAME = "chains";
     private static final String LEGACY_COLUMN = "chain_name";
     private static final String TARGET_COLUMN = "company_name";
 
