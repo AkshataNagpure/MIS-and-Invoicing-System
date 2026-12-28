@@ -4,22 +4,22 @@
 
 ## 1. Introduction and Purpose
 
-The Brand Management module is part of the MIS and Invoicing System. It allows administrators to create, view, update, activate, and deactivate brands associated with existing companies.
+The Brand Management module is part of the MIS and Invoicing System. It allows administrators to create, view, update, activate, and deactivate Brands associated with existing Companies.
 
-A company can have multiple brands. Each brand is associated with one company, and the company belongs to an existing customer group.
+A Company (Chain) can have multiple Brands. Each Brand is associated with one Company, and each Company belongs to an existing Group.
 
-The module helps administrators organize brand information and maintain relationships between Groups, Companies, and Brands.
+The module helps administrators organize Brand information and maintain relationships between Groups, Companies, and Brands.
 
 ### Main Features
 
-- View all brands and their associated Groups and Companies.
-- Add new brands under existing Companies.
-- Edit brand names and change their associated Companies.
-- Filter brands by Group and Company.
+- View all Brands and their associated Groups and Companies.
+- Add new Brands under existing Companies.
+- Edit Brand names and change their associated Companies.
+- Filter Brands by Group and Company.
 - Automatically display Companies belonging to the selected Group.
-- Activate and deactivate brands.
+- Activate and deactivate Brands.
 - Prevent deactivation of a Company if it has associated Brands.
-- View summary counts for Groups, Companies, and Brands.
+- View summary counts for Groups, Chains, and Brands.
 - Restrict Brand Management access to administrators.
 
 ## 2. Accessing Brand Management
@@ -35,7 +35,7 @@ The module helps administrators organize brand information and maintain relation
 
 ![Brand Management Dashboard](../Screenshots/brand-dashboard.png)
 
-*The dashboard displays the Brand Management page with the Admin Sidebar and summary cards.*
+*Displays the complete Brand Management dashboard, including the Admin Sidebar, page heading, summary cards, filters, and Brand list.*
 
 ## 3. Brand Management Dashboard
 
@@ -48,7 +48,7 @@ The dashboard displays the following summary cards:
 | Summary Card | Description |
 |---|---|
 | Total Groups | Displays the total number of Groups. |
-| Total Chains | Displays the total number of Companies. |
+| Total Chains | Displays the total number of Companies (Chains). |
 | Total Brands | Displays the total number of Brands. |
 
 The summary values are retrieved from the database.
@@ -65,7 +65,7 @@ The Brand table displays the following information:
 | Brand | Displays the Brand name. |
 | Status | Displays whether the Brand is Active or Inactive. |
 | Edit | Allows administrators to update Brand information. |
-| Action | Allows administrators to Activate or Deactivate a Brand. |
+| Action | Allows administrators to activate or deactivate a Brand. |
 
 Group and Company names are displayed through their existing relationships. They are not stored as duplicate columns in the Brands table.
 
@@ -73,13 +73,13 @@ Group and Company names are displayed through their existing relationships. They
 
 ![Brand Summary Cards](../Screenshots/brand-summary-cards.png)
 
-*Displays the Total Groups, Total Chains, and Total Brands summary cards.*
+*Displays the Total Groups, Total Chains, and Total Brands summary cards with their respective values.*
 
 ### Screenshot 3 – Brand List
 
 ![Brand List](../Screenshots/brand-list.png)
 
-*Displays the list of Brands with their Group, Company, Brand Name, Status, and available actions.*
+*Displays the Brand records with their Group, Company, Brand Name, Status, and available actions.*
 
 ## 4. Adding a New Brand
 
@@ -99,7 +99,7 @@ Administrators can add a new Brand under an existing active Company.
 | Field | Description |
 |---|---|
 | Brand Name | Enter the name of the Brand. |
-| Select Company | Select the existing active Company associated with the Brand. |
+| Select Company | Select an existing active Company associated with the Brand. |
 
 **Example:**
 
@@ -107,6 +107,8 @@ Administrators can add a new Brand under an existing active Company.
 |---|---|
 | Brand Name | Persian Biryani |
 | Select Company | Persian Darbar Nashik |
+
+*Use this example only if the specified Company exists in the application.*
 
 ### Screenshot 4 – Add Brand Form
 
@@ -118,13 +120,13 @@ Administrators can add a new Brand under an existing active Company.
 
 ![Add Brand Validation](../Screenshots/add-brand-validation.png)
 
-*Displays validation messages when required information is missing or invalid.*
+*Displays validation messages when required information is missing or invalid, such as submitting the form without entering a Brand Name or selecting a Company.*
 
 ### Screenshot 6 – Add Brand Success
 
 ![Add Brand Success](../Screenshots/add-brand-success.png)
 
-*Displays the success message after a Brand is added successfully.*
+*Displays the success notification and newly added Brand after a successful submission.*
 
 ## 5. Editing an Existing Brand
 
@@ -145,13 +147,13 @@ The existing Brand ID and creation timestamp are preserved when updating a recor
 
 ![Edit Brand Form](../Screenshots/edit-brand.png)
 
-*Displays the edit form with the existing Brand information.*
+*Displays the edit form with the existing Brand Name and associated Company.*
 
 ### Screenshot 8 – Edit Brand Success
 
 ![Edit Brand Success](../Screenshots/edit-brand-success.png)
 
-*Displays the updated Brand information after a successful edit.*
+*Displays the updated Brand information in the Brand list after a successful edit.*
 
 ## 6. Filtering Brands
 
@@ -168,7 +170,7 @@ The dashboard provides two filters to help administrators find Brands.
 
 ![Filter by Group](../Screenshots/brand-filter-by-group.png)
 
-*Displays Brands filtered by the selected Group.*
+*Displays the selected Group and the Brand records belonging to that Group.*
 
 ### 6.2 Filter by Company
 
@@ -180,7 +182,7 @@ The dashboard provides two filters to help administrators find Brands.
 
 ![Filter by Company](../Screenshots/brand-filter-by-company.png)
 
-*Displays Brands belonging to the selected Company.*
+*Displays the selected Company and the Brands associated with it.*
 
 ### 6.3 Combined Group and Company Filters
 
@@ -196,7 +198,7 @@ If the Group selection changes, the Company selection is cleared when it no long
 
 ![Combined Brand Filters](../Screenshots/brand-combined-filters.png)
 
-*Displays the Brand list filtered by both Group and Company.*
+*Displays the Brand list filtered by both the selected Group and Company.*
 
 ## 7. Deactivating a Brand
 
@@ -222,7 +224,7 @@ Deactivation is performed as a soft delete. The Brand record remains in the data
 
 ![Deactivate Brand Success](../Screenshots/brand-deactivate-success.png)
 
-*Displays the inactive status after successful deactivation.*
+*Displays the success notification, if provided, and the Brand with Inactive status after deactivation.*
 
 ## 8. Activating an Inactive Brand
 
@@ -239,17 +241,17 @@ Administrators can activate an inactive Brand again.
 
 ![Activate Brand Confirmation](../Screenshots/brand-activate-confirmation.png)
 
-*Displays the confirmation dialog before activating a Brand.*
+*Displays the confirmation dialog before activating a Brand, if the application prompts for confirmation.*
 
 ### Screenshot 15 – Activate Brand Success
 
 ![Activate Brand Success](../Screenshots/brand-activate-success.png)
 
-*Displays the active status after successful activation.*
+*Displays the success notification, if provided, and the Brand with Active status after activation.*
 
 ## 9. Company Deactivation Protection
 
-The system prevents administrators from deactivating a Company that has one or more associated Brands.
+The system prevents administrators from deactivating a Company (Chain) that has one or more associated Brands.
 
 ### Steps to Verify
 
@@ -289,7 +291,7 @@ Brand names are checked without case sensitivity within the same Company. The sa
 
 ![Brand Validation Messages](../Screenshots/brand-validation-messages.png)
 
-*Displays validation messages for invalid or duplicate Brand information.*
+*Displays the duplicate Brand validation message when an administrator attempts to add an existing Brand name under the same Company.*
 
 ## 11. Role-Based Access
 
@@ -300,13 +302,13 @@ Brand Management is available only to users with the ADMIN role.
 | ADMIN | Can access and manage Brands. |
 | SALES_PERSON | Cannot access Brand Management. |
 
-The application uses its existing authentication and authorization mechanism to protect Brand Management APIs and pages.
+The application uses its existing authentication and authorization mechanism to protect Brand Management pages and APIs.
 
 ### Screenshot 18 – Unauthorized Access
 
 ![Unauthorized Access](../Screenshots/brand-unauthorized-access.png)
 
-*Displays the access-denied response when a Sales Person attempts to access the Admin Brand Management module.*
+*Displays the access-denied response or redirect when a Sales Person attempts to access the Admin Brand Management module.*
 
 ## 12. Database Structure
 
@@ -316,7 +318,7 @@ The Brand Management module uses the `brands` table.
 |---|---|
 | brand_id | Unique identifier for each Brand. |
 | brand_name | Name of the Brand. |
-| chain_id | References the associated Company in the Chains table. |
+| chain_id | References the associated Company in the `chains` table. |
 | is_active | Indicates whether the Brand is Active or Inactive. |
 | created_at | Stores the Brand creation timestamp. |
 | updated_at | Stores the latest update timestamp. |
@@ -331,13 +333,13 @@ Group and Company information is retrieved through the existing relationships:
 
 ![Brand Table Structure](../Screenshots/brand-table-structure.png)
 
-*Displays the structure of the brands table in MySQL Workbench.*
+*Displays the structure of the `brands` table in MySQL Workbench, including its columns and data types.*
 
 ### Screenshot 20 – Brand Table Records
 
 ![Brand Table Records](../Screenshots/brand-table-records.png)
 
-*Displays the Brand records stored in the database.*
+*Displays the Brand records stored in the `brands` table, including their IDs, names, associated Chain IDs, active status, and timestamps.*
 
 ## 13. Conclusion
 
