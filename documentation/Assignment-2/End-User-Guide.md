@@ -2,7 +2,7 @@
 
 ## 1. Introduction and Purpose
 
-The Group Management module is part of the CodeB MIS and Invoicing System. It allows administrators to create, view, update, activate, and deactivate customer groups.
+The Group Management module is part of the MIS and Invoicing System. It allows administrators to create, view, update, activate, and deactivate customer groups.
 
 The module helps administrators organize customer groups, maintain their records, and manage their active status. It also checks whether a group is associated with a Chain before allowing deactivation.
 

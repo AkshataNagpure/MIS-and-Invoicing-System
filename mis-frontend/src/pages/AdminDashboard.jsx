@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
-import { LogOut, ShieldCheck, Users, FolderKanban } from 'lucide-react'
+import { Building2, LogOut, ShieldCheck, UserCircle2, Users } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
+import AdminSidebar from '../components/AdminSidebar.jsx'
 import useAuth from '../auth/useAuth.js'
 import useAutoDismiss from '../hooks/useAutoDismiss.js'
 import {
@@ -10,7 +11,7 @@ import {
 } from '../api/authApi.js'
 
 function AdminDashboard() {
-  const { signOut } = useAuth()
+  const { user, signOut } = useAuth()
   const navigate = useNavigate()
   const [dashboard, setDashboard] = useState(null)
   const [users, setUsers] = useState([])
@@ -99,27 +100,33 @@ function AdminDashboard() {
   return (
     <main className="dashboard-page">
       <header className="dashboard-header">
-        <div className="brand-mark dashboard-brand">
-          <span className="brand-icon"><ShieldCheck size={22} /></span>
+        <button
+          className="btn btn-link dashboard-brand p-0 text-decoration-none"
+          onClick={() => navigate('/admin/dashboard')}
+          type="button"
+        >
+          <span className="brand-icon"><Building2 size={22} /></span>
           <span>MIS and Invoicing System</span>
-        </div>
-        <button className="btn btn-outline-secondary" onClick={handleLogout} type="button">
-          <LogOut size={17} className="me-2" />Logout
         </button>
+        <div className="d-flex align-items-center gap-3">
+          {user && (
+            <div className="dashboard-user-info d-none d-md-flex align-items-center gap-2">
+              <UserCircle2 size={18} aria-hidden="true" />
+              <span>{user.fullName || user.email}</span>
+            </div>
+          )}
+          <button className="btn btn-outline-secondary" onClick={handleLogout} type="button">
+            <LogOut size={17} className="me-2" />Logout
+          </button>
+        </div>
       </header>
 
-      <section className="dashboard-content">
+      <div className="admin-shell">
+        <AdminSidebar />
+
+        <div className="admin-shell-main">
         <header className="dashboard-heading">
-          <p className="eyebrow">Administration</p>
           <h1>Admin dashboard</h1>
-          <button
-            className="btn btn-primary mt-3"
-            onClick={() => navigate('/admin/groups')}
-            type="button"
-          >
-            <FolderKanban size={18} className="me-2" />
-            Manage Groups
-          </button>
         </header>
         {error && <div className="alert alert-danger" role="alert">{error}</div>}
         {success && <div className="alert alert-success" role="status">{success}</div>}
@@ -196,7 +203,8 @@ function AdminDashboard() {
             ))}
           </div>
         </section>
-      </section>
+        </div>
+      </div>
       {pendingUserAction && (
         <div
           aria-labelledby="user-status-modal-title"

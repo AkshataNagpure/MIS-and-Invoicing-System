@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ArrowLeft, Ban, CheckCircle2, FolderKanban, LogOut, Pencil, Plus } from 'lucide-react'
+import { Ban, Building2, CheckCircle2, FolderKanban, LogOut, Pencil, Plus, UserCircle2 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
+import AdminSidebar from '../components/AdminSidebar.jsx'
 import useAuth from '../auth/useAuth.js'
 import useAutoDismiss from '../hooks/useAutoDismiss.js'
 import {
@@ -20,7 +21,7 @@ function extractErrorMessage(err, fallback) {
 }
 
 function ManageGroups() {
-  const { signOut } = useAuth()
+  const { user, signOut } = useAuth()
   const navigate = useNavigate()
   const [groups, setGroups] = useState([])
   const [loading, setLoading] = useState(true)
@@ -203,24 +204,26 @@ function ManageGroups() {
           onClick={() => navigate('/admin/dashboard')}
           type="button"
         >
-          <span className="brand-icon"><FolderKanban size={22} /></span>
+          <span className="brand-icon"><Building2 size={22} /></span>
           <span>MIS and Invoicing System</span>
         </button>
-        <div className="d-flex align-items-center gap-2">
-          <button
-            className="btn btn-outline-primary"
-            onClick={() => navigate('/admin/dashboard')}
-            type="button"
-          >
-            <ArrowLeft size={17} className="me-1" />Dashboard
-          </button>
+        <div className="d-flex align-items-center gap-3">
+          {user && (
+            <div className="dashboard-user-info d-none d-md-flex align-items-center gap-2">
+              <UserCircle2 size={18} aria-hidden="true" />
+              <span>{user.fullName || user.email}</span>
+            </div>
+          )}
           <button className="btn btn-outline-secondary" onClick={handleLogout} type="button">
             <LogOut size={17} className="me-2" />Logout
           </button>
         </div>
       </header>
 
-      <section className="dashboard-content">
+      <div className="admin-shell">
+        <AdminSidebar />
+
+        <div className="admin-shell-main">
         <header className="dashboard-heading">
           <p className="eyebrow">Administration</p>
           <div className="d-flex flex-wrap align-items-end justify-content-between gap-3">
@@ -352,7 +355,8 @@ function ManageGroups() {
             </div>
           )}
         </section>
-      </section>
+        </div>
+      </div>
 
       {groupToDeactivate && (
         <div

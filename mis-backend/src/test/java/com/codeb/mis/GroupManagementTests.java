@@ -316,7 +316,7 @@ class GroupManagementTests {
     void deactivateGroupLinkedToChainIsRejectedAndGroupRemainsActive() throws Exception {
         String adminToken = tokenFor("gm-chain-admin@example.com", Role.ADMIN);
         CustomerGroup group = groupRepository.saveAndFlush(new CustomerGroup("Chained Group"));
-        chainRepository.saveAndFlush(new CustomerChain("Main Chain", group));
+        chainRepository.saveAndFlush(new CustomerChain("Main Chain", "27AABCU9603R1ZM", group));
 
         mockMvc.perform(patch("/api/groups/" + group.getGroupId() + "/deactivate")
                 .header("Authorization", "Bearer " + adminToken))
@@ -376,7 +376,7 @@ class GroupManagementTests {
                 .andExpect(jsonPath("$.message").value("This group is already active."));
 
         // If a chain is now linked to the reactivated group, deactivation MUST still be blocked
-        chainRepository.saveAndFlush(new CustomerChain("Linked Chain", reactivated));
+        chainRepository.saveAndFlush(new CustomerChain("Linked Chain", "29ABCDE1234F1Z5", reactivated));
         mockMvc.perform(patch("/api/groups/" + groupId + "/deactivate")
                 .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isConflict())

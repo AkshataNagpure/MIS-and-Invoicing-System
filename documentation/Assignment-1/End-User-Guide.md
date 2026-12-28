@@ -1,4 +1,4 @@
-# MIS and Invoicing System (CodeB)
+# MIS and Invoicing System
 ## Live Deployment
 
 - **Frontend Application:** https://mis-and-invoicing-system-lake.vercel.app
@@ -21,7 +21,7 @@
 
 | Item | Information |
 | --- | --- |
-| Project | MIS and Invoicing System (CodeB) |
+| Project | MIS and Invoicing System |
 | Document | End-User Guide |
 | For | Administrators and Sales Persons |
 | Version | 1.0 |
@@ -59,7 +59,7 @@ This guide covers the features currently available in the application. Screensho
 
 ## 2. Introduction
 
-The MIS and Invoicing System (CodeB) currently provides account registration, email verification, sign-in, password recovery, and role-specific dashboards. It gives Administrators tools to review and manage Sales Person accounts.
+The MIS and Invoicing System currently provides account registration, email verification, sign-in, password recovery, and role-specific dashboards. It gives Administrators tools to review and manage Sales Person accounts.
 
 The invoicing, customer, and transaction workflows are not currently available. The Sales Person dashboard includes an overview of planned sales areas, but those areas are not working invoicing or customer-management features.
 

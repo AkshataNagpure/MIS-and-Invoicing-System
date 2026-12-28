@@ -87,6 +87,49 @@ export async function activateGroup(groupId) {
   return response.data
 }
 
+export async function getChains(groupId) {
+  const params = groupId ? { groupId } : undefined
+  const response = await apiClient.get('/admin/chains', { params })
+  return response.data
+}
+
+export async function getChainSummary() {
+  const response = await apiClient.get('/admin/chains/summary')
+  return response.data
+}
+
+export async function getChainGroupOptions(activeOnly = false) {
+  const response = await apiClient.get('/admin/chains/groups', {
+    params: { activeOnly },
+  })
+  return response.data
+}
+
+export async function getChainById(chainId) {
+  const response = await apiClient.get(`/admin/chains/${chainId}`)
+  return response.data
+}
+
+export async function createChain(payload) {
+  const response = await apiClient.post('/admin/chains', payload)
+  return response.data
+}
+
+export async function updateChain(chainId, payload) {
+  const response = await apiClient.put(`/admin/chains/${chainId}`, payload)
+  return response.data
+}
+
+export async function deactivateChain(chainId) {
+  const response = await apiClient.patch(`/admin/chains/${chainId}/deactivate`)
+  return response.data
+}
+
+export async function activateChain(chainId) {
+  const response = await apiClient.patch(`/admin/chains/${chainId}/activate`)
+  return response.data
+}
+
 export async function getSalesProfile() {
   const response = await apiClient.get('/sales/profile')
   return response.data

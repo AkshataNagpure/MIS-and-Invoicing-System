@@ -1,6 +1,7 @@
 package com.codeb.mis.chain;
 
 import java.time.LocalDateTime;
+import java.util.Locale;
 
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -17,17 +18,19 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 /**
- * Minimal persistence entity establishing the foreign-key relationship from
- * future Chain Management records to {@link CustomerGroup} so that Group
- * deactivation validates real database references.
+ * Persistence entity mapped to the existing {@code customer_chains} table.
+ * Each chain/company belongs to one {@link CustomerGroup} and carries a unique GSTN number.
  */
 @Entity
-@Table(name = "customer_chains")
+@Table(name = "customer_chains", uniqueConstraints = {
+        @UniqueConstraint(name = "uk_customer_chains_gstn_no", columnNames = "gstn_no")
+})
 public class CustomerChain {
 
     @Id
@@ -37,8 +40,13 @@ public class CustomerChain {
 
     @NotBlank
     @Size(max = 255)
-    @Column(name = "chain_name", nullable = false, length = 255)
-    private String chainName;
+    @Column(name = "company_name", nullable = false, length = 255)
+    private String companyName;
+
+    @NotBlank
+    @Size(max = 15)
+    @Column(name = "gstn_no", nullable = false, length = 15)
+    private String gstnNo;
 
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -62,15 +70,8 @@ public class CustomerChain {
     protected CustomerChain() {
     }
 
-    public CustomerChain(String chainName, CustomerGroup group) {
-        if (chainName == null || chainName.trim().isEmpty()) {
-            throw new IllegalArgumentException("Chain name is required.");
-        }
-        if (group == null) {
-            throw new IllegalArgumentException("Customer group is required.");
-        }
-        this.chainName = chainName.trim();
-        this.group = group;
+    public CustomerChain(String companyName, String gstnNo, CustomerGroup group) {
+        updateDetails(companyName, gstnNo, group);
         this.active = true;
     }
 
@@ -78,8 +79,12 @@ public class CustomerChain {
         return chainId;
     }
 
-    public String getChainName() {
-        return chainName;
+    public String getCompanyName() {
+        return companyName;
+    }
+
+    public String getGstnNo() {
+        return gstnNo;
     }
 
     public CustomerGroup getGroup() {
@@ -96,5 +101,28 @@ public class CustomerChain {
 
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
+    }
+
+    public void updateDetails(String companyName, String gstnNo, CustomerGroup group) {
+        if (companyName == null || companyName.trim().isEmpty()) {
+            throw new IllegalArgumentException("Company name is required.");
+        }
+        if (gstnNo == null || gstnNo.trim().isEmpty()) {
+            throw new IllegalArgumentException("GSTN number is required.");
+        }
+        if (group == null) {
+            throw new IllegalArgumentException("Customer group is required.");
+        }
+        this.companyName = companyName.trim();
+        this.gstnNo = gstnNo.trim().toUpperCase(Locale.ROOT);
+        this.group = group;
+    }
+
+    public void deactivate() {
+        this.active = false;
+    }
+
+    public void activate() {
+        this.active = true;
     }
 }

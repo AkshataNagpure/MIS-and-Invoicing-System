@@ -31,6 +31,7 @@ The application provides separate dashboards and protected functionality for Adm
 | Admin Dashboard | https://mis-and-invoicing-system-lake.vercel.app/admin/dashboard |
 | Sales Person Dashboard | https://mis-and-invoicing-system-lake.vercel.app/sales/dashboard |
 | Group Management | https://mis-and-invoicing-system-lake.vercel.app/admin/groups |
+| Chain / Company Management | https://mis-and-invoicing-system-lake.vercel.app/admin/chains |
 
 **Note:** Dashboard pages require authentication. Email verification and password reset pages require valid tokens.
 
@@ -84,6 +85,18 @@ Before deactivation, the backend checks whether the group is associated with any
 - If no Chain relationship exists, deactivation is allowed.
 
 Reactivation updates the existing record and does not create a new group.
+
+### Assignment 3 – Chain / Company Management
+
+- Chain / Company Management Dashboard (`/admin/chains`) with sidebar navigation and responsive layout.
+- Add, view, edit, activate, and softly deactivate Companies/Chains linked to existing Groups (`customer_chains` table).
+- Summary cards displaying **Total Groups** and **Total Chains** from backend APIs.
+- Right-side **Filter by Group** panel (All Groups + dynamic Groups fetched from MySQL; collapses on mobile).
+- Valid 15-character GSTIN format and case-insensitive uniqueness validation (including inactive Chain records).
+- Active-Group-only dropdown when adding or changing a Company's Group.
+- **Edit** and **Action** columns (**Deactivate** / **Activate** with confirmation dialogs, soft delete only, no permanent delete).
+- **Note:** Brand-to-Chain deactivation protection is pending Assignment 4 (Brand Management does not exist yet).
+- Admin-only access (`ADMIN`); `SALES_PERSON` and unauthenticated users are blocked.
 
 ## Technology Stack
 
@@ -500,6 +513,21 @@ Authorization: Bearer <jwt-token>
 - Deactivation is blocked when a Chain relationship exists.
 - Group records are not permanently deleted.
 
+## Chain / Company Management APIs
+
+All Chain / Company Management APIs require ADMIN authorization (`Authorization: Bearer <jwt-token>`).
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/admin/chains` | Retrieve all companies (optional `?groupId={id}` filter) |
+| GET | `/api/admin/chains/summary` | Retrieve `totalGroups` and `totalChains` |
+| GET | `/api/admin/chains/groups` | Retrieve groups for filter panel / dropdown (optional `?activeOnly=true`) |
+| GET | `/api/admin/chains/{chainId}` | Retrieve a company by ID |
+| POST | `/api/admin/chains` | Add a new company |
+| PUT | `/api/admin/chains/{chainId}` | Update company details |
+| PATCH | `/api/admin/chains/{chainId}/deactivate` | Deactivate a company (soft delete) |
+| PATCH | `/api/admin/chains/{chainId}/activate` | Activate an inactive company |
+
 ## Authorization and Security
 
 The application uses JWT authentication and role-based access control.
@@ -511,6 +539,7 @@ The application uses JWT authentication and role-based access control.
 | Sales Person Dashboard | Yes | Yes |
 | User Management | Yes | No |
 | Group Management | Yes | No |
+| Chain / Company Management | Yes | No |
 
 Security features include:
 
@@ -521,7 +550,7 @@ Security features include:
 - Email verification.
 - Secure password reset.
 - Time-limited verification and reset tokens.
-- Admin-only Group Management operations.
+- Admin-only Group Management and Chain / Company Management operations.
 
 Backend authorization is the authoritative access-control layer. Frontend route protection provides an additional security layer.
 
@@ -655,6 +684,20 @@ Covers:
 - Chain relationship validation.
 - Database overview.
 
+### Assignment 3 – Chain / Company Management
+
+[Open Assignment 3 End-User Guide](documentation/Assignment-3/End-User-Guide.md)
+
+Covers:
+
+- Chain Management Dashboard & sidebar navigation.
+- Total Groups and Total Chains summary cards.
+- Company list & Filter by Group panel.
+- Add Company & GSTN validation.
+- Edit Company.
+- Soft deactivation, activation, and Brand relationship protection status (pending Assignment 4).
+- Database overview & safe migration script (`chain_management_schema.sql`).
+
 ### Screenshots
 
 All assignment screenshots are maintained in one shared folder:
@@ -711,6 +754,7 @@ Do not commit:
 | Admin Dashboard | http://localhost:5173/admin/dashboard |
 | Sales Person Dashboard | http://localhost:5173/sales/dashboard |
 | Group Management | http://localhost:5173/admin/groups |
+| Chain / Company Management | http://localhost:5173/admin/chains |
 
 ---
 
