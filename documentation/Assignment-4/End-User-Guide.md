@@ -31,6 +31,10 @@ The module helps administrators organize Brand information and maintain relation
 
 **Application Route:** `/admin/brands`
 
+**Local Application URL:** `http://localhost:5173/admin/brands`
+
+**Live Application:** `https://mis-and-invoicing-system-lake.vercel.app`
+
 ### Screenshot 1 – Brand Management Dashboard
 
 ![Brand Management Dashboard](../Screenshots/brand-dashboard.png)
@@ -41,7 +45,7 @@ The module helps administrators organize Brand information and maintain relation
 
 The dashboard provides an overview of existing Groups, Chains (Companies), and Brands.
 
-### Summary Cards
+### 3.1 Summary Cards
 
 The dashboard displays the following summary cards:
 
@@ -53,7 +57,13 @@ The dashboard displays the following summary cards:
 
 The summary values are retrieved from the database.
 
-### Brand List
+### Screenshot 2 – Brand Summary Cards
+
+![Brand Summary Cards](../Screenshots/brand-summary-cards.png)
+
+*Displays the Total Groups, Total Chains, and Total Brands summary cards.*
+
+### 3.2 Brand List
 
 The Brand table displays the following information:
 
@@ -69,12 +79,6 @@ The Brand table displays the following information:
 
 Group and Company names are displayed through their existing relationships. They are not stored as duplicate columns in the Brands table.
 
-### Screenshot 2 – Brand Summary Cards
-
-![Brand Summary Cards](../Screenshots/brand-summary-cards.png)
-
-*Displays the Total Groups, Total Chains, and Total Brands summary cards.*
-
 ### Screenshot 3 – Brand List
 
 ![Brand List](../Screenshots/brand-list.png)
@@ -85,7 +89,7 @@ Group and Company names are displayed through their existing relationships. They
 
 Administrators can add a new Brand under an existing active Chain (Company).
 
-### Steps to Add a Brand
+### 4.1 Steps to Add a Brand
 
 1. Open the Brand Management dashboard.
 2. Click the **Add Brand** option.
@@ -94,7 +98,7 @@ Administrators can add a new Brand under an existing active Chain (Company).
 5. Click **Save**.
 6. After successful submission, the new Brand appears in the Brand list.
 
-### Add Brand Form Fields
+### 4.2 Add Brand Form Fields
 
 | Field | Description |
 |---|---|
@@ -120,7 +124,7 @@ Administrators can add a new Brand under an existing active Chain (Company).
 
 ![Add Brand Validation](../Screenshots/add-brand-validation.png)
 
-*Displays validation messages when required information is missing, such as an empty Brand Name or an unselected Company.*
+*Displays validation messages when required information is missing or invalid.*
 
 ### Screenshot 6 – Add Brand Success
 
@@ -132,7 +136,7 @@ Administrators can add a new Brand under an existing active Chain (Company).
 
 Administrators can update the name of an existing Brand or change its associated Company.
 
-### Steps to Edit a Brand
+### 5.1 Steps to Edit a Brand
 
 1. Find the Brand in the Brand list.
 2. Click the **Edit** option for that Brand.
@@ -157,7 +161,7 @@ The existing Brand ID and creation timestamp are preserved when updating a recor
 
 ## 6. Filtering Brands
 
-The dashboard provides two filters to help administrators find Brands.
+The dashboard provides two filters to help administrators find Brands. Administrators can filter records using a Group, a Company, or both filters together.
 
 ### 6.1 Filter by Group
 
@@ -206,7 +210,7 @@ Administrators can deactivate a Brand when it is no longer required.
 
 Deactivation is performed as a soft delete. The Brand record remains in the database, and its status changes to Inactive.
 
-### Steps to Deactivate a Brand
+### 7.1 Steps to Deactivate a Brand
 
 1. Find the required active Brand in the Brand list.
 2. Click the **Deactivate** option.
@@ -230,7 +234,7 @@ Deactivation is performed as a soft delete. The Brand record remains in the data
 
 Administrators can activate an inactive Brand again.
 
-### Steps to Activate a Brand
+### 8.1 Steps to Activate a Brand
 
 1. Find an inactive Brand in the Brand list.
 2. Click the **Activate** option.
@@ -253,7 +257,9 @@ Administrators can activate an inactive Brand again.
 
 The system prevents administrators from deactivating a Chain (Company) that has one or more associated Brands.
 
-### Steps to Verify
+This protection maintains the relationship between Chains and Brands and prevents a Chain from being deactivated while dependent Brand records exist.
+
+### 9.1 Steps to Verify
 
 1. Open **Manage Chain**.
 2. Find a Chain (Company) that has associated Brands.
@@ -313,6 +319,8 @@ The application uses its existing authentication and authorization mechanism to 
 ## 12. Database Structure
 
 The Brand Management module uses the `brands` table.
+
+### 12.1 Brands Table Columns
 
 | Column | Description |
 |---|---|
