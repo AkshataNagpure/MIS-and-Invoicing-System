@@ -130,6 +130,60 @@ export async function activateChain(chainId) {
   return response.data
 }
 
+export async function getBrands({ chainId, groupId } = {}) {
+  const params = {}
+  if (chainId) params.chainId = chainId
+  if (groupId) params.groupId = groupId
+  const response = await apiClient.get('/admin/brands', {
+    params: Object.keys(params).length > 0 ? params : undefined,
+  })
+  return response.data
+}
+
+export async function getBrandSummary() {
+  const response = await apiClient.get('/admin/brands/summary')
+  return response.data
+}
+
+export async function getBrandCompanyOptions(activeOnly = false) {
+  const response = await apiClient.get('/admin/brands/companies', {
+    params: { activeOnly },
+  })
+  return response.data
+}
+
+export async function getBrandGroupOptions(activeOnly = false) {
+  const response = await apiClient.get('/admin/brands/groups', {
+    params: { activeOnly },
+  })
+  return response.data
+}
+
+export async function getBrandById(brandId) {
+  const response = await apiClient.get(`/admin/brands/${brandId}`)
+  return response.data
+}
+
+export async function createBrand(payload) {
+  const response = await apiClient.post('/admin/brands', payload)
+  return response.data
+}
+
+export async function updateBrand(brandId, payload) {
+  const response = await apiClient.put(`/admin/brands/${brandId}`, payload)
+  return response.data
+}
+
+export async function deactivateBrand(brandId) {
+  const response = await apiClient.patch(`/admin/brands/${brandId}/deactivate`)
+  return response.data
+}
+
+export async function activateBrand(brandId) {
+  const response = await apiClient.patch(`/admin/brands/${brandId}/activate`)
+  return response.data
+}
+
 export async function getSalesProfile() {
   const response = await apiClient.get('/sales/profile')
   return response.data

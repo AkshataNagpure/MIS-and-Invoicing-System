@@ -589,6 +589,22 @@ a:hover {
   overflow-y: auto;
 }
 
+.filter-panel-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  position: sticky;
+  top: 20px;
+}
+
+.filter-panel-stack .chain-filter-panel {
+  position: static;
+}
+
+.filter-panel-stack .chain-filter-list {
+  max-height: 240px;
+}
+
 .chain-filter-item {
   width: 100%;
   text-align: left;

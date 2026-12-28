@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.codeb.mis.brand.BrandRepository;
 import com.codeb.mis.group.CustomerGroup;
 import com.codeb.mis.group.CustomerGroupRepository;
 
@@ -21,12 +22,15 @@ public class CustomerChainService {
 
     private final CustomerChainRepository chainRepository;
     private final CustomerGroupRepository groupRepository;
+    private final BrandRepository brandRepository;
 
     public CustomerChainService(
             CustomerChainRepository chainRepository,
-            CustomerGroupRepository groupRepository) {
+            CustomerGroupRepository groupRepository,
+            BrandRepository brandRepository) {
         this.chainRepository = chainRepository;
         this.groupRepository = groupRepository;
+        this.brandRepository = brandRepository;
     }
 
     @Transactional(readOnly = true)
@@ -101,8 +105,11 @@ public class CustomerChainService {
         if (!chain.isActive()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "This company is already inactive.");
         }
-        // Note: Brand-to-Chain relationship protection is pending Assignment 4 (Brand Management).
-        // No Brand entity, table, or relationship exists in the project yet.
+        if (brandRepository.existsByChain_ChainId(chainId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "This company cannot be deactivated because it is associated with one or more brands.");
+        }
         chain.deactivate();
         return CustomerChainResponse.from(chainRepository.saveAndFlush(chain));
     }

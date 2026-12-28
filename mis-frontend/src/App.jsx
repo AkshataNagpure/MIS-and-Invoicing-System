@@ -9,6 +9,7 @@ import AdminDashboard from './pages/AdminDashboard.jsx'
 import SalesDashboard from './pages/SalesDashboard.jsx'
 import ManageGroups from './pages/ManageGroups.jsx'
 import ManageChains from './pages/ManageChains.jsx'
+import ManageBrands from './pages/ManageBrands.jsx'
 import ProtectedRoute from './auth/ProtectedRoute.jsx'
 import NotFound from './pages/NotFound.jsx'
 import AuthProvider from './auth/AuthProvider.jsx'
@@ -55,6 +56,14 @@ function App() {
             element={
               <ProtectedRoute requiredRole="ADMIN">
                 <ManageChains />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/brands"
+            element={
+              <ProtectedRoute requiredRole="ADMIN">
+                <ManageBrands />
               </ProtectedRoute>
             }
           />
