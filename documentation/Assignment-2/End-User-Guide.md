@@ -365,6 +365,6 @@ For more information about the application, refer to:
 
 - [Project README](../../README.md)
 - [Assignment 1 – End User Guide](../Assignment-1/End-User-Guide.md)
-- [Assignment 3 – End User Guide](../Assignment-3/End-User-Guide.md)
+
 
 **End of Assignment 2 – Group Management**

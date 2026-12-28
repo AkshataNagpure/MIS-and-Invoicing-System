@@ -352,9 +352,9 @@ Chain Management is accessible only to users with the Administrator (`ADMIN`) ro
 
 The application uses JWT authentication and role-based authorization to protect the Chain Management module.
 
-If a Sales Person attempts to access `/admin/chains`, the application redirects the user to the Unauthorized page.
+If a Sales Person attempts to access `/admin/chains`, the application redirects the user to the login page.
 
-![Sales Person Access Denied](../Screenshots/sales-person-chain-access-denied.png)
+![Sales Person Access Denied](../Screenshots/login.png)
 
 ![Unauthorized Access](../Screenshots/unauthorized-access.png)
 
