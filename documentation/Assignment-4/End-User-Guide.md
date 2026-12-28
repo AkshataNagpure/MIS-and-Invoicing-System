@@ -312,7 +312,7 @@ The application uses its existing authentication and authorization mechanism to 
 
 ### Screenshot 18 – Unauthorized Access
 
-![Unauthorized Access](../Screenshots/brand-unauthorized-access.png)
+![Unauthorized Access](../Screenshots/unauthorized-access.png)
 
 *Displays the access-denied response or redirect when a Sales Person attempts to access the Admin Brand Management module.*
 
@@ -356,3 +356,5 @@ The Brand Management module extends the existing MIS and Invoicing System by all
 It provides Brand creation, editing, filtering, activation, deactivation, validation, and role-based access control.
 
 The module maintains the relationship between Groups, Chains, and Brands while preserving existing Group Management and Chain Management functionality.
+
+**End of Assignment 4**

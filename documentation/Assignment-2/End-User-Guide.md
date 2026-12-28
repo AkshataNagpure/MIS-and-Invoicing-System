@@ -359,12 +359,7 @@ The Group Management module includes the following functionality:
 
 The Chain relationship is used for the deactivation dependency check. Chain Management functionality is documented separately in Assignment 3.
 
-## 16. Related Documentation
-
-For more information about the application, refer to:
-
-- [Project README](../../README.md)
-- [Assignment 1 – End User Guide](../Assignment-1/End-User-Guide.md)
 
 
-**End of Assignment 2 – Group Management**
+
+**End of Assignment 2**

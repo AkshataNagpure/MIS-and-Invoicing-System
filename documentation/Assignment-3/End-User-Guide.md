@@ -395,3 +395,5 @@ Stores chain information created through Assignment 3.
 ![Chains Table Structure](../Screenshots/chain-table-structure.png)
 
 ![Chains Table Records](../Screenshots/chain-table-records.png)
+
+**End of Assignment 3**

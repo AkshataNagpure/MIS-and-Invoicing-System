@@ -17,7 +17,7 @@
 - Sales Person Dashboard: https://mis-and-invoicing-system-lake.vercel.app/sales/dashboard
 
 **Note:** Dashboard pages require authentication. Verification and reset-password pages require valid tokens.
-## 1. Cover Page / Project Information
+## 1.Project Information
 
 | Item | Information |
 | --- | --- |
@@ -25,9 +25,9 @@
 | Document | End-User Guide |
 | For | Administrators and Sales Persons |
 | Version | 1.0 |
-| Last updated | December 27, 2026 |
 
-This guide covers the features currently available in the application. Screenshot locations below are placeholders; replace them with genuine screenshots captured from the running application.
+
+
 
 ---
 
@@ -63,7 +63,7 @@ The MIS and Invoicing System currently provides account registration, email veri
 
 The invoicing, customer, and transaction workflows are not currently available. The Sales Person dashboard includes an overview of planned sales areas, but those areas are not working invoicing or customer-management features.
 
-**Assignment-2 implementation status:** The Group Management module described in the Assignment-2 requirements is not currently implemented in this project. There is no Groups page, `customer_groups` table, Group API, or Chain entity. Therefore, this guide does not provide live Group Management instructions or claim that Group Management is available.
+**Assignment-2 implementation status:** The Group Management module described in the Assignment-2 requirements is not currently implemented in this project. There is no Groups page, `groups` table, Group API, or Chain entity. Therefore, this guide does not provide live Group Management instructions or claim that Group Management is available.
 
 ## 3. Purpose of the Application
 
@@ -151,7 +151,7 @@ Use this option if the original verification email did not arrive or the link ex
 
 **Expected result:** The page displays a general confirmation message. For privacy, it does not tell you whether an account exists or whether it is already verified. Only the newest valid link should be used.
 
-The same Email Verification page screenshot above may be used for this section; capture a separate screenshot if the resend form is shown more clearly.
+
 
 ## 9. User Login
 
@@ -301,3 +301,4 @@ for User(sales person):- username:- rameshwarinagpure1204@gmail.com
 passsword:- Rameshwari@123456789
 
 
+**End of Assignment 1**
