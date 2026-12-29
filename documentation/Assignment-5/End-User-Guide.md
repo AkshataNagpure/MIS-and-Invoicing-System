@@ -1,363 +1,362 @@
-# Assignment 5 – Zone Management (Subzone Management)
+# Assignment 5 – Zone Management
+
 ## MIS and Invoicing System — End-User Guide
-
-| Item | Details |
-| --- | --- |
-| Project | MIS and Invoicing System |
-| Document | Zone Management End-User Guide |
-| Assignment | Assignment 5 |
-| Target Audience | Administrators (`ADMIN`) |
-| Version | 1.0 |
-| Last Updated | December 29, 2026 |
-
----
-
-## Table of Contents
-
-1. [Introduction and Purpose](#1-introduction-and-purpose)
-2. [Accessing Zone Management](#2-accessing-zone-management)
-3. [Zone Management Dashboard](#3-zone-management-dashboard)
-4. [Summary Cards](#4-summary-cards)
-5. [Zone Listing](#5-zone-listing)
-6. [Filters (Group, Chain/Company, Brand)](#6-filters-group-chaincompany-brand)
-7. [Add Zone](#7-add-zone)
-8. [Add Zone Validation](#8-add-zone-validation)
-9. [Update Zone](#9-update-zone)
-10. [Activate Zone](#10-activate-zone)
-11. [Deactivate Zone](#11-deactivate-zone)
-12. [Brand Deactivation Protection](#12-brand-deactivation-protection)
-13. [Validation Messages](#13-validation-messages)
-14. [Role-Based Access Control](#14-role-based-access-control)
-15. [Database Design](#15-database-design)
-16. [API Reference](#16-api-reference)
-17. [Troubleshooting](#17-troubleshooting)
-18. [Conclusion](#18-conclusion)
-19. [Related Documentation](#19-related-documentation)
-
----
 
 ## 1. Introduction and Purpose
 
-The **Zone Management** (Subzone Management) module is part of the **MIS and Invoicing System**. It enables Administrators (`ADMIN`) to create, view, update, activate, and deactivate Zones associated with existing Brands.
+The Zone Management module is part of the MIS and Invoicing System. It allows administrators to create, view, update, activate, and deactivate Zones (Subzones) associated with existing Brands.
 
-The system follows the hierarchy:
+A Brand can have multiple Zones (Subzones). Each Zone is associated with one Brand, and each Brand belongs to an existing Chain (Company), which belongs to a Group.
 
-**Customer Group → Chain → Brand → Zone**
-
-Each Zone belongs to exactly one Brand (`zones.brand_id` → `brands.brand_id`). Chain/Company and Group information are resolved through existing database relationships without duplicating columns in the `zones` table.
+The module helps administrators organize operational locations under each Brand and maintain relationships between Groups, Chains, Brands, and Zones. For example, a Brand may have multiple Subzones representing different operational locations, such as Marol and Kurla.
 
 ### Main Features
 
-- Create Zones under active Brands.
-- View all Zones (active and inactive) with Brand, Chain/Company, and Group details.
-- Display real-time counts for **Total Groups**, **Total Chains**, **Total Brands**, and **Total Zones**.
-- Filter Zones individually or together by **Group**, **Chain/Company**, and **Brand** with cascading options and **Clear Filters**.
-- Update Zone name and associated Brand while preserving Zone ID, creation timestamp, and active status.
-- Soft-deactivate and soft-activate Zones with confirmation dialogs (`is_active` flag; no physical deletion).
-- Prevent Brand deactivation when associated Zones exist.
-- Strict Administrator-only access (`ADMIN`).
-
----
+- View all Zones and their associated Groups, Chains, and Brands.
+- Add new Zones under existing Brands.
+- Edit Zone names and change their associated Brands.
+- Filter Zones using the available Group, Chain, and Brand filters.
+- Automatically display Brands belonging to the selected parent records.
+- Activate and deactivate Zones.
+- Prevent deactivation of a Brand if it has associated Zones.
+- View Zone information and its associated hierarchy.
+- Restrict Zone Management access to administrators.
 
 ## 2. Accessing Zone Management
 
-**Local Development URL:** `http://localhost:5173/admin/zones`
+1. Open the MIS and Invoicing System.
+2. Log in using an administrator account.
+3. Navigate to **Manage SubZones** from the Admin Sidebar.
+4. The Zone Management dashboard will open.
 
-*Note: Live deployment details will be added after deployment is explicitly authorized and verified.*
+**Application Route:** `/admin/zones`
 
-1. Sign in with an active, email-verified **Administrator (`ADMIN`)** account.
-2. In the left navigation sidebar, click **Manage SubZones**.
-3. The **Manage Zones** dashboard opens at `/admin/zones`.
+**Local Application URL:** `http://localhost:5173/admin/zones`
 
-![Login Page](../Screenshots/login.png)
+**Live Application:** `https://mis-and-invoicing-system-lake.vercel.app`
 
----
-
-## 3. Zone Management Dashboard
-
-The dashboard reuses the shared header (`MIS and Invoicing System`, logged-in user, **Logout**) and left sidebar navigation (**Dashboard**, **Manage Groups**, **Manage Chain**, **Manage Brands**, **Manage SubZones**).
+### Screenshot 1 – Zone Management Dashboard
 
 ![Zone Management Dashboard](../Screenshots/zone-dashboard.png)
 
-*Screenshot pending – capture from the running application.*
+*The dashboard displays the Zone Management page with the Admin Sidebar, summary cards, filters, and Zone list.*
 
----
+## 3. Zone Management Dashboard
 
-## 4. Summary Cards
+The dashboard provides an overview of existing Zones and their associated Groups, Chains, and Brands.
 
-Four responsive summary cards display live counts from `GET /api/admin/zones/summary`:
+### 3.1 Summary Cards
 
-- **Total Groups** — Total records in `` `groups` ``.
-- **Total Chains** — Total records in `chains`.
-- **Total Brands** — Total records in `brands`.
-- **Total Zones** — Total records in `zones`.
+The dashboard displays summary information about the Zone records.
+
+| Summary Card | Description |
+|---|---|
+| Total Zones | Displays the total number of Zones. |
+| Active Zones | Displays the number of active Zones. |
+| Inactive Zones | Displays the number of inactive Zones. |
+
+### Screenshot 2 – Zone Summary Cards
 
 ![Zone Summary Cards](../Screenshots/zone-summary-cards.png)
 
-*Screenshot pending – capture from the running application.*
+*Displays the Zone summary cards on the dashboard.*
 
----
+### 3.2 Zone List
 
-## 5. Zone Listing
-
-The **Zones** table displays all Zones loaded from MySQL (`GET /api/admin/zones`):
+The Zone table displays the following information:
 
 | Column | Description |
-| --- | --- |
-| **Sr. No.** | Sequential row number |
-| **Zone** | Name of the Zone |
-| **Brand** | Associated Brand name |
-| **Chain/Company** | Associated Chain/Company name (via Brand) |
-| **Group** | Associated Group name (via Chain) |
-| **Status** | `ACTIVE` (green badge) or `INACTIVE` (red badge) |
-| **Edit** | Opens the Edit Zone form prefilled with current details |
-| **Action** | **Deactivate** for active Zones; **Activate** for inactive Zones |
+|---|---|
+| Sr. No. | Displays the serial number of the record. |
+| Group | Displays the Group associated with the Chain. |
+| Company | Displays the associated Chain (Company) name. |
+| Brand | Displays the Brand associated with the Zone. |
+| Zone | Displays the Zone (Subzone) name. |
+| Status | Displays whether the Zone is Active or Inactive. |
+| Edit | Allows administrators to update Zone information. |
+| Action | Allows administrators to Activate or Deactivate a Zone. |
 
-Loading, empty (`No zones have been added yet.` / `No zones found for the selected filters.`), success, and error states are handled consistently. Alert banners auto-dismiss after **5 seconds**.
+Group, Company, and Brand names are displayed through their existing relationships. They are not stored as duplicate columns in the Zones table.
+
+### Screenshot 3 – Zone List
 
 ![Zone List](../Screenshots/zone-list.png)
 
-*Screenshot pending – capture from the running application.*
+*Displays the list of Zones with their Group, Company, Brand, Zone Name, Status, and available actions.*
 
----
+## 4. Adding a New Zone
 
-## 6. Filters (Group, Chain/Company, Brand)
+Administrators can add a new Zone under an existing Brand.
 
-The right-side panel (collapsible above the table on mobile/tablet) provides three cascading filters:
+### 4.1 Steps to Add a Zone
 
-1. **Filter by Group** — Shows all groups from `` `groups` ``. Selecting a Group limits the Chain/Company and Brand filter options to that Group.
-2. **Filter by Chain/Company** — Shows Chains belonging to the selected Group (or all Chains). Selecting a Chain limits the Brand filter options to that Chain.
-3. **Filter by Brand** — Shows Brands belonging to the selected Chain/Group (or all Brands).
-4. **Clear Filters** — Resets all three filters back to `All`.
+1. Open the Zone Management dashboard.
+2. Click the **Add Zone** option.
+3. Enter the Zone Name in the text field.
+4. Select the associated Brand from the Brand dropdown.
+5. Click **Save**.
+6. After successful submission, the new Zone appears in the Zone list.
 
-Whenever a parent filter changes, any child selection that is no longer valid automatically clears to `All`.
+### 4.2 Add Zone Form Fields
 
-![Filter by Group](../Screenshots/zone-filter-by-group.png)
+| Field | Description |
+|---|---|
+| Zone Name | Enter the name of the Zone (Subzone). |
+| Select Brand | Select the existing Brand associated with the Zone. |
 
-*Screenshot pending – capture from the running application.*
+**Example:**
 
-![Filter by Chain](../Screenshots/zone-filter-by-chain.png)
+| Field | Sample Value |
+|---|---|
+| Zone Name | Marol |
+| Select Brand | Persian Biryani |
 
-*Screenshot pending – capture from the running application.*
+*The example values should be used only if the corresponding Brand exists in the application.*
 
-![Filter by Brand](../Screenshots/zone-filter-by-brand.png)
-
-*Screenshot pending – capture from the running application.*
-
-![Combined Filters](../Screenshots/zone-combined-filters.png)
-
-*Screenshot pending – capture from the running application.*
-
----
-
-## 7. Add Zone
-
-1. Open **Manage Zones** (`/admin/zones`).
-2. Click **Add Zone**.
-3. Enter **Zone Name** (placeholder: `Enter Zone Name`, max 50 characters).
-4. Choose an active Brand from **Select Brand**.
-5. Click the **Add Zone** submit button.
-6. On success, the form closes, the dashboard refreshes, and **"Zone added successfully."** is displayed.
+### Screenshot 4 – Add Zone Form
 
 ![Add Zone Form](../Screenshots/add-zone.png)
 
-*Screenshot pending – capture from the running application.*
+*Displays the form used to enter a Zone Name and select an existing Brand.*
 
-![Add Zone Success](../Screenshots/add-zone-success.png)
-
-*Screenshot pending – capture from the running application.*
-
----
-
-## 8. Add Zone Validation
-
-- Zone Name is required (empty or whitespace-only values are rejected).
-- Zone Name must not exceed **50 characters**.
-- Brand selection is required and must be an **active** Brand.
-- Duplicate Zone names under the **same Brand** are rejected case-insensitively (including inactive Zones).
-- The **same Zone name under a different Brand** is allowed.
+### Screenshot 5 – Add Zone Validation
 
 ![Add Zone Validation](../Screenshots/add-zone-validation.png)
 
-*Screenshot pending – capture from the running application.*
+*Displays validation messages when required information is missing or invalid.*
 
----
+### Screenshot 6 – Add Zone Success
 
-## 9. Update Zone
+![Add Zone Success](../Screenshots/add-zone-success.png)
 
-1. Click **Edit** on any Zone row.
-2. The **Edit Zone** form loads the latest record (`GET /api/admin/zones/{zoneId}`) and prefills **Zone Name** and **Select Brand**.
-3. Update the Zone name and/or select another **active** Brand. (If the Zone's current Brand is inactive, it remains displayed as `(Inactive — current)` so you can still rename the Zone without losing its association.)
-4. Click **Update Zone**.
-5. On success, `zone_id`, `created_at`, and `is_active` are preserved, `updated_at` is updated, the dashboard refreshes, and **"Zone updated successfully."** is displayed.
+*Displays the success message after a Zone is added successfully.*
+
+## 5. Editing an Existing Zone
+
+Administrators can update the name of an existing Zone or change its associated Brand.
+
+### 5.1 Steps to Edit a Zone
+
+1. Find the Zone in the Zone list.
+2. Click the **Edit** option for that Zone.
+3. Update the Zone Name if required.
+4. Select another Brand if required.
+5. Click **Update** or the corresponding save option.
+6. The updated information appears in the Zone list.
+
+The existing Zone ID and creation timestamp are preserved when updating a record.
+
+### Screenshot 7 – Edit Zone Form
 
 ![Edit Zone Form](../Screenshots/edit-zone.png)
 
-*Screenshot pending – capture from the running application.*
+*Displays the edit form with the existing Zone information.*
+
+### Screenshot 8 – Edit Zone Success
 
 ![Edit Zone Success](../Screenshots/edit-zone-success.png)
 
-*Screenshot pending – capture from the running application.*
+*Displays the updated Zone information after a successful edit.*
 
----
+## 6. Filtering Zones
 
-## 10. Activate Zone
+The dashboard provides filters to help administrators find Zones using their associated hierarchy. Administrators can filter records using a Group, a Company, a Brand, or a combination of the available filters.
 
-1. Locate an `INACTIVE` Zone in the **Zones** table.
-2. Click **Activate** in the **Action** column.
-3. Confirm in the **Confirm Activation** dialog.
-4. On success, `is_active` is set to `true`, `updated_at` is updated, and **"Zone activated successfully."** is displayed.
+### 6.1 Filter by Group
 
-![Zone Activate Confirmation](../Screenshots/zone-activate-confirmation.png)
+1. Open the **Filter by Group** section.
+2. Select a Group from the dropdown.
+3. The dependent filters display records belonging to the selected Group.
+4. The Zone table displays records matching the selected Group.
 
-*Screenshot pending – capture from the running application.*
+### Screenshot 9 – Filter by Group
 
-![Zone Activate Success](../Screenshots/zone-activate-success.png)
+![Filter by Group](../Screenshots/zone-filter-by-group.png)
 
-*Screenshot pending – capture from the running application.*
+*Displays Zones filtered by the selected Group.*
 
----
+### 6.2 Filter by Chain (Company)
 
-## 11. Deactivate Zone
+1. Select a Chain (Company) from the Company dropdown.
+2. The dependent Brand filter displays Brands belonging to the selected Company.
+3. The Zone table displays Zones associated with the selected Company.
 
-Deactivation performs a **soft delete only** (`is_active = false`); Zone records are never physically deleted.
+### Screenshot 10 – Filter by Chain
 
-1. Locate an `ACTIVE` Zone in the **Zones** table.
-2. Click **Deactivate** in the **Action** column.
-3. Confirm in the **Confirm Deactivation** dialog.
-4. On success, `is_active` is set to `false`, `updated_at` is updated, and **"Zone deactivated successfully."** is displayed.
+![Filter by Chain](../Screenshots/zone-filter-by-chain.png)
 
-`DELETE /api/admin/zones/{zoneId}` is not permitted and returns HTTP `405 Method Not Allowed`.
+*Displays Zones belonging to the selected Chain (Company).*
 
-![Zone Deactivate Confirmation](../Screenshots/zone-deactivate-confirmation.png)
+### 6.3 Filter by Brand
 
-*Screenshot pending – capture from the running application.*
+1. Select a Brand from the Brand dropdown.
+2. The Zone table displays only Zones associated with that Brand.
 
-![Zone Deactivate Success](../Screenshots/zone-deactivate-success.png)
+### Screenshot 11 – Filter by Brand
 
-*Screenshot pending – capture from the running application.*
+![Filter by Brand](../Screenshots/zone-filter-by-brand.png)
 
----
+*Displays Zones belonging to the selected Brand.*
 
-## 12. Brand Deactivation Protection
+### 6.4 Combined Filters
 
-Because Zones belong to Brands, attempting to deactivate a Brand that has one or more associated Zones is **blocked** in `BrandService.deactivateBrand(...)`:
+Administrators can use multiple filters together to narrow down the Zone list.
 
-- HTTP Status: `409 Conflict`
-- Message: **`This brand cannot be deactivated because it is associated with one or more zones.`**
-- The Brand remains `ACTIVE`.
-- Brands with **no** associated Zones can be deactivated normally.
+1. Select a Group.
+2. Select a Company belonging to that Group.
+3. Select a Brand belonging to that Company.
+4. The Zone table displays only records matching the selected filters.
 
-![Brand Deactivation Blocked by Zone](../Screenshots/zone-brand-deactivation-blocked.png)
+When a parent filter changes, dependent selections that no longer belong to the selected parent should be cleared. Clearing a parent filter makes the corresponding available options selectable again.
 
-*Screenshot pending – capture from the running application.*
+### Screenshot 12 – Combined Zone Filters
 
----
+![Combined Zone Filters](../Screenshots/zone-combined-filters.png)
 
-## 13. Validation Messages
+*Displays the Zone list filtered using multiple hierarchy selections.*
 
-| Condition | HTTP Status | Message |
-| --- | --- | --- |
-| Empty or whitespace-only Zone Name | `400 Bad Request` | `Zone name is required.` |
-| Zone Name exceeds 50 characters | `400 Bad Request` | `Zone name must not exceed 50 characters.` |
-| Brand not selected | `400 Bad Request` | `Brand selection is required.` |
-| Brand ID does not exist | `400 Bad Request` | `Selected brand was not found.` |
-| Inactive Brand on Add | `400 Bad Request` | `Only active brands can be selected when adding a zone.` |
-| Inactive Brand on Brand change | `400 Bad Request` | `Only active brands can be selected when changing a zone's brand.` |
-| Duplicate Zone name under same Brand | `409 Conflict` | `Zone already exists for the selected brand.` |
-| Zone ID not found | `404 Not Found` | `Zone was not found.` |
-| Non-numeric Zone ID | `400 Bad Request` | `Invalid request parameter value.` |
-| Deactivating an already-inactive Zone | `400 Bad Request` | `This zone is already inactive.` |
-| Activating an already-active Zone | `400 Bad Request` | `This zone is already active.` |
-| Deactivating a Brand linked to Zones | `409 Conflict` | `This brand cannot be deactivated because it is associated with one or more zones.` |
-| Physical delete (`DELETE`) | `405 Method Not Allowed` | `HTTP method is not supported for this endpoint.` |
-| Missing/invalid JWT | `401 Unauthorized` | `Authentication is required or the bearer token is invalid or expired.` |
-| `SALES_PERSON` access | `403 Forbidden` | `You are not authorized to access this resource.` |
+## 7. Deactivating a Zone
+
+Administrators can deactivate a Zone when it is no longer required.
+
+Deactivation is performed as a soft delete. The Zone record remains in the database, and its status changes to Inactive.
+
+### 7.1 Steps to Deactivate a Zone
+
+1. Find the required active Zone in the Zone list.
+2. Click the **Deactivate** option.
+3. Review the confirmation message.
+4. Confirm the action.
+5. The Zone status changes to Inactive.
+
+### Screenshot 13 – Deactivate Zone Confirmation
+
+![Deactivate Zone Confirmation](../Screenshots/zone-deactivate-confirmation.png)
+
+*Displays the confirmation dialog before deactivating a Zone.*
+
+### Screenshot 14 – Deactivate Zone Success
+
+![Deactivate Zone Success](../Screenshots/zone-deactivate-success.png)
+
+*Displays the inactive status after successful deactivation.*
+
+## 8. Activating an Inactive Zone
+
+Administrators can activate an inactive Zone again.
+
+### 8.1 Steps to Activate a Zone
+
+1. Find an inactive Zone in the Zone list.
+2. Click the **Activate** option.
+3. Review and confirm the action if prompted.
+4. The Zone status changes to Active.
+
+### Screenshot 15 – Activate Zone Confirmation
+
+![Activate Zone Confirmation](../Screenshots/zone-activate-confirmation.png)
+
+*Displays the confirmation dialog before activating a Zone.*
+
+### Screenshot 16 – Activate Zone Success
+
+![Activate Zone Success](../Screenshots/zone-activate-success.png)
+
+*Displays the active status after successful activation.*
+
+## 9. Brand Deactivation Protection
+
+The system prevents administrators from deactivating a Brand that has one or more associated Zones.
+
+This protection maintains the relationship between Brands and Zones and prevents a Brand from being deactivated while dependent Zone records exist.
+
+### 9.1 Steps to Verify
+
+1. Open **Manage Brands**.
+2. Find a Brand that has associated Zones.
+3. Click the Deactivate option.
+4. The system checks whether the Brand is associated with any Zones.
+5. If associated Zones exist, the deactivation request is blocked and an error message is displayed.
+
+### Screenshot 17 – Brand Deactivation Blocked
+
+![Brand Deactivation Blocked](../Screenshots/zone-brand-deactivation-blocked.png)
+
+*Displays the error message when attempting to deactivate a Brand that has associated Zones.*
+
+## 10. Validation and Error Handling
+
+The Zone Management module validates user input before saving or updating records.
+
+| Validation | Expected Behavior |
+|---|---|
+| Zone Name is empty | Displays a required-field validation message. |
+| Zone Name exceeds the permitted length | Rejects the invalid input. |
+| Brand is not selected | Prevents saving the Zone. |
+| Duplicate Zone under the same Brand | Displays a duplicate Zone validation message. |
+| Invalid Zone ID | Displays an appropriate error response. |
+| Unauthorized user | Prevents access to the Zone Management module. |
+
+Zone names are checked within the same Brand. The same Zone name may be used under a different Brand, provided the database and application validation rules permit it.
+
+### Screenshot 18 – Zone Validation Messages
 
 ![Zone Validation Messages](../Screenshots/zone-validation-messages.png)
 
-*Screenshot pending – capture from the running application.*
+*Displays validation messages for duplicate or otherwise invalid Zone information.*
 
----
+## 11. Role-Based Access
 
-## 14. Role-Based Access Control
+Zone Management is available only to users with the ADMIN role.
 
-| Role | Frontend (`/admin/zones`) | Backend (`/api/admin/zones/**`) |
-| --- | --- | --- |
-| **`ADMIN`** | Full access (View, Filter, Add, Edit, Activate, Deactivate) | Allowed (`200 OK` / `201 Created`) |
-| **`SALES_PERSON`** | Redirected to `/unauthorized` | Denied (`403 Forbidden`) |
-| **Unauthenticated** | Redirected to `/login` | Denied (`401 Unauthorized`) |
+| User Role | Access |
+|---|---|
+| ADMIN | Can access and manage Zones. |
+| SALES_PERSON | Cannot access Zone Management. |
 
----
+The application uses its existing authentication and authorization mechanism to protect Zone Management APIs and pages.
 
-## 15. Database Design
+### Screenshot 19 – Unauthorized Access
 
-Table: `zones`  
-SQL Migration Script: [`mis-backend/src/main/resources/db/migrations/zone_management_schema.sql`](../../mis-backend/src/main/resources/db/migrations/zone_management_schema.sql)
+![Unauthorized Access](../Screenshots/unauthorized-access.png)
 
-| Column | Type / Constraint | Purpose |
-| --- | --- | --- |
-| `zone_id` | `INT`, `PRIMARY KEY`, `AUTO_INCREMENT` | Unique Zone ID |
-| `zone_name` | `VARCHAR(50)`, `NOT NULL` | Zone name (unique per Brand: `uk_zones_brand_zone_name`) |
-| `brand_id` | `INT`, `NOT NULL`, `FK` → `brands(brand_id)` | Foreign key (`fk_zones_brand_id`), indexed (`idx_zones_brand_id`) |
-| `is_active` | `BOOLEAN`, `NOT NULL`, `DEFAULT TRUE` | Active/inactive soft-delete flag, indexed (`idx_zones_is_active`) |
-| `created_at` | `DATETIME(6)`, `NOT NULL` (updatable = false) | Creation timestamp |
-| `updated_at` | `DATETIME(6)`, `NOT NULL` | Last updated timestamp |
+*Displays the access-denied response or redirect when a Sales Person attempts to access the Admin Zone Management module.*
 
-![Zones Table Structure](../Screenshots/zone-table-structure.png)
+## 12. Database Structure
 
-*Screenshot pending – capture from MySQL.*
+The Zone Management module uses the `zones` table.
 
-![Zones Table Records](../Screenshots/zone-table-records.png)
+### 12.1 Zones Table Columns
 
-*Screenshot pending – capture from MySQL.*
+| Column | Description |
+|---|---|
+| zone_id | Unique identifier for each Zone. |
+| zone_name | Name of the Zone (Subzone). |
+| brand_id | References the associated Brand in the `brands` table. |
+| is_active | Indicates whether the Zone is Active or Inactive. |
+| created_at | Stores the Zone creation timestamp. |
+| updated_at | Stores the latest update timestamp. |
 
----
+Each Zone belongs to one Brand, while one Brand can have multiple Zones.
 
-## 16. API Reference
+Group and Company information is retrieved through the existing relationships:
 
-All endpoints require `Authorization: Bearer <admin-jwt>`.
+**Group → Chain (Company) → Brand → Zone (Subzone)**
 
-| Method | Endpoint | Purpose | Success Status |
-| --- | --- | --- | --- |
-| `GET` | `/api/admin/zones` | List Zones (optional `?groupId=&chainId=&brandId=`) | `200 OK` |
-| `GET` | `/api/admin/zones/summary` | Get `totalGroups`, `totalChains`, `totalBrands`, `totalZones` | `200 OK` |
-| `GET` | `/api/admin/zones/brands` | Brand options (`?activeOnly=true\|false`) | `200 OK` |
-| `GET` | `/api/admin/zones/chains` | Chain options (`?activeOnly=true\|false`) | `200 OK` |
-| `GET` | `/api/admin/zones/groups` | Group options (`?activeOnly=true\|false`) | `200 OK` |
-| `GET` | `/api/admin/zones/{zoneId}` | Get Zone by ID | `200 OK` |
-| `POST` | `/api/admin/zones` | Create a new active Zone | `201 Created` |
-| `PUT` | `/api/admin/zones/{zoneId}` | Update Zone name and/or Brand | `200 OK` |
-| `PATCH` | `/api/admin/zones/{zoneId}/deactivate` | Soft-deactivate Zone | `200 OK` |
-| `PATCH` | `/api/admin/zones/{zoneId}/activate` | Activate inactive Zone | `200 OK` |
+### Screenshot 20 – Zone Table Structure
 
----
+![Zone Table Structure](../Screenshots/zone-table-structure.png)
 
-## 17. Troubleshooting
+*Displays the structure of the zones table in MySQL Workbench.*
 
-| Issue | Likely Cause | Resolution |
-| --- | --- | --- |
-| Cannot open `/admin/zones` | Not signed in or signed in as `SALES_PERSON` | Sign in with an active, verified `ADMIN` account. |
-| **Add Zone** button disabled inside form | No active Brands available | Create or activate a Brand under **Manage Brands** first. |
-| `Zone already exists for the selected brand.` | Same Zone name (case-insensitive) already exists under that Brand | Choose a unique Zone name or select a different Brand. |
-| Brand cannot be deactivated | Brand is linked to one or more Zones | Expected protection; Brand remains `ACTIVE`. |
-| Zones fail to load | Backend down, MySQL unavailable, or expired JWT | Verify `GET /api/health` is `UP` and sign in again. |
+### Screenshot 21 – Zone Table Records
 
----
+![Zone Table Records](../Screenshots/zone-table-records.png)
 
-## 18. Conclusion
+*Displays the Zone records stored in the database.*
 
-The Zone Management module completes the **Group → Chain → Brand → Zone** hierarchy in the MIS and Invoicing System with full CRUD (soft delete), cascading filters, Brand deactivation protection, strict `ADMIN`-only security, and MySQL persistence.
+## 13. Conclusion
 
----
+The Zone Management module enables administrators to manage Zones (Subzones) associated with existing Brands. It supports adding, viewing, editing, filtering, activating, and deactivating Zone records. The module also maintains the relationship between Groups, Chains, Brands, and Zones and prevents the deactivation of a Brand when associated Zones exist. This helps ensure data consistency and organized operational management at the Zone level within the MIS and Invoicing System.
 
-## 19. Related Documentation
-
-- [Project README](../../README.md)
-- [Assignment 1 — Authentication Module End-User Guide](../Assignment-1/End-User-Guide.md)
-- [Assignment 2 — Group Management End-User Guide](../Assignment-2/End-User-Guide.md)
-- [Assignment 3 — Chain / Company Management End-User Guide](../Assignment-3/End-User-Guide.md)
-- [Assignment 4 — Brand Management End-User Guide](../Assignment-4/End-User-Guide.md)
-- [Zone Management SQL Migration](../../mis-backend/src/main/resources/db/migrations/zone_management_schema.sql)
-
-**End of Assignment 5 – Zone Management**
+**End of Assignment 5**
