@@ -246,6 +246,75 @@ export async function activateZone(zoneId) {
   return response.data
 }
 
+export async function getEstimates({ groupId, brandName, status } = {}) {
+  const params = {}
+  if (groupId) params.groupId = groupId
+  if (brandName) params.brandName = brandName
+  if (status && status !== 'ALL') params.status = status
+  const response = await apiClient.get('/admin/estimates', {
+    params: Object.keys(params).length > 0 ? params : undefined,
+  })
+  return response.data
+}
+
+export async function getEstimateSummary() {
+  const response = await apiClient.get('/admin/estimates/summary')
+  return response.data
+}
+
+export async function getEstimateGroupOptions(activeOnly = false) {
+  const response = await apiClient.get('/admin/estimates/groups', {
+    params: { activeOnly },
+  })
+  return response.data
+}
+
+export async function getEstimateChainOptions(activeOnly = false) {
+  const response = await apiClient.get('/admin/estimates/chains', {
+    params: { activeOnly },
+  })
+  return response.data
+}
+
+export async function getEstimateBrandOptions(activeOnly = false) {
+  const response = await apiClient.get('/admin/estimates/brands', {
+    params: { activeOnly },
+  })
+  return response.data
+}
+
+export async function getEstimateZoneOptions(activeOnly = false) {
+  const response = await apiClient.get('/admin/estimates/zones', {
+    params: { activeOnly },
+  })
+  return response.data
+}
+
+export async function getEstimateById(estimatedId) {
+  const response = await apiClient.get(`/admin/estimates/${estimatedId}`)
+  return response.data
+}
+
+export async function createEstimate(payload) {
+  const response = await apiClient.post('/admin/estimates', payload)
+  return response.data
+}
+
+export async function updateEstimate(estimatedId, payload) {
+  const response = await apiClient.put(`/admin/estimates/${estimatedId}`, payload)
+  return response.data
+}
+
+export async function deactivateEstimate(estimatedId) {
+  const response = await apiClient.patch(`/admin/estimates/${estimatedId}/deactivate`)
+  return response.data
+}
+
+export async function activateEstimate(estimatedId) {
+  const response = await apiClient.patch(`/admin/estimates/${estimatedId}/activate`)
+  return response.data
+}
+
 export async function getSalesProfile() {
   const response = await apiClient.get('/sales/profile')
   return response.data

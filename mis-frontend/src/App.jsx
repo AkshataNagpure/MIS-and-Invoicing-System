@@ -11,6 +11,7 @@ import ManageGroups from './pages/ManageGroups.jsx'
 import ManageChains from './pages/ManageChains.jsx'
 import ManageBrands from './pages/ManageBrands.jsx'
 import ManageZones from './pages/ManageZones.jsx'
+import ManageEstimates from './pages/ManageEstimates.jsx'
 import ProtectedRoute from './auth/ProtectedRoute.jsx'
 import NotFound from './pages/NotFound.jsx'
 import AuthProvider from './auth/AuthProvider.jsx'
@@ -73,6 +74,14 @@ function App() {
             element={
               <ProtectedRoute requiredRole="ADMIN">
                 <ManageZones />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/estimates"
+            element={
+              <ProtectedRoute requiredRole="ADMIN">
+                <ManageEstimates />
               </ProtectedRoute>
             }
           />

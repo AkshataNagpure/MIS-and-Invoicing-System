@@ -51,7 +51,7 @@ The dashboard displays summary information about the Zone records.
 
 | Summary Card | Description |
 |---|---|
-| Total Groups | Displays the total number of Groups. |
+| Total Groups | Displays the number of Groups. |
 | Total Chains | Displays the number of Chains. |
 | Total Brands | Displays the number of Brands. |
 | Total Zones | Displays the number of Zones. |
