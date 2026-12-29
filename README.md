@@ -28,6 +28,7 @@ It also includes Estimate Management for creating, maintaining, and tracking ser
 | 4 | Brand Management | Deployed |
 | 5 | Zone Management | Deployed |
 | 6 | Estimate Management | Deployed |
+| 7 | Invoice Management | Implemented (local verification pending deployment approval) |
 
 ## Features
 
@@ -54,6 +55,7 @@ It also includes Estimate Management for creating, maintaining, and tracking ser
 | 4 | Brand Management | Manages Brands associated with Chains. |
 | 5 | Zone Management | Manages Zones associated with Brands. |
 | 6 | Estimate Management | Allows administrators to create, view, update, filter, activate, and deactivate service estimates. |
+| 7 | Invoice Management | Generates invoices from estimates with partial/full payment tracking, Chain GSTN lookup, PDF export, and Brevo email delivery. |
 
 For detailed functionality, workflows, validation scenarios, and screenshots, refer to the respective End-User Guide for each assignment in the [Documentation](#documentation) section.
 
@@ -148,6 +150,8 @@ MIS-and-Invoicing-System/
 │   ├── Assignment-5/
 │   │   └── End-User-Guide.md
 │   ├── Assignment-6/
+│   │   └── End-User-Guide.md
+│   ├── Assignment-7/
 │   │   └── End-User-Guide.md
 │   └── Screenshots/
 │
@@ -417,6 +421,7 @@ Each assignment has a separate End-User Guide containing detailed module functio
 | 4 | Brand Management | [View Guide](documentation/Assignment-4/End-User-Guide.md) |
 | 5 | Zone Management | [View Guide](documentation/Assignment-5/End-User-Guide.md) |
 | 6 | Estimate Management | [View Guide](documentation/Assignment-6/End-User-Guide.md) |
+| 7 | Invoice Management | [View Guide](documentation/Assignment-7/End-User-Guide.md) |
 
 All assignment screenshots are maintained centrally in:
 
@@ -484,5 +489,5 @@ Ensure that `.gitignore` excludes:
 
 **Authentication:** Spring Security, JWT, BCrypt
 
-Email Service: Brevo Transactional Email API
+**Email Service:** Brevo Transactional Email API
 

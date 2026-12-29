@@ -12,6 +12,9 @@ import ManageChains from './pages/ManageChains.jsx'
 import ManageBrands from './pages/ManageBrands.jsx'
 import ManageZones from './pages/ManageZones.jsx'
 import ManageEstimates from './pages/ManageEstimates.jsx'
+import ManageInvoices from './pages/ManageInvoices.jsx'
+import CreateInvoice from './pages/CreateInvoice.jsx'
+import UpdateInvoice from './pages/UpdateInvoice.jsx'
 import ProtectedRoute from './auth/ProtectedRoute.jsx'
 import NotFound from './pages/NotFound.jsx'
 import AuthProvider from './auth/AuthProvider.jsx'
@@ -82,6 +85,30 @@ function App() {
             element={
               <ProtectedRoute requiredRole="ADMIN">
                 <ManageEstimates />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/invoices"
+            element={
+              <ProtectedRoute requiredRole="ADMIN">
+                <ManageInvoices />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/invoices/create/:estimatedId"
+            element={
+              <ProtectedRoute requiredRole="ADMIN">
+                <CreateInvoice />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/invoices/:id/edit"
+            element={
+              <ProtectedRoute requiredRole="ADMIN">
+                <UpdateInvoice />
               </ProtectedRoute>
             }
           />

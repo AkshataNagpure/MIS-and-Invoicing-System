@@ -315,6 +315,65 @@ export async function activateEstimate(estimatedId) {
   return response.data
 }
 
+export async function getInvoices() {
+  const response = await apiClient.get('/admin/invoices')
+  return response.data
+}
+
+export async function getInvoiceSummary() {
+  const response = await apiClient.get('/admin/invoices/summary')
+  return response.data
+}
+
+export async function searchInvoices(query) {
+  const params = query && query.trim() ? { query: query.trim() } : undefined
+  const response = await apiClient.get('/admin/invoices/search', { params })
+  return response.data
+}
+
+export async function getInvoiceEstimateDetails(estimatedId) {
+  const response = await apiClient.get(`/admin/invoices/estimate/${estimatedId}`)
+  return response.data
+}
+
+export async function recordInvoicePayment(estimatedId, amountPaid) {
+  const response = await apiClient.post(`/admin/invoices/estimate/${estimatedId}/payments`, {
+    amountPaid,
+  })
+  return response.data
+}
+
+export async function getInvoiceById(id) {
+  const response = await apiClient.get(`/admin/invoices/${id}`)
+  return response.data
+}
+
+export async function createInvoice(payload) {
+  const response = await apiClient.post('/admin/invoices', payload)
+  return response.data
+}
+
+export async function updateInvoiceEmail(id, emailId) {
+  const response = await apiClient.put(`/admin/invoices/${id}`, { emailId })
+  return response.data
+}
+
+export async function deleteInvoice(id) {
+  await apiClient.delete(`/admin/invoices/${id}`)
+}
+
+export async function downloadInvoicePdf(id) {
+  const response = await apiClient.get(`/admin/invoices/${id}/pdf`, {
+    responseType: 'blob',
+  })
+  return response.data
+}
+
+export async function resendInvoiceEmail(id) {
+  const response = await apiClient.post(`/admin/invoices/${id}/send-email`)
+  return response.data
+}
+
 export async function getSalesProfile() {
   const response = await apiClient.get('/sales/profile')
   return response.data

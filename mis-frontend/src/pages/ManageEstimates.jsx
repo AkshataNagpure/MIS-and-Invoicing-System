@@ -8,6 +8,7 @@ import {
   LogOut,
   Pencil,
   Plus,
+  Receipt,
   RotateCcw,
   Tags,
   UserCircle2,
@@ -933,6 +934,7 @@ function ManageEstimates() {
                           <th>Total</th>
                           <th>Status</th>
                           <th>Edit</th>
+                          <th>Invoice</th>
                           <th>Action</th>
                         </tr>
                       </thead>
@@ -964,6 +966,23 @@ function ManageEstimates() {
                                 type="button"
                               >
                                 <Pencil size={14} className="me-1" />Edit
+                              </button>
+                            </td>
+                            <td>
+                              <button
+                                className="btn btn-sm btn-outline-secondary text-nowrap"
+                                disabled={!estimate.active}
+                                onClick={() =>
+                                  navigate(`/admin/invoices/create/${estimate.estimatedId}`)
+                                }
+                                title={
+                                  estimate.active
+                                    ? 'Generate invoice for this estimate'
+                                    : 'Inactive estimates cannot be invoiced'
+                                }
+                                type="button"
+                              >
+                                <Receipt size={14} className="me-1" />Generate Invoice
                               </button>
                             </td>
                             <td>

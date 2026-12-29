@@ -19,7 +19,7 @@ const NAV_ITEMS = [
   { label: 'Manage Brands', to: '/admin/brands', icon: Tags, enabled: true },
   { label: 'Manage SubZones', to: '/admin/zones', icon: MapPin, enabled: true },
   { label: 'Manage Estimate', to: '/admin/estimates', icon: FileSpreadsheet, enabled: true },
-  { label: 'Manage Invoices', icon: Receipt, enabled: false },
+  { label: 'Manage Invoices', to: '/admin/invoices', icon: Receipt, enabled: true },
 ]
 
 function AdminSidebar() {

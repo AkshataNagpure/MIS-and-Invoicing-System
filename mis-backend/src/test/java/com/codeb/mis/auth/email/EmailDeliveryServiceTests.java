@@ -142,4 +142,28 @@ class EmailDeliveryServiceTests {
                 HttpStatus.SERVICE_UNAVAILABLE, exception.getStatusCode());
         org.junit.jupiter.api.Assertions.assertFalse(exception.getReason().contains("private-token"));
     }
+
+    @Test
+    void sendsInvoiceEmailWithBase64PdfAttachmentToBrevo() {
+        mockServer.expect(requestTo(BREVO_ENDPOINT))
+                .andExpect(method(HttpMethod.POST))
+                .andExpect(header("api-key", TEST_API_KEY))
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.subject").value("Invoice #1001 – MIS and Invoicing System"))
+                .andExpect(jsonPath("$.attachment[0].name").value("invoice-1001.pdf"))
+                .andExpect(jsonPath("$.attachment[0].content").value("JVBERi0="))
+                .andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
+
+        emailDeliveryService.sendInvoiceEmail(
+                "client@example.test",
+                "Acme Hospitality",
+                1001,
+                "Acme Hospitality",
+                "Catering",
+                "Rs. 5000.00",
+                "Rs. 2000.00",
+                "Rs. 3000.00",
+                "%PDF-".getBytes(java.nio.charset.StandardCharsets.ISO_8859_1),
+                "invoice-1001.pdf");
+    }
 }

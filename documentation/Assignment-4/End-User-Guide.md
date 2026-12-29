@@ -2,6 +2,7 @@
 
 ## MIS and Invoicing System — End-User Guide
 
+
 ## 1. Introduction and Purpose
 
 The Brand Management module is part of the MIS and Invoicing System. It allows administrators to create, view, update, activate, and deactivate Brands associated with existing Chains (Companies).
