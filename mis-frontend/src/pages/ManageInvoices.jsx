@@ -462,8 +462,7 @@ function ManageInvoices() {
                   {formatInr(invoiceToDelete.amountPayable)})?
                 </p>
                 <p className="text-secondary small mb-0">
-                  The associated estimate, chain, and payment history will be preserved. You can
-                  regenerate the invoice from Manage Estimate if needed.
+                  The associated estimate, chain, and payment history will be preserved.
                 </p>
               </div>
               <div className="modal-footer">

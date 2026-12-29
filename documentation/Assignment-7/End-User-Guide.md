@@ -302,8 +302,7 @@ Administrators can delete an invoice when it is no longer required.
 **Important:**
 
 - Deleting an invoice does not delete its associated estimate.
-- The payment record is preserved.
-- The payment can be linked to a newly generated invoice through the payment recovery functionality.
+- The payment record is preserved in payment history (`invoice_id` is set to `NULL`).
 - The deleted invoice number is not reused.
 
 ### Screenshot 7 – Delete Invoice Confirmation
@@ -326,7 +325,6 @@ The Invoice Management module validates invoice and payment information before p
 | Duplicate invoice number | Prevents duplicate invoice numbers. |
 | Invalid email address | Displays an appropriate validation error. |
 | Invoice does not exist | Displays an appropriate error response. |
-| Already linked payment | Prevents duplicate invoice generation for the same payment. |
 | Unauthorized user | Prevents access to Invoice Management. |
 
 If email delivery fails after invoice generation, the invoice and payment information remain saved.
@@ -401,8 +399,7 @@ Purpose: Maintains the next invoice number to ensure sequential and unique invoi
 - Each invoice is associated with an existing estimate.
 - Each newly recorded payment is stored as a separate payment record.
 - A payment is linked to its generated invoice.
-- If an invoice is deleted, its payment record is preserved.
-- A preserved payment can be used to regenerate an invoice without recording the payment again.
+- If an invoice is deleted, its payment record is preserved in payment history (`invoice_id` set to `NULL`).
 
 ## 13. Conclusion
 
