@@ -416,14 +416,14 @@ Users should follow these security practices when accessing the MIS and Invoicin
 
 ## 20. Demo Login Credentials
 
-Demo credentials should be shared only with authorized testers through a private communication channel.
+Demo credentials are shared privately
 
 | Account | Email | Password |
 |---|---|---|
-| Administrator | [Admin demo email] | [Share privately] |
-| Sales Person | [Sales Person demo email] | [Share privately] |
+| Administrator | [Admin demo email] | [Shared privately] |
+| Sales Person | [Sales Person demo email] | [Shared privately] |
 
-Do not commit actual passwords to a public GitHub repository or include them in publicly accessible documentation. Change demo passwords if they have already been exposed.
+
 
 ## 21. Conclusion
 
