@@ -1,8 +1,12 @@
 # MIS and Invoicing System
 
-A full-stack web application developed using **Java, Spring Boot, React, and MySQL** to manage user authentication and administrative business operations.
+A full-stack web application developed using **Java, Spring Boot, React, and MySQL** to manage user authentication and administrative business operations through a centralized platform.
 
-The system provides secure, role-based access and centralized management of Groups, Chains, and Brands through an administrative dashboard.
+The application provides secure, role-based access and supports business hierarchy management:
+
+**Group → Chain → Brand → Zone**
+
+It also includes Estimate Management for creating, maintaining, and tracking service estimates associated with business entities.
 
 ## Live Application
 
@@ -10,82 +14,127 @@ The system provides secure, role-based access and centralized management of Grou
 |---|---|
 | Frontend | [MIS and Invoicing System](https://mis-and-invoicing-system-lake.vercel.app) |
 | Backend | [Spring Boot API](https://codeb-mis-backend.onrender.com) |
-| API Base URL | https://codeb-mis-backend.onrender.com/api |
+| API Base URL | [Production API](https://codeb-mis-backend.onrender.com/api) |
 | Health Check | [Backend Health](https://codeb-mis-backend.onrender.com/api/health) |
 | Source Code | [GitHub Repository](https://github.com/AkshataNagpure/MIS-and-Invoicing-System) |
 
-**Deployment status:** Assignments 1–3 are deployed. Assignment 4 (Brand Management) is implemented and tested locally; deployment is pending.
+### Deployment Status
 
-## Key Features
+| Assignment | Module | Status |
+|---|---|---|
+| 1 | Authentication | Deployed |
+| 2 | Group Management | Deployed |
+| 3 | Chain Management | Deployed |
+| 4 | Brand Management | Deployed |
+| 5 | Zone Management | Deployed |
+| 6 | Estimate Management | Deployed |
+
+## Features
 
 - JWT-based authentication and role-based authorization.
 - Separate Admin and Sales Person dashboards.
-- Email verification and password recovery using Brevo.
+- User registration, email verification, and password recovery.
 - User account management.
-- Group, Chain, and Brand management.
-- Data validation and duplicate prevention.
-- Relationship-based deactivation restrictions.
-- Responsive user interface.
+- Hierarchical Group, Chain, Brand, and Zone management.
+- Service estimate creation and management.
+- Cascading dropdowns based on business relationships.
+- Form validation and duplicate record prevention.
+- Record activation and deactivation.
+- Relationship-based restrictions to maintain data integrity.
 - REST API integration between frontend and backend.
+- Responsive user interface.
 
 ## Application Modules
 
-| Module | Description |
-|---|---|
-| Authentication | Registration, login, email verification, password recovery, and user management. |
-| Group Management | Create, update, view, activate, and deactivate Groups. |
-| Chain Management | Manage Chains and their associated Groups. |
-| Brand Management | Manage Brands associated with Chains. |
+| Assignment | Module | Description |
+|---|---|---|
+| 1 | Authentication | Handles user registration, login, email verification, password recovery, and user management. |
+| 2 | Group Management | Allows administrators to create, view, update, activate, and deactivate Groups. |
+| 3 | Chain Management | Manages Chains associated with existing Groups. |
+| 4 | Brand Management | Manages Brands associated with Chains. |
+| 5 | Zone Management | Manages Zones associated with Brands. |
+| 6 | Estimate Management | Allows administrators to create, view, update, filter, activate, and deactivate service estimates. |
 
-Detailed functionality and usage instructions are available in the individual End-User Guides under `documentation/`.
+For detailed functionality, workflows, validation scenarios, and screenshots, refer to the respective End-User Guide for each assignment in the [Documentation](#documentation) section.
 
 ## Technology Stack
 
-| Layer | Technologies |
+| Category | Technologies |
 |---|---|
-| Backend | Java 21, Spring Boot 3.3.5, Spring Security, Spring Data JPA |
-| Frontend | React 19, Vite, JavaScript, React Router DOM |
+| Backend | Java 21, Spring Boot 3.3.5 |
+| Backend Security | Spring Security, JWT, BCrypt |
+| Persistence | Spring Data JPA, Hibernate |
+| Frontend | React 19, Vite, JavaScript |
 | UI | Bootstrap 5, Lucide React |
-| Database | MySQL |
-| Authentication | JWT, BCrypt |
-| Email Service | Brevo Transactional Email API |
+| Database | MySQL (local), TiDB (production) |
 | API Communication | REST APIs, Axios |
-| Build Tools | Maven Wrapper, npm |
+| Email Service | Brevo Transactional Email API |
+| Backend Build | Maven Wrapper |
+| Frontend Build | npm |
 | Frontend Hosting | Vercel |
 | Backend Hosting | Render |
 | Version Control | Git, GitHub |
 
 ## Architecture
 
-The application follows a client-server architecture.
+The application follows a client-server architecture with separate frontend, backend, database, and email service components.
 
 ```text
-          React + Vite Frontend
-                   |
-                   | Axios / REST API
-                   |
-             Spring Boot
-                   |
-          Spring Security + JWT
-                   |
-          Service / Business Logic
-                   |
-             Spring Data JPA
-                   |
-                MySQL
-                   |
-          Brevo Transactional Email
+                 React + Vite
+                   Frontend
+                      |
+                      | HTTP / REST APIs
+                      | Axios
+                      |
+                 Spring Boot
+                   Backend
+                      |
+              Spring Security + JWT
+                      |
+               Business Services
+                      |
+               Spring Data JPA
+                      |
+              MySQL / TiDB Database
+
+                 Spring Boot
+                      |
+                Brevo Email API
+              (Transactional Emails)
 ```
 
-- **Frontend:** Handles the user interface, navigation, forms, and API communication.
-- **Backend:** Handles business logic, validation, authentication, and authorization.
-- **Database:** Stores application users and management records.
-- **Email service:** Sends verification and password recovery emails through Brevo.
+**Frontend:** Handles the user interface, navigation, forms, and communication with backend APIs.
+
+**Backend:** Handles business logic, request validation, authentication, and authorization.
+
+**Database:** Stores user accounts and business management information.
+
+**Email Service:** Handles transactional emails for verification and password recovery.
 
 ## Project Structure
 
 ```text
-CODEB-MIS/
+MIS-and-Invoicing-System/
+│
+├── mis-frontend/
+│   ├── public/
+│   ├── src/
+│   ├── .env.example
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── vite.config.js
+│   └── vercel.json
+│
+├── mis-backend/
+│   ├── .mvn/
+│   ├── src/
+│   │   ├── main/
+│   │   └── test/
+│   ├── .env.example
+│   ├── Dockerfile
+│   ├── mvnw
+│   ├── mvnw.cmd
+│   └── pom.xml
 │
 ├── documentation/
 │   ├── Assignment-1/
@@ -96,69 +145,50 @@ CODEB-MIS/
 │   │   └── End-User-Guide.md
 │   ├── Assignment-4/
 │   │   └── End-User-Guide.md
+│   ├── Assignment-5/
+│   │   └── End-User-Guide.md
+│   ├── Assignment-6/
+│   │   └── End-User-Guide.md
 │   └── Screenshots/
-│
-├── screenshots/
-│
-├── mis-backend/
-│   ├── .mvn/
-│   ├── .settings/
-│   ├── src/
-│   ├── target/
-│   ├── .env.example
-│   ├── Dockerfile
-│   ├── mvnw
-│   ├── mvnw.cmd
-│   └── pom.xml
-│
-├── mis-frontend/
-│   ├── public/
-│   ├── src/
-│   ├── dist/
-│   ├── node_modules/
-│   ├── .env.example
-│   ├── package.json
-│   ├── package-lock.json
-│   ├── vite.config.js
-│   └── vercel.json
 │
 ├── .gitignore
 ├── render.yaml
 └── README.md
 ```
 
-## Database
+*This is a high-level representation of the project structure. Refer to the repository for the complete source code and package organization.*
 
-The application uses MySQL for persistent data storage.
+## Prerequisites
 
-Main database entities:
+Install the following software before running the application locally:
 
-| Entity | Responsibility |
+| Software | Version |
 |---|---|
-| Users | User accounts, roles, and authentication details |
-| Groups | Customer Group information |
-| Chains | Chain information and Group association |
-| Brands | Brand information and Chain association |
+| Java JDK | 21 |
+| Node.js | 20 or newer |
+| npm | Included with Node.js |
+| MySQL Server | 8 or compatible |
+| Git | Latest stable version |
 
-### Entity Relationships
+Maven is included through Maven Wrapper, so a separate Maven installation is not required.
 
-```text
-Group
-  |
-  | One-to-Many
-  |
-Chain
-  |
-  | One-to-Many
-  |
-Brand
+## Local Development Setup
+
+Follow these steps to run the frontend and backend locally.
+
+### 1. Clone the Repository
+
+Open a terminal and execute:
+
+```bash
+git clone https://github.com/AkshataNagpure/MIS-and-Invoicing-System.git
+
+cd MIS-and-Invoicing-System
 ```
 
-A Chain belongs to a Group, and a Brand belongs to a Chain. These relationships are also checked when performing deactivation operations.
+### 2. Configure the Database
 
-### Database Configuration
-
-Create the database before starting the backend:
+Start MySQL Server and create the application database:
 
 ```sql
 CREATE DATABASE codeb_mis
@@ -166,67 +196,45 @@ CHARACTER SET utf8mb4
 COLLATE utf8mb4_unicode_ci;
 ```
 
-Use the database name `codeb_mis` in the backend configuration.
+The local backend should connect to the `codeb_mis` database.
 
-**Note:** The MySQL table name `groups` should be quoted with backticks in SQL queries:
+Apply the required SQL migration scripts or schema changes before running modules that depend on newly introduced tables.
+
+**Note:** The MySQL table named `groups` should be enclosed in backticks when used in SQL queries.
 
 ```sql
 SELECT * FROM `groups`;
 ```
 
-Back up existing data before applying any database schema changes or migrations.
+### 3. Configure Environment Variables
 
-## Prerequisites
+The project provides environment templates:
 
-Install the following:
+- Backend: `mis-backend/.env.example`
+- Frontend: `mis-frontend/.env.example`
 
-- JDK 21
-- Node.js 20 or newer
-- MySQL 8 or compatible version
-- Git
-- VS Code or Eclipse
+Configure the required variables for your local environment. Do not commit actual credentials, API keys, or secret values.
 
-Maven does not need to be installed separately because the project includes Maven Wrapper scripts.
-
-## Environment Configuration
-
-Environment templates:
-
-- Backend: [`mis-backend/.env.example`](mis-backend/.env.example)
-- Frontend: [`mis-frontend/.env.example`](mis-frontend/.env.example)
-
-### Backend Configuration
-
-Configure the required database and security variables:
+Example PowerShell configuration for the backend:
 
 ```powershell
 $env:DB_URL = "jdbc:mysql://localhost:3306/codeb_mis"
 $env:DB_USERNAME = "root"
 $env:DB_PASSWORD = "<your-mysql-password>"
-$env:JWT_SECRET = "<your-base64-jwt-secret>"
+$env:JWT_SECRET = "<your-jwt-secret>"
 $env:FRONTEND_URL = "http://localhost:5173"
 ```
 
-### Brevo Email Configuration
-
-The application uses the **Brevo Transactional Email API** for:
-
-- Email verification.
-- Password recovery.
-
-Configure the following backend environment variables:
+For Brevo email integration:
 
 ```powershell
 $env:BREVO_API_KEY = "<your-brevo-api-key>"
 $env:BREVO_FROM_EMAIL = "<your-verified-sender-email>"
-$env:FRONTEND_URL = "http://localhost:5173"
 ```
 
-Use a verified sender address in Brevo. Keep API keys and credentials private.
+These examples assume the backend configuration uses the environment variable names shown. Verify them against the actual backend configuration and `.env.example` files.
 
-### Frontend Configuration
-
-For local development, configure the API base URL according to the frontend environment template.
+For the frontend, configure the API base URL using the variable expected by the frontend source code.
 
 Example:
 
@@ -234,82 +242,140 @@ Example:
 VITE_API_BASE_URL=http://localhost:8080/api
 ```
 
-For production, use:
+### 4. Start the Backend
 
-```env
-VITE_API_BASE_URL=https://codeb-mis-backend.onrender.com/api
-```
-
-## Running Locally
-
-### 1. Clone the Repository
-
-```powershell
-git clone https://github.com/AkshataNagpure/MIS-and-Invoicing-System.git
-
-cd MIS-and-Invoicing-System
-```
-
-### 2. Configure MySQL
-
-Create the `codeb_mis` database and configure the backend database credentials.
-
-### 3. Start the Backend
-
-From the project root:
+Open a terminal in the project root and execute:
 
 ```powershell
 .\mis-backend\mvnw.cmd -f .\mis-backend\pom.xml spring-boot:run
 ```
 
-Backend:
+The Spring Boot backend will start at:
 
-http://localhost:8080
+`http://localhost:8080`
 
-Health check:
+Backend health check:
 
-http://localhost:8080/api/health
+`http://localhost:8080/api/health`
 
-### 4. Start the Frontend
+### 5. Start the Frontend
 
-Open another terminal:
+Open a second terminal:
 
-```powershell
+```bash
 cd mis-frontend
+```
 
+Install the project dependencies:
+
+```bash
 npm install
+```
 
+Start the Vite development server:
+
+```bash
 npm run dev
 ```
 
-Frontend:
+The React frontend will start at:
 
-http://localhost:5173
+`http://localhost:5173`
 
-Ensure the Vite proxy or frontend API configuration points to the local Spring Boot backend.
+### 6. Access the Application
+
+Open the frontend URL in your browser:
+
+[http://localhost:5173](http://localhost:5173)
+
+Log in using an authorized application account.
+
+### Local Application URLs
+
+| Component | URL |
+|---|---|
+| Frontend | [http://localhost:5173](http://localhost:5173) |
+| Backend | [http://localhost:8080](http://localhost:8080) |
+| API Base URL | [http://localhost:8080/api](http://localhost:8080/api) |
+| Health Check | [http://localhost:8080/api/health](http://localhost:8080/api/health) |
+
+Keep both frontend and backend services running during local development. Ensure that the frontend API configuration or Vite proxy points to the local backend.
+
+## Production Environment
+
+The production application uses separate hosting services for the frontend and backend.
+
+| Component | Platform | Purpose |
+|---|---|---|
+| Frontend | Vercel | Hosts the React production application. |
+| Backend | Render | Hosts the Spring Boot REST API. |
+| Database | TiDB | Stores production application data. |
+| Email Service | Brevo | Handles transactional emails. |
+
+### Frontend Deployment
+
+The React application is hosted on Vercel.
+
+**Production URL:**
+
+[https://mis-and-invoicing-system-lake.vercel.app](https://mis-and-invoicing-system-lake.vercel.app)
+
+The production frontend communicates with the deployed backend using the production API URL.
+
+Example production configuration:
+
+```env
+VITE_API_BASE_URL=https://codeb-mis-backend.onrender.com/api
+```
+
+### Backend Deployment
+
+The Spring Boot application is hosted on Render.
+
+**Production URL:**
+
+[https://codeb-mis-backend.onrender.com](https://codeb-mis-backend.onrender.com)
+
+Configure the required production environment variables in Render, including:
+
+- Database connection URL and credentials.
+- JWT secret.
+- Frontend URL.
+- Brevo API key.
+- Verified sender email address.
+
+### Database Deployment
+
+The production environment uses the hosted TiDB database configured for the backend.
+
+Local MySQL and production TiDB are separate environments. Database schema changes and migrations must be applied to the appropriate environment before deploying dependent functionality.
+
+**Important:** Never commit production credentials, database passwords, or API keys to the GitHub repository.
 
 ## Authentication and Authorization
 
-The application uses JWT authentication and role-based access control.
+The application uses JWT-based authentication and role-based authorization.
 
-| Role | Access |
+| Role | Permissions |
 |---|---|
-| ADMIN | Administrative dashboard, user management, and management modules |
-| SALES_PERSON | Sales Person dashboard and permitted user functionality |
+| ADMIN | Access to the administrative dashboard, user management, and authorized management modules. |
+| SALES_PERSON | Access to the Sales Person dashboard and permitted functionality. |
 
-Protected backend endpoints require a valid JWT:
+Protected backend endpoints require a valid JWT token.
+
+Example HTTP request header:
 
 ```http
 Authorization: Bearer <jwt-token>
 ```
 
-The backend enforces authorization independently of frontend route protection.
+Authorization is enforced at the backend. Frontend route protection alone is not sufficient to secure application resources.
 
-## Testing
+## Testing and Build
 
-### Backend
+### Backend Tests
 
-Run the backend tests:
+Run all backend tests from the project root:
 
 ```powershell
 .\mis-backend\mvnw.cmd -f .\mis-backend\pom.xml test
@@ -321,91 +387,102 @@ Run a clean test:
 .\mis-backend\mvnw.cmd -f .\mis-backend\pom.xml clean test
 ```
 
-### Frontend
+### Frontend Linting
 
-```powershell
+Run from the frontend directory:
+
+```bash
 cd mis-frontend
 
 npm run lint
+```
 
+### Frontend Production Build
+
+```bash
 npm run build
 ```
 
-**Latest reported local verification for Assignment 4:** 61 backend tests passed, with no failures or skipped tests. Frontend linting and production build also completed successfully.
-
-## Deployment
-
-| Component | Platform | Deployment |
-|---|---|---|
-| Frontend | Vercel | Live |
-| Backend | Render | Live |
-| Database | MySQL | Hosted database |
-| Transactional Emails | Brevo | Integrated |
-
-### Production Configuration
-
-The deployed frontend communicates with the backend using the production API URL.
-
-The backend requires the appropriate environment variables for:
-
-- MySQL database connectivity.
-- JWT authentication.
-- Frontend URL.
-- Brevo email delivery.
-
-Do not store production credentials in source code or commit them to GitHub.
+The production build is generated in the `dist/` directory.
 
 ## Documentation
 
-Each assignment has a separate End-User Guide containing detailed workflows and screenshots.
+Each assignment has a separate End-User Guide containing detailed module functionality, user workflows, validation scenarios, and screenshots.
 
-| Assignment | Guide |
-|---|---|
-| Assignment 1 – Authentication | [End-User Guide](documentation/Assignment-1/End-User-Guide.md) |
-| Assignment 2 – Group Management | [End-User Guide](documentation/Assignment-2/End-User-Guide.md) |
-| Assignment 3 – Chain Management | [End-User Guide](documentation/Assignment-3/End-User-Guide.md) |
-| Assignment 4 – Brand Management | [End-User Guide](documentation/Assignment-4/End-User-Guide.md) |
+| Assignment | Module | End-User Guide |
+|---|---|---|
+| 1 | Authentication | [View Guide](documentation/Assignment-1/End-User-Guide.md) |
+| 2 | Group Management | [View Guide](documentation/Assignment-2/End-User-Guide.md) |
+| 3 | Chain Management | [View Guide](documentation/Assignment-3/End-User-Guide.md) |
+| 4 | Brand Management | [View Guide](documentation/Assignment-4/End-User-Guide.md) |
+| 5 | Zone Management | [View Guide](documentation/Assignment-5/End-User-Guide.md) |
+| 6 | Estimate Management | [View Guide](documentation/Assignment-6/End-User-Guide.md) |
 
-Screenshots are maintained in `documentation/Screenshots/` and referenced from the respective guides.
+All assignment screenshots are maintained centrally in:
+
+`documentation/Screenshots/`
+
+Refer to the respective End-User Guide for step-by-step instructions and relevant application screenshots.
 
 ## Version Control
 
-Check repository changes:
+The project uses Git and GitHub for source code management.
 
-```powershell
+Check the working tree:
+
+```bash
 git status
 ```
 
 Stage changes:
 
-```powershell
+```bash
 git add .
 ```
 
-Commit:
+Commit changes:
 
-```powershell
-git commit -m "Update MIS and Invoicing System"
+```bash
+git commit -m "Describe your changes"
 ```
 
-Push:
+Push changes to the main branch:
 
-```powershell
+```bash
 git push origin main
 ```
 
-Ensure the following are excluded from Git:
+Ensure that `.gitignore` excludes:
 
-- Environment files containing secrets.
-- Database passwords.
-- JWT signing keys.
+- Environment files containing actual credentials.
+- Database passwords and connection secrets.
+- JWT signing secrets.
 - Brevo API keys.
-- Administrator credentials.
+- Dependency folders such as `node_modules/`.
+- Generated build folders such as `dist/` and `target/`.
 
 ---
 
-**Project:** MIS and Invoicing System  
-**Backend:** Java 21 | Spring Boot  
-**Frontend:** React | Vite  
-**Database:** MySQL  
-**Email Service:** Brevo Transactional Email API
+## Project Links
+
+| Resource | Link |
+|---|---|
+| GitHub Repository | [MIS and Invoicing System](https://github.com/AkshataNagpure/MIS-and-Invoicing-System) |
+| Live Frontend | [Open Application](https://mis-and-invoicing-system-lake.vercel.app) |
+| Live Backend | [Spring Boot API](https://codeb-mis-backend.onrender.com) |
+| Backend Health | [Health Check](https://codeb-mis-backend.onrender.com/api/health) |
+
+---
+
+**Project:** MIS and Invoicing System
+
+**Backend:** Java 21, Spring Boot 3.3.5
+
+**Frontend:** React 19, Vite, Bootstrap 5
+
+**Database:** MySQL / TiDB
+
+**Authentication:** Spring Security, JWT, BCrypt
+
+Email Service: Brevo Transactional Email API
+

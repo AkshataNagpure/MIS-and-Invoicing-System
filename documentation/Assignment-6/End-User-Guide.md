@@ -4,210 +4,516 @@
 
 ## 1. Introduction and Purpose
 
-The Estimate Management module is part of the MIS and Invoicing System. It enables administrators to create, view, update, activate, and deactivate service estimates associated with the organizational hierarchy:
+The Estimate Management module is part of the MIS and Invoicing System. It allows administrators to create, view, update, activate, and deactivate service estimates associated with existing Groups, Chains, Brands, and Zones.
 
-**Group → Chain (Company) → Brand → Zone (Subzone)**
+Each estimate contains service details, quantity, cost per unit, estimated amount, and expected delivery information.
 
-Each estimate is linked directly to its corresponding `chain_id` so it can support future Invoice Generation workflows. Monetary totals are calculated automatically on the backend using precise decimal arithmetic and displayed in Indian Rupees (`₹`).
+The module maintains the relationship between estimates and their corresponding Chain IDs for future Invoice Generation.
+
+The organizational hierarchy followed by this module is:
+
+**Group → Chain → Brand → Zone**
 
 ### Main Features
 
-- Admin-only Estimate Management dashboard.
-- Summary cards showing **Total Estimates**, **Active Estimates**, and **Inactive Estimates**.
-- Create Estimate form with cascading dropdowns (`Group → Chain → Brand → Zone`).
-- Automatic calculation of `Estimated Amount = Total Quantity × Cost Per Quantity` in INR (`₹`).
-- Authoritative backend calculation using `BigDecimal`.
-- Edit existing estimates while preserving `estimated_id`, `created_at`, and current status.
-- Soft activation and deactivation using `is_active` (no permanent deletion).
-- Confirmation popups for both Activate and Deactivate actions.
-- Filter estimates by Group, Brand, and Status (`All`, `Active`, `Inactive`) with a **Clear Filters** button.
-- Duplicate prevention across both active and inactive estimates.
-- Role-based access control restricting the module to `ADMIN` users only.
+- View all existing estimates and their associated organizational details.
+- Create new estimates under existing Groups, Chains, Brands, and Zones.
+- Update existing estimate information.
+- Automatically calculate the estimated amount using quantity and cost per unit.
+- Filter estimates by Group, Brand, and Status.
+- Activate and deactivate estimates.
+- View total, active, and inactive estimate counts.
+- Validate the selected organizational hierarchy.
+- Restrict Estimate Management access to administrators.
 
 ## 2. Accessing Estimate Management
 
 1. Open the MIS and Invoicing System.
 2. Log in using an administrator account.
-3. Click **Manage Estimate** in the Admin Sidebar.
-4. The Estimate Management dashboard opens.
+3. Navigate to **Manage Estimate** from the Admin Sidebar.
+4. The Estimate Management dashboard will open.
 
 **Application Route:** `/admin/estimates`
 
 **Local Application URL:** `http://localhost:5173/admin/estimates`
 
-*Screenshot pending – capture from the running application.*
+### Screenshot 1 – Estimate Management Dashboard
+
+![Estimate Management Dashboard](../Screenshots/estimate-dashboard.png)
+
+*The dashboard displays the Manage Estimate page with the Admin Sidebar, summary cards, filters, and estimate listing.*
 
 ## 3. Estimate Management Dashboard
 
-The dashboard provides an overview of all estimates stored in the database along with summary counts and filtering controls.
+The Estimate Management dashboard provides an overview of all saved estimates.
+
+Administrators can view estimate information, check its status, apply filters, and perform available actions.
 
 ### 3.1 Summary Cards
 
-| Summary Card | Description |
-| --- | --- |
-| Total Estimates | Displays the total count of active and inactive estimates. |
-| Active Estimates | Displays the number of estimates with `ACTIVE` status. |
-| Inactive Estimates | Displays the number of estimates with `INACTIVE` status. |
+The dashboard displays three summary cards.
 
-### 3.2 Estimate Table
+| Summary Card | Description |
+|---|---|
+| Total Estimates | Displays the total number of estimate records. |
+| Active Estimates | Displays the number of active estimates. |
+| Inactive Estimates | Displays the number of inactive estimates. |
+
+### Screenshot 2 – Estimate Summary Cards
+
+![Estimate Summary Cards](../Screenshots/estimate-summary-cards.png)
+
+*Displays the Total Estimates, Active Estimates, and Inactive Estimates summary cards.*
+
+### 3.2 Estimate Listing Table
+
+The estimate table displays the saved estimates and their associated information.
 
 | Column | Description |
-| --- | --- |
-| Sr. No. | Serial number of the displayed record. |
-| Group | Associated Group name. |
-| Chain ID | Linked `chain_id` from the `chains` table. |
-| Brand | Associated Brand name. |
-| Zone | Associated Zone (Subzone) name. |
-| Service Details | Description of the service provided. |
-| Total Units | Quantity (`qty`). |
-| Price Per Unit | Cost per unit formatted in INR (`₹`). |
-| Total | Automatically calculated total cost formatted in INR (`₹`). |
-| Status | `ACTIVE` or `INACTIVE` badge. |
-| Edit | Opens the Edit Estimate form prefilled with existing details. |
-| Action | Displays **Deactivate** for active estimates and **Activate** for inactive estimates. |
+|---|---|
+| Sr. No. | Displays the serial number of the estimate. |
+| Group | Displays the associated Group name. |
+| Chain ID | Displays the associated Chain ID. |
+| Brand | Displays the associated Brand name. |
+| Zone | Displays the associated Zone name. |
+| Service Details | Displays the service provided. |
+| Total Units | Displays the total quantity of units. |
+| Price Per Unit | Displays the cost per quantity in INR. |
+| Total | Displays the calculated estimated amount in INR. |
+| Status | Displays whether the estimate is Active or Inactive. |
+| Edit | Allows administrators to update estimate details. |
+| Action | Allows administrators to Activate or Deactivate an estimate. |
 
-*Screenshot pending – capture from the running application.*
+All monetary values are displayed in Indian Rupees (₹).
 
-## 4. Creating an Estimate
+### Screenshot 3 – Estimate Listing
+
+![Estimate Listing](../Screenshots/estimate-list.png)
+
+*Displays saved estimates with their Group, Chain ID, Brand, Zone, service details, quantities, amounts, status, and available actions.*
+
+## 4. Creating a New Estimate
+
+Administrators can create estimates for services associated with existing organizational records.
+
+### 4.1 Steps to Create an Estimate
 
 1. Open the Estimate Management dashboard.
-2. Click **Create Estimate**.
-3. Select a **Group**. The Chain dropdown updates to show only chains belonging to that group.
-4. Select a **Chain ID or Company Name**. The Brand dropdown updates to show only brands belonging to that chain.
-5. Select a **Brand**. The Zone dropdown updates to show only zones belonging to that brand.
-6. Select a **Zone**.
-7. Enter **Service Provided** (maximum 100 characters).
-8. Enter **Total Quantity** (positive whole number).
-9. Enter **Cost Per Quantity (Rs)** (positive amount, up to 2 decimal places).
-10. Review the auto-calculated **Estimated Amount in Rs** field.
-11. Choose the **Expected Delivery Date**.
-12. Optionally enter **Other Delivery Details** (maximum 500 characters).
-13. Click **Create and Save Estimate**.
+2. Click the **Create Estimate** button.
+3. The Create Estimate form will open.
+4. Select the required Group.
+5. Select the associated Chain ID or Company Name.
+6. Select the Brand.
+7. Select the Zone.
+8. Enter the Service Provided.
+9. Enter the Total Quantity.
+10. Enter the Cost Per Quantity.
+11. Verify the automatically calculated Estimated Amount.
+12. Select the Expected Delivery Date.
+13. Enter Other Delivery Details if required.
+14. Click **Create and Save Estimate**.
+15. After successful submission, the new estimate appears in the dashboard.
 
-### Cascading Dropdown Behavior
+### 4.2 Create Estimate Form Fields
 
-- Changing **Group** clears the selected Chain, Brand, and Zone.
-- Changing **Chain** clears the selected Brand and Zone.
-- Changing **Brand** clears the selected Zone.
-- Only active parent records can be selected when creating a new estimate.
+| Field | Description |
+|---|---|
+| Select Group | Select an existing Group. |
+| Select Chain ID or Company Name | Select a Chain associated with the selected Group. |
+| Select Brand | Select a Brand associated with the selected Chain. |
+| Select Zone | Select a Zone associated with the selected Brand. |
+| Service Provided | Enter the service or maintenance details. |
+| Total Quantity | Enter the number of units. |
+| Cost Per Quantity | Enter the cost for each unit in INR. |
+| Estimated Amount in Rs | Displays the automatically calculated total amount. |
+| Expected Delivery Date | Select the expected service delivery date. |
+| Other Delivery Details | Enter additional delivery instructions or address information. |
 
-### Amount Calculation
+### 4.3 Sample Estimate Information
+
+**Example 1: Shaft Maintenance**
+
+| Field | Sample Value |
+|---|---|
+| Select Group | Persian Darbar |
+| Select Chain ID | 2 |
+| Select Brand | Panaya |
+| Select Zone | Kurla |
+| Service Provided | Shaft Maintenance |
+| Total Quantity | 2 |
+| Cost Per Quantity | 4000 |
+| Estimated Amount in Rs | ₹8,000 |
+| Expected Delivery Date | 15-01-2027 |
+| Other Delivery Details | Service to be delivered to: Panaya Service Centre, Shop No. 12, Kurla West, Mumbai, Maharashtra – 400070. |
+
+*The sample information is for demonstration. The selected Group, Chain, Brand, and Zone must exist in the application.*
+
+### Screenshot 4 – Create Estimate Form
+
+![Create Estimate Form](../Screenshots/create-estimate.png)
+
+*Displays the form used to enter the estimate details.*
+
+### Screenshot 5 – Cascading Dropdowns
+
+![Cascading Dropdowns](../Screenshots/estimate-cascading-dropdowns.png)
+
+*Displays the dependent Group, Chain, Brand, and Zone dropdown selections.*
+
+### Screenshot 6 – Automatic Amount Calculation
+
+![Automatic Amount Calculation](../Screenshots/estimate-amount-calculation.png)
+
+*Displays the automatically calculated estimated amount based on the entered quantity and cost per unit.*
+
+### Screenshot 7 – Create Estimate Validation
+
+![Create Estimate Validation](../Screenshots/create-estimate-validation.png)
+
+*Displays validation messages when required or invalid information is entered.*
+
+### Screenshot 8 – Estimate Creation Success
+
+![Estimate Creation Success](../Screenshots/create-estimate-success.png)
+
+*Displays the success notification after an estimate is created successfully.*
+
+## 5. Cascading Dropdown Functionality
+
+The Create Estimate form uses dependent dropdowns to maintain the correct organizational hierarchy.
+
+The available options depend on the previously selected parent record.
+
+### 5.1 Group Selection
+
+1. Select a Group from the Group dropdown.
+2. The Chain dropdown displays Chains associated with that Group.
+3. Chains belonging to other Groups are not displayed as valid selections.
+
+### 5.2 Chain Selection
+
+1. Select a Chain from the Chain dropdown.
+2. The Brand dropdown displays Brands associated with the selected Chain.
+3. Only valid Brands belonging to that Chain can be selected.
+
+### 5.3 Brand Selection
+
+1. Select a Brand from the Brand dropdown.
+2. The Zone dropdown displays Zones associated with that Brand.
+3. Select the required Zone.
+
+### 5.4 Changing Parent Selections
+
+When a parent selection changes, dependent selections that are no longer valid are cleared.
+
+For example:
+
+- Changing the Group clears the selected Chain, Brand, and Zone.
+- Changing the Chain clears the selected Brand and Zone.
+- Changing the Brand clears the selected Zone.
+
+This prevents incorrect relationships from being submitted.
+
+The application loads dropdown options from the existing database through backend APIs.
+
+## 6. Automatic Estimated Amount Calculation
+
+The system automatically calculates the estimated amount using the entered quantity and cost per unit.
+
+**Calculation Formula:**
 
 `Estimated Amount = Total Quantity × Cost Per Quantity`
 
-For example, `10 × ₹500.00 = ₹5,000.00`. The backend always recomputes `total_cost` using Java `BigDecimal` (`RoundingMode.HALF_UP`) and ignores any client-submitted total.
+**Example:**
 
-*Screenshot pending – capture from the running application.*
+| Field | Value |
+|---|---:|
+| Total Quantity | 10 |
+| Cost Per Quantity | ₹500 |
+| Estimated Amount | ₹5,000 |
 
-## 5. Updating an Estimate
+The estimated amount is displayed automatically when the quantity or cost per unit changes.
 
-1. Locate the estimate in the Estimates table.
-2. Click **Edit**.
-3. The form opens prefilled with the estimate's existing details and hierarchy selections.
-4. Update the required fields. The **Estimated Amount in Rs** recalculates automatically when quantity or unit cost changes.
-5. Click **Update Estimate**.
-6. A success message appears (auto-dismissing after 5 seconds) and the dashboard refreshes.
+The backend also calculates the final amount before saving the estimate to maintain calculation accuracy.
 
-Updating an estimate preserves its original `estimated_id`, `created_at`, and `is_active` status while updating `updated_at`.
+### Screenshot 9 – Estimated Amount Calculation
 
-*Screenshot pending – capture from the running application.*
+![Estimated Amount Calculation](../Screenshots/estimate-amount-calculation.png)
 
-## 6. Filtering Estimates
+*Displays the calculated amount after entering the quantity and cost per unit.*
 
-Use the right-side filter panels to narrow the Estimates table without reloading the page:
+## 7. Editing an Existing Estimate
 
-- **Filter by Group:** Displays estimates linked to the selected Group.
-- **Filter by Brand:** Displays estimates matching the selected Brand name.
-- **Filter by Status:** Switch between **All Statuses**, **Active**, and **Inactive**.
-- **Clear Filters:** Resets all active filters back to the full listing.
+Administrators can update the details of an existing estimate.
 
-On smaller screens, tap **Show** / **Hide** to toggle the filter panels above the table.
+### 7.1 Steps to Edit an Estimate
 
-*Screenshot pending – capture from the running application.*
+1. Open the Estimate Management dashboard.
+2. Find the estimate that needs to be updated.
+3. Click the **Edit** option for that estimate.
+4. The form opens with the existing estimate information.
+5. Update the required fields.
+6. Verify the selected Group, Chain, Brand, and Zone.
+7. Update the quantity or cost per unit if required.
+8. Verify the automatically recalculated estimated amount.
+9. Update the expected delivery date or other delivery details if required.
+10. Click **Update Estimate**.
+11. After successful submission, the updated information appears in the estimate table.
 
-## 7. Deactivating an Estimate (Soft Delete)
+The existing Estimate ID and creation timestamp are preserved during an update. The latest modification timestamp is updated.
 
-Estimates are never permanently deleted from the database.
+### Screenshot 10 – Edit Estimate Form
 
-1. Locate an **ACTIVE** estimate in the table.
-2. Click **Deactivate**.
-3. Review the confirmation popup showing the estimate ID, service, and total amount.
-4. Click **Cancel** to abort, or **Confirm Deactivate** to proceed.
-5. The estimate's `is_active` flag is set to `false`, `updated_at` is updated, the record remains in MySQL, and the dashboard refreshes.
+![Edit Estimate Form](../Screenshots/edit-estimate.png)
 
-*Screenshot pending – capture from the running application.*
+*Displays the edit form populated with the existing estimate information.*
 
-## 8. Activating an Inactive Estimate
+### Screenshot 11 – Estimate Update Success
 
-1. Locate an **INACTIVE** estimate in the table.
-2. Click **Activate**.
-3. Review the confirmation popup showing the estimate ID, service, and total amount.
-4. Click **Cancel** to abort, or **Confirm Activate** to proceed.
-5. The existing record's `is_active` flag is updated to `true` and `updated_at` is updated. No new duplicate record is created.
+![Estimate Update Success](../Screenshots/edit-estimate-success.png)
 
-*Screenshot pending – capture from the running application.*
+*Displays the updated estimate information after a successful update.*
 
-## 9. Validation and Error Handling
+## 8. Filtering Estimates
 
-| Scenario | Expected Behavior |
-| --- | --- |
-| Missing Group, Chain, Brand, or Zone | Displays a required-field validation error. |
-| Invalid hierarchy combination | Backend rejects with HTTP `400` and descriptive error message. |
-| Empty or whitespace-only Service Provided | Rejected with HTTP `400`. |
-| Service Provided exceeds 100 characters | Rejected with HTTP `400`. |
-| Total Quantity less than 1 or non-integer | Rejected with HTTP `400`. |
-| Cost Per Quantity `<= 0` or invalid precision | Rejected with HTTP `400`. |
-| Missing Expected Delivery Date | Rejected with HTTP `400`. |
-| Other Delivery Details exceeds 500 characters | Rejected with HTTP `400`. |
-| Selected Group name exceeds 50 characters | Rejected cleanly with HTTP `400` to match the `estimates.group_name` column width. |
-| Duplicate estimate (even if existing record is inactive) | Rejected with HTTP `409 Conflict`. |
-| Repeating Deactivate on inactive or Activate on active estimate | Rejected with HTTP `400`. |
-| Physical `DELETE` request | Rejected with HTTP `405 Method Not Allowed`. |
+The dashboard provides filters to help administrators find estimates using their associated Groups, Brands, and statuses.
 
-All alert banners automatically dismiss after 5 seconds.
+### 8.1 Filter by Group
 
-## 10. Security and Role-Based Access
+1. Open the **Filter by Group** section.
+2. Select a Group from the dropdown.
+3. The estimate table displays records associated with the selected Group.
 
-| Role | Access |
-| --- | --- |
-| `ADMIN` | Full access to view, filter, create, edit, activate, and deactivate estimates. |
-| `SALES_PERSON` | No access. **Manage Estimate** is hidden from Sales Person views; direct route and API access are denied (`403 Forbidden`). |
-| Unauthenticated | Redirected to login; backend APIs return `401 Unauthorized`. |
+### Screenshot 12 – Filter by Group
 
-The module reuses the existing JWT authentication and Spring Security `/api/admin/**` role protection without altering existing authentication flows.
+![Filter by Group](../Screenshots/estimate-filter-by-group.png)
 
-## 11. Database Structure
+*Displays estimates filtered by the selected Group.*
 
-Table name: `estimates`
+### 8.2 Filter by Brand
 
-| Column | Data Type | Notes |
-| --- | --- | --- |
-| `estimated_id` | `INT` | Primary Key, Auto Increment |
-| `chain_id` | `INT` | NOT NULL, Foreign Key → `chains(chain_id)` |
-| `group_name` | `VARCHAR(50)` | NOT NULL |
-| `brand_name` | `VARCHAR(50)` | NOT NULL |
-| `zone_name` | `VARCHAR(50)` | NOT NULL |
-| `service` | `VARCHAR(100)` | NOT NULL |
-| `qty` | `INT` | NOT NULL |
-| `cost_per_unit` | `DECIMAL(12,2)` | NOT NULL |
-| `total_cost` | `DECIMAL(14,2)` | NOT NULL |
-| `delivery_date` | `DATE` | NOT NULL |
-| `delivery_details` | `VARCHAR(500)` | Nullable |
-| `is_active` | `BOOLEAN` | NOT NULL DEFAULT TRUE |
-| `created_at` | `DATETIME(6)` | NOT NULL |
-| `updated_at` | `DATETIME(6)` | NOT NULL |
+1. Open the **Filter by Brand** section.
+2. Select a Brand from the dropdown.
+3. The estimate table displays records associated with the selected Brand.
 
-Migration script location: `mis-backend/src/main/resources/db/migrations/estimate_management_schema.sql`
+### Screenshot 13 – Filter by Brand
 
-## 12. Troubleshooting
+![Filter by Brand](../Screenshots/estimate-filter-by-brand.png)
 
-- **No dropdown options appear:** Verify that active Groups, Chains, Brands, and Zones exist in their respective Admin modules.
-- **"Selected group name exceeds 50 characters":** Shorten the Group name or use a Group whose name fits within the `estimates.group_name` (`VARCHAR(50)`) limit.
-- **Database error (`503`) on save:** Ensure the `estimates` table has been created in MySQL using `estimate_management_schema.sql` (or restarted cleanly with schema update enabled).
-- **Session expired (`401`):** Log in again with an Administrator account.
+*Displays estimates filtered by the selected Brand.*
+
+### 8.3 Filter by Status
+
+Administrators can filter estimates based on their current status.
+
+Available options:
+
+- All
+- Active
+- Inactive
+
+Steps:
+
+1. Open the **Filter by Status** section.
+2. Select the required status.
+3. The estimate table displays records matching the selected status.
+
+### Screenshot 14 – Filter by Status
+
+![Filter by Status](../Screenshots/estimate-filter-by-status.png)
+
+*Displays estimates filtered by their Active or Inactive status.*
+
+### 8.4 Combined Filters
+
+Administrators can apply multiple filters together.
+
+For example:
+
+1. Select a Group.
+2. Select a Brand.
+3. Select a Status.
+4. The table displays estimates matching all selected filters.
+
+Click **Clear Filters** to remove the applied filters and display the complete estimate listing.
+
+### Screenshot 15 – Combined Estimate Filters
+
+![Combined Estimate Filters](../Screenshots/estimate-combined-filters.png)
+
+*Displays the estimate listing filtered using multiple selections.*
+
+## 9. Deactivating an Estimate
+
+Administrators can deactivate an estimate when it is no longer required for active use.
+
+Deactivation is performed as a soft status change. The estimate record remains in the database, and its status changes to Inactive.
+
+### 9.1 Steps to Deactivate an Estimate
+
+1. Open the Estimate Management dashboard.
+2. Find the required Active estimate.
+3. Click the **Deactivate** action.
+4. Review the confirmation popup.
+5. Confirm the deactivation.
+6. The estimate status changes to Inactive.
+7. The dashboard refreshes to display the updated status.
+
+The estimate details and Estimate ID are preserved.
+
+### Screenshot 16 – Deactivate Estimate Confirmation
+
+![Deactivate Estimate Confirmation](../Screenshots/estimate-deactivate-confirmation.png)
+
+*Displays the confirmation popup before deactivating an estimate.*
+
+### Screenshot 17 – Deactivate Estimate Success
+
+![Deactivate Estimate Success](../Screenshots/estimate-deactivate-success.png)
+
+*Displays the estimate with its updated Inactive status.*
+
+## 10. Activating an Inactive Estimate
+
+Administrators can activate an inactive estimate again whenever it is required.
+
+Activation changes the existing estimate status to Active. It does not create a new estimate record.
+
+### 10.1 Steps to Activate an Estimate
+
+1. Open the Estimate Management dashboard.
+2. Select **Inactive** from the Status filter if required.
+3. Find the estimate that needs to be activated.
+4. Click the **Activate** action.
+5. Review the confirmation popup.
+6. Confirm the activation.
+7. The estimate status changes to Active.
+8. The dashboard refreshes to display the updated status.
+
+### Screenshot 18 – Activate Estimate Confirmation
+
+![Activate Estimate Confirmation](../Screenshots/estimate-activate-confirmation.png)
+
+*Displays the confirmation popup before activating an estimate.*
+
+### Screenshot 19 – Activate Estimate Success
+
+![Activate Estimate Success](../Screenshots/estimate-activate-success.png)
+
+*Displays the estimate with its updated Active status.*
+
+## 11. Validation and Error Handling
+
+The Estimate Management module validates information before creating or updating estimate records.
+
+| Validation | Expected Behavior |
+|---|---|
+| Required fields are empty | Displays validation messages and prevents submission. |
+| Invalid Group selection | Rejects the invalid Group relationship. |
+| Chain does not belong to the selected Group | Rejects the invalid relationship. |
+| Brand does not belong to the selected Chain | Rejects the invalid relationship. |
+| Zone does not belong to the selected Brand | Rejects the invalid relationship. |
+| Quantity is zero or negative | Prevents submission. |
+| Cost is invalid or negative | Prevents submission. |
+| Invalid delivery date | Rejects the invalid date. |
+| Duplicate estimate | Displays an appropriate duplicate estimate error. |
+| Invalid Estimate ID | Displays an appropriate error response. |
+| Unauthorized user | Prevents access to Estimate Management. |
+| Repeated activation or deactivation | Displays an appropriate error response. |
+
+The backend validates the selected organizational relationships and calculates the final amount independently of the frontend.
+
+Duplicate estimates are checked against both Active and Inactive records.
+
+### Screenshot 20 – Estimate Validation Messages
+
+![Estimate Validation Messages](../Screenshots/estimate-validation-messages.png)
+
+*Displays validation or error messages for invalid estimate information.*
+
+## 12. Role-Based Access and Database Structure
+
+### 12.1 Role-Based Access
+
+Estimate Management is available only to users with the ADMIN role.
+
+| User Role | Access |
+|---|---|
+| ADMIN | Can access and manage Estimates. |
+| SALES_PERSON | Cannot access Estimate Management. |
+
+The Manage Estimate option is hidden from the Sales Person sidebar.
+
+The application uses its existing authentication, JWT, and Spring Security configuration to protect the Estimate Management page and backend APIs.
+
+### Screenshot 21 – Unauthorized Access
+
+![Unauthorized Access](../Screenshots/unauthorized-access.png)
+
+*Displays the access-denied response or redirect when a Sales Person attempts to access the Admin Estimate Management module.*
+
+### 12.2 Database Structure
+
+The Estimate Management module uses the `estimates` table.
+
+### Estimates Table Columns
+
+| Column | Description |
+|---|---|
+| estimated_id | Unique identifier for each estimate. |
+| chain_id | References the associated Chain in the `chains` table. |
+| group_name | Stores the associated Group name. |
+| brand_name | Stores the associated Brand name. |
+| zone_name | Stores the associated Zone name. |
+| service | Stores the service description. |
+| qty | Stores the total quantity. |
+| cost_per_unit | Stores the cost per unit. |
+| total_cost | Stores the calculated estimated amount. |
+| delivery_date | Stores the expected delivery date. |
+| delivery_details | Stores additional delivery instructions or address information. |
+| is_active | Indicates whether the estimate is Active or Inactive. |
+| created_at | Stores the estimate creation timestamp. |
+| updated_at | Stores the latest modification timestamp. |
+
+Each estimate is associated with a Chain through `chain_id`. The Group, Brand, and Zone details are validated against the existing organizational hierarchy when an estimate is created or updated.
+
+**Organizational Hierarchy:**
+
+**Group → Chain → Brand → Zone → Estimate**
+
+### 12.3 Estimate Status Management
+
+The `is_active` field maintains the current estimate status.
+
+| is_active Value | Status |
+|---|---|
+| TRUE | Active |
+| FALSE | Inactive |
+
+Deactivation does not permanently delete an estimate. Administrators can activate the same record again.
+
+The application does not provide permanent deletion through the Estimate Management interface.
+
+### Screenshot 22 – Estimates Table Structure
+
+![Estimates Table Structure](../Screenshots/estimate-table-structure.png)
+
+*Displays the structure of the estimates table in MySQL Workbench.*
+
+### Screenshot 23 – Estimates Table Records
+
+![Estimates Table Records](../Screenshots/estimate-table-records.png)
+
+*Displays the estimate records stored in the database, including their status and calculated amounts.*
 
 ## 13. Conclusion
 
-The Estimate Management module provides administrators with a reliable, secure, and auditable workflow for creating and maintaining service estimates linked to the MIS and Invoicing System hierarchy (`Group → Chain → Brand → Zone`), laying the foundation for future Invoice Generation.
+The Estimate Management module enables administrators to create, view, update, activate, and deactivate service estimates associated with existing Groups, Chains, Brands, and Zones.
+
+It provides cascading dropdowns, automatic amount calculations, filtering, input validation, and role-based access control.
+
+The module maintains estimate records through soft activation and deactivation, allowing inactive estimates to be activated again without creating duplicate records.
+
+By maintaining the correct Chain ID and organizational relationships, the module supports organized estimate management and provides a reference for future Invoice Generation within the MIS and Invoicing System.
 
 **End of Assignment 6**
