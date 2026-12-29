@@ -51,9 +51,10 @@ The dashboard displays summary information about the Zone records.
 
 | Summary Card | Description |
 |---|---|
-| Total Zones | Displays the total number of Zones. |
-| Active Zones | Displays the number of active Zones. |
-| Inactive Zones | Displays the number of inactive Zones. |
+| Total Groups | Displays the total number of Groups. |
+| Total Chains | Displays the number of Chains. |
+| Total Brands | Displays the number of Brands. |
+| Total Zones | Displays the number of Zones. |
 
 ### Screenshot 2 – Zone Summary Cards
 
