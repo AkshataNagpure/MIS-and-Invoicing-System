@@ -1,10 +1,23 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, Building2, LogOut, Receipt, UserCircle2 } from 'lucide-react'
+import {
+  ArrowLeft,
+  Building2,
+  CheckCircle2,
+  Download,
+  Eye,
+  LogOut,
+  Receipt,
+  UserCircle2,
+} from 'lucide-react'
 import { useNavigate, useParams } from 'react-router-dom'
 import AdminSidebar from '../components/AdminSidebar.jsx'
 import useAuth from '../auth/useAuth.js'
 import useAutoDismiss from '../hooks/useAutoDismiss.js'
-import { createInvoice, getInvoiceEstimateDetails } from '../api/authApi.js'
+import {
+  createInvoice,
+  downloadInvoicePdf,
+  getInvoiceEstimateDetails,
+} from '../api/authApi.js'
 
 const INR_FORMATTER = new Intl.NumberFormat('en-IN', {
   style: 'currency',
@@ -30,6 +43,23 @@ function extractApiError(err, fallback) {
   return err?.response?.data?.message || fallback
 }
 
+function triggerBlobDownload(blob, filename) {
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  URL.revokeObjectURL(url)
+}
+
+function openBlobPreview(blob) {
+  const url = URL.createObjectURL(blob)
+  window.open(url, '_blank', 'noopener,noreferrer')
+  window.setTimeout(() => URL.revokeObjectURL(url), 60000)
+}
+
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 function CreateInvoice() {
@@ -40,16 +70,22 @@ function CreateInvoice() {
   const [details, setDetails] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
+  const [warning, setWarning] = useState('')
   const [fieldErrors, setFieldErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
 
-  const [paymentMode, setPaymentMode] = useState('NEW')
-  const [selectedPaymentId, setSelectedPaymentId] = useState('')
   const [amountPaidInput, setAmountPaidInput] = useState('')
   const [emailId, setEmailId] = useState('')
+  const [createdInvoice, setCreatedInvoice] = useState(null)
+  const [pdfBusy, setPdfBusy] = useState(false)
 
   const clearError = useCallback(() => setError(''), [])
+  const clearSuccess = useCallback(() => setSuccess(''), [])
+  const clearWarning = useCallback(() => setWarning(''), [])
   useAutoDismiss(error, clearError, 5000)
+  useAutoDismiss(success, clearSuccess, 5000)
+  useAutoDismiss(warning, clearWarning, 5000)
 
   const handleAuthFailure = useCallback(
     (apiError) => {
@@ -72,15 +108,8 @@ function CreateInvoice() {
     let cancelled = false
     getInvoiceEstimateDetails(estimatedId)
       .then((data) => {
-        if (cancelled) return
-        setDetails(data)
-        const uninvoicedPayments = (data.payments || []).filter((p) => !p.invoiced)
-        if (uninvoicedPayments.length > 0 && Number(data.currentBalance) <= 0) {
-          setPaymentMode('EXISTING')
-          setSelectedPaymentId(String(uninvoicedPayments[uninvoicedPayments.length - 1].paymentId))
-        } else {
-          setPaymentMode('NEW')
-          setAmountPaidInput('')
+        if (!cancelled) {
+          setDetails(data)
         }
       })
       .catch((loadError) => {
@@ -96,27 +125,16 @@ function CreateInvoice() {
     }
   }, [estimatedId, handleAuthFailure])
 
-  const uninvoicedPayments = useMemo(
-    () => (details?.payments || []).filter((payment) => !payment.invoiced),
-    [details],
-  )
-
   const calculatedBalance = useMemo(() => {
     if (!details) return 0
     const payable = Number(details.amountPayable) || 0
-    if (paymentMode === 'EXISTING') {
-      const match = uninvoicedPayments.find(
-        (payment) => String(payment.paymentId) === String(selectedPaymentId),
-      )
-      return match ? Number(match.balanceAfter) : Number(details.currentBalance)
-    }
     const alreadyPaid = Number(details.totalAmountPaid) || 0
     const newPayment = Number(amountPaidInput)
     if (!Number.isFinite(newPayment) || newPayment <= 0) {
       return Math.max(0, Math.round((payable - alreadyPaid) * 100) / 100)
     }
     return Math.max(0, Math.round((payable - alreadyPaid - newPayment) * 100) / 100)
-  }, [amountPaidInput, details, paymentMode, selectedPaymentId, uninvoicedPayments])
+  }, [amountPaidInput, details])
 
   const displayedAmountPaid = useMemo(() => {
     if (!details) return 0
@@ -132,21 +150,14 @@ function CreateInvoice() {
       nextErrors.general = 'Cannot generate an invoice for an inactive estimate.'
     }
 
-    if (paymentMode === 'EXISTING') {
-      if (!selectedPaymentId) {
-        nextErrors.paymentId = 'Please select an uninvoiced payment.'
-      }
-    } else {
-      const parsedAmount = Number(amountPaidInput)
-      const remaining = Number(details?.currentBalance) || 0
-      if (remaining <= 0) {
-        nextErrors.amountPaid =
-          'This estimate is already fully paid. Select an uninvoiced payment if available.'
-      } else if (!amountPaidInput || !Number.isFinite(parsedAmount) || parsedAmount <= 0) {
-        nextErrors.amountPaid = 'Please enter a valid payment amount greater than zero.'
-      } else if (parsedAmount > remaining) {
-        nextErrors.amountPaid = `Payment amount cannot exceed remaining balance (${formatInr(remaining)}).`
-      }
+    const parsedAmount = Number(amountPaidInput)
+    const remaining = Number(details?.currentBalance) || 0
+    if (remaining <= 0) {
+      nextErrors.amountPaid = 'This estimate is already fully paid.'
+    } else if (!amountPaidInput || !Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+      nextErrors.amountPaid = 'Please enter a valid payment amount greater than zero.'
+    } else if (parsedAmount > remaining) {
+      nextErrors.amountPaid = `Payment amount cannot exceed remaining balance (${formatInr(remaining)}).`
     }
 
     if (!trimmedEmail) {
@@ -164,6 +175,8 @@ function CreateInvoice() {
     event.preventDefault()
     if (submitting || !details) return
     setError('')
+    setSuccess('')
+    setWarning('')
     setFieldErrors({})
 
     const { nextErrors, trimmedEmail } = validateForm()
@@ -173,36 +186,29 @@ function CreateInvoice() {
       return
     }
 
-    const payload =
-      paymentMode === 'EXISTING'
-        ? {
-            estimatedId: details.estimatedId,
-            paymentId: Number(selectedPaymentId),
-            amountPaid: null,
-            emailId: trimmedEmail,
-          }
-        : {
-            estimatedId: details.estimatedId,
-            paymentId: null,
-            amountPaid: Number(amountPaidInput),
-            emailId: trimmedEmail,
-          }
+    const payload = {
+      estimatedId: details.estimatedId,
+      amountPaid: Number(amountPaidInput),
+      emailId: trimmedEmail,
+    }
 
     setSubmitting(true)
     try {
       const created = await createInvoice(payload)
-      const navState =
-        created.emailSent === false
-          ? {
-              success: `Invoice #${created.invoiceNo} generated successfully.`,
-              warning: created.emailMessage,
-            }
-          : {
-              success: created.emailMessage
-                ? `Invoice #${created.invoiceNo} generated. ${created.emailMessage}`
-                : `Invoice #${created.invoiceNo} generated successfully.`,
-            }
-      navigate('/admin/invoices', { replace: true, state: navState })
+      setCreatedInvoice(created)
+      setAmountPaidInput('')
+      if (created.emailSent === false) {
+        setSuccess(`Invoice #${created.invoiceNo} generated successfully.`)
+        setWarning(created.emailMessage)
+      } else {
+        setSuccess(
+          created.emailMessage
+            ? `Invoice #${created.invoiceNo} generated. ${created.emailMessage}`
+            : `Invoice #${created.invoiceNo} generated successfully.`,
+        )
+      }
+      const refreshed = await getInvoiceEstimateDetails(estimatedId)
+      setDetails(refreshed)
     } catch (saveError) {
       if (!handleAuthFailure(saveError)) {
         const responseData = saveError.response?.data
@@ -213,6 +219,36 @@ function CreateInvoice() {
       }
     } finally {
       setSubmitting(false)
+    }
+  }
+
+  async function handlePreviewPdf(invoice) {
+    setError('')
+    setPdfBusy(true)
+    try {
+      const blob = await downloadInvoicePdf(invoice.id, true)
+      openBlobPreview(blob)
+    } catch (pdfError) {
+      if (!handleAuthFailure(pdfError)) {
+        setError(extractApiError(pdfError, 'Could not preview invoice PDF.'))
+      }
+    } finally {
+      setPdfBusy(false)
+    }
+  }
+
+  async function handleDownloadPdf(invoice) {
+    setError('')
+    setPdfBusy(true)
+    try {
+      const blob = await downloadInvoicePdf(invoice.id, false)
+      triggerBlobDownload(blob, `invoice-${invoice.invoiceNo}.pdf`)
+    } catch (pdfError) {
+      if (!handleAuthFailure(pdfError)) {
+        setError(extractApiError(pdfError, 'Could not download invoice PDF.'))
+      }
+    } finally {
+      setPdfBusy(false)
     }
   }
 
@@ -255,7 +291,7 @@ function CreateInvoice() {
               <div>
                 <h1>Create Invoice</h1>
                 <p className="text-secondary mb-0">
-                  Review estimate details, record or select a valid payment, and generate the invoice PDF.
+                  Enter the newly received payment amount and recipient email to generate the invoice PDF.
                 </p>
               </div>
               <button
@@ -269,6 +305,50 @@ function CreateInvoice() {
           </header>
 
           {error && <div className="alert alert-danger" role="alert">{error}</div>}
+          {success && <div className="alert alert-success" role="status">{success}</div>}
+          {warning && <div className="alert alert-warning" role="status">{warning}</div>}
+
+          {createdInvoice && (
+            <section className="dashboard-section border-success" aria-label="Generated invoice actions">
+              <div className="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <div className="d-flex align-items-center gap-2">
+                  <CheckCircle2 className="text-success" size={22} aria-hidden="true" />
+                  <div>
+                    <h2 className="mb-0">Invoice #{createdInvoice.invoiceNo} Generated</h2>
+                    <p className="text-secondary small mb-0">
+                      Amount Paid (Cumulative): <strong>{formatInr(createdInvoice.amountPaid)}</strong>{' '}
+                      | Remaining Balance: <strong>{formatInr(createdInvoice.balance)}</strong>
+                    </p>
+                  </div>
+                </div>
+                <div className="d-flex flex-wrap gap-2">
+                  <button
+                    className="btn btn-outline-secondary"
+                    disabled={pdfBusy}
+                    onClick={() => handlePreviewPdf(createdInvoice)}
+                    type="button"
+                  >
+                    <Eye size={16} className="me-1" />Preview PDF
+                  </button>
+                  <button
+                    className="btn btn-outline-primary"
+                    disabled={pdfBusy}
+                    onClick={() => handleDownloadPdf(createdInvoice)}
+                    type="button"
+                  >
+                    <Download size={16} className="me-1" />Download PDF
+                  </button>
+                  <button
+                    className="btn btn-primary"
+                    onClick={() => navigate('/admin/invoices')}
+                    type="button"
+                  >
+                    <Receipt size={16} className="me-1" />Go to Manage Invoices
+                  </button>
+                </div>
+              </div>
+            </section>
+          )}
 
           {loading ? (
             <section className="dashboard-section">
@@ -285,13 +365,20 @@ function CreateInvoice() {
                   This estimate is inactive. Activate it in Manage Estimate before generating an invoice.
                 </div>
               )}
+              {details.estimateActive && Number(details.currentBalance) <= 0 && !createdInvoice && (
+                <div className="alert alert-info" role="status">
+                  This estimate is already fully paid. No additional payments can be recorded.
+                </div>
+              )}
 
               <section className="dashboard-section">
                 <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
                   <h2 className="mb-0">Invoice Details</h2>
-                  <span className="text-secondary small">
-                    Chain GSTN: <strong>{details.gstnNo}</strong>
-                  </span>
+                  <div className="text-secondary small">
+                    Group: <strong>{details.groupName}</strong> | Brand:{' '}
+                    <strong>{details.brandName}</strong> | Zone:{' '}
+                    <strong>{details.zoneName}</strong>
+                  </div>
                 </div>
 
                 <form className="row g-3" noValidate onSubmit={handleSubmit}>
@@ -327,7 +414,31 @@ function CreateInvoice() {
                       className="form-control bg-light"
                       id="invChainId"
                       readOnly
-                      value={`#${details.chainId} — ${details.companyName}`}
+                      value={`#${details.chainId}`}
+                    />
+                  </div>
+
+                  <div className="col-md-6">
+                    <label className="form-label" htmlFor="invCompanyName">
+                      Company Name
+                    </label>
+                    <input
+                      className="form-control bg-light"
+                      id="invCompanyName"
+                      readOnly
+                      value={details.companyName}
+                    />
+                  </div>
+
+                  <div className="col-md-6">
+                    <label className="form-label" htmlFor="invGstin">
+                      Chain GSTIN
+                    </label>
+                    <input
+                      className="form-control bg-light"
+                      id="invGstin"
+                      readOnly
+                      value={details.gstin}
                     />
                   </div>
 
@@ -369,7 +480,7 @@ function CreateInvoice() {
 
                   <div className="col-md-4">
                     <label className="form-label" htmlFor="invPayable">
-                      Amount Payable (Rs.)
+                      Amount Payable
                     </label>
                     <input
                       className="form-control bg-light fw-semibold"
@@ -381,7 +492,7 @@ function CreateInvoice() {
 
                   <div className="col-md-4">
                     <label className="form-label" htmlFor="invAmountPaidCalculated">
-                      Amount Paid (Rs.)
+                      Amount Paid (Cumulative)
                     </label>
                     <input
                       className="form-control bg-light fw-semibold text-success"
@@ -394,7 +505,7 @@ function CreateInvoice() {
 
                   <div className="col-md-4">
                     <label className="form-label" htmlFor="invBalance">
-                      Balance (Rs.)
+                      Balance
                     </label>
                     <input
                       className="form-control bg-light fw-semibold"
@@ -430,109 +541,38 @@ function CreateInvoice() {
 
                   <div className="col-12">
                     <hr className="my-2" />
-                    <h3 className="fs-6 fw-bold mb-2">Payment Details</h3>
-                    <div className="d-flex flex-wrap gap-3 mb-2">
-                      <div className="form-check">
-                        <input
-                          checked={paymentMode === 'NEW'}
-                          className="form-check-input"
-                          disabled={Number(details.currentBalance) <= 0}
-                          id="paymentModeNew"
-                          name="paymentMode"
-                          onChange={() => {
-                            setPaymentMode('NEW')
-                            setFieldErrors({})
-                          }}
-                          type="radio"
-                        />
-                        <label className="form-check-label" htmlFor="paymentModeNew">
-                          Record new partial / full payment
-                        </label>
-                      </div>
-                      <div className="form-check">
-                        <input
-                          checked={paymentMode === 'EXISTING'}
-                          className="form-check-input"
-                          disabled={uninvoicedPayments.length === 0}
-                          id="paymentModeExisting"
-                          name="paymentMode"
-                          onChange={() => {
-                            setPaymentMode('EXISTING')
-                            if (uninvoicedPayments.length > 0 && !selectedPaymentId) {
-                              setSelectedPaymentId(String(uninvoicedPayments[0].paymentId))
-                            }
-                            setFieldErrors({})
-                          }}
-                          type="radio"
-                        />
-                        <label className="form-check-label" htmlFor="paymentModeExisting">
-                          Use existing uninvoiced payment ({uninvoicedPayments.length})
-                        </label>
-                      </div>
-                    </div>
                   </div>
 
-                  {paymentMode === 'NEW' ? (
-                    <div className="col-md-6">
-                      <label className="form-label" htmlFor="paymentAmountInput">
-                        New Payment Received (Rs.) <span className="text-danger">*</span>
-                      </label>
-                      <input
-                        className={`form-control${fieldErrors.amountPaid ? ' is-invalid' : ''}`}
-                        disabled={Number(details.currentBalance) <= 0}
-                        id="paymentAmountInput"
-                        max={details.currentBalance}
-                        min="0.01"
-                        onChange={(event) => {
-                          setAmountPaidInput(event.target.value)
-                          if (fieldErrors.amountPaid) {
-                            setFieldErrors((current) => ({ ...current, amountPaid: '' }))
-                          }
-                        }}
-                        placeholder={`Up to ${formatInr(details.currentBalance)}`}
-                        step="0.01"
-                        type="number"
-                        value={amountPaidInput}
-                      />
-                      {fieldErrors.amountPaid ? (
-                        <div className="invalid-feedback">{fieldErrors.amountPaid}</div>
-                      ) : (
-                        <div className="form-text">
-                          Remaining balance before this payment:{' '}
-                          <strong>{formatInr(details.currentBalance)}</strong>
-                        </div>
-                      )}
-                    </div>
-                  ) : (
-                    <div className="col-md-6">
-                      <label className="form-label" htmlFor="existingPaymentSelect">
-                        Select Uninvoiced Payment <span className="text-danger">*</span>
-                      </label>
-                      <select
-                        className={`form-select${fieldErrors.paymentId ? ' is-invalid' : ''}`}
-                        id="existingPaymentSelect"
-                        onChange={(event) => {
-                          setSelectedPaymentId(event.target.value)
-                          if (fieldErrors.paymentId) {
-                            setFieldErrors((current) => ({ ...current, paymentId: '' }))
-                          }
-                        }}
-                        value={selectedPaymentId}
-                      >
-                        <option value="">-- Select Payment --</option>
-                        {uninvoicedPayments.map((payment) => (
-                          <option key={payment.paymentId} value={String(payment.paymentId)}>
-                            #{payment.paymentId} — {formatInr(payment.amountPaid)} paid (Bal:{' '}
-                            {formatInr(payment.balanceAfter)}) —{' '}
-                            {formatDateTime(payment.paymentDate)}
-                          </option>
-                        ))}
-                      </select>
-                      {fieldErrors.paymentId && (
-                        <div className="invalid-feedback">{fieldErrors.paymentId}</div>
-                      )}
-                    </div>
-                  )}
+                  <div className="col-md-6">
+                    <label className="form-label" htmlFor="paymentAmountInput">
+                      New Payment Amount (Rs.) <span className="text-danger">*</span>
+                    </label>
+                    <input
+                      className={`form-control${fieldErrors.amountPaid ? ' is-invalid' : ''}`}
+                      disabled={!details.estimateActive || Number(details.currentBalance) <= 0}
+                      id="paymentAmountInput"
+                      max={details.currentBalance}
+                      min="0.01"
+                      onChange={(event) => {
+                        setAmountPaidInput(event.target.value)
+                        if (fieldErrors.amountPaid) {
+                          setFieldErrors((current) => ({ ...current, amountPaid: '' }))
+                        }
+                      }}
+                      placeholder={`Up to ${formatInr(details.currentBalance)}`}
+                      step="0.01"
+                      type="number"
+                      value={amountPaidInput}
+                    />
+                    {fieldErrors.amountPaid ? (
+                      <div className="invalid-feedback">{fieldErrors.amountPaid}</div>
+                    ) : (
+                      <div className="form-text">
+                        Already paid: <strong>{formatInr(details.totalAmountPaid)}</strong> |
+                        Remaining balance: <strong>{formatInr(details.currentBalance)}</strong>
+                      </div>
+                    )}
+                  </div>
 
                   <div className="col-md-6">
                     <label className="form-label" htmlFor="invoiceEmailId">
@@ -540,6 +580,7 @@ function CreateInvoice() {
                     </label>
                     <input
                       className={`form-control${fieldErrors.emailId ? ' is-invalid' : ''}`}
+                      disabled={!details.estimateActive || Number(details.currentBalance) <= 0}
                       id="invoiceEmailId"
                       maxLength={255}
                       onChange={(event) => {
@@ -567,8 +608,7 @@ function CreateInvoice() {
                       disabled={
                         submitting ||
                         !details.estimateActive ||
-                        (paymentMode === 'NEW' && Number(details.currentBalance) <= 0) ||
-                        (paymentMode === 'EXISTING' && uninvoicedPayments.length === 0)
+                        Number(details.currentBalance) <= 0
                       }
                       type="submit"
                     >
@@ -602,7 +642,7 @@ function CreateInvoice() {
                           <th>Payment Date</th>
                           <th>Amount Paid</th>
                           <th>Balance After</th>
-                          <th>Invoice Status</th>
+                          <th>Linked Invoice</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -613,11 +653,13 @@ function CreateInvoice() {
                             <td>{formatInr(payment.amountPaid)}</td>
                             <td>{formatInr(payment.balanceAfter)}</td>
                             <td>
-                              <span
-                                className={`status-badge ${payment.invoiced ? 'active' : 'inactive'}`}
-                              >
-                                {payment.invoiced ? 'INVOICED' : 'PENDING'}
-                              </span>
+                              {payment.invoiced ? (
+                                <span className="status-badge active">
+                                  INVOICE #{payment.invoiceNo}
+                                </span>
+                              ) : (
+                                <span className="status-badge inactive">NO INVOICE</span>
+                              )}
                             </td>
                           </tr>
                         ))}

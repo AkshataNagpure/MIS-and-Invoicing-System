@@ -11,10 +11,10 @@ import org.springframework.data.repository.query.Param;
 
 public interface InvoiceRepository extends JpaRepository<Invoice, Integer> {
 
-    @Query("SELECT COALESCE(MAX(i.invoiceNo), 1000) FROM Invoice i")
-    Integer findMaxInvoiceNo();
+    @Query("SELECT COALESCE(MAX(i.invoiceNo), 0) FROM Invoice i")
+    Long findMaxInvoiceNo();
 
-    boolean existsByInvoiceNo(Integer invoiceNo);
+    boolean existsByInvoiceNo(Long invoiceNo);
 
     boolean existsByEstimate_EstimatedIdAndDateOfPayment(Integer estimatedId, LocalDateTime dateOfPayment);
 

@@ -56,14 +56,6 @@ public class InvoiceController {
         return service.getEstimateDetailsForInvoice(estimatedId);
     }
 
-    @PostMapping("/estimate/{estimatedId}/payments")
-    public ResponseEntity<InvoicePaymentResponse> recordPayment(
-            @PathVariable Integer estimatedId,
-            @Valid @RequestBody RecordPaymentRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(service.recordPayment(estimatedId, request));
-    }
-
     @GetMapping("/{id}")
     public InvoiceResponse getInvoice(@PathVariable Integer id) {
         return service.getInvoice(id);
@@ -73,6 +65,15 @@ public class InvoiceController {
     public ResponseEntity<InvoiceResponse> createInvoice(
             @Valid @RequestBody CreateInvoiceRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.createInvoice(request));
+    }
+
+    @PostMapping("/estimate/{estimatedId}/payments/{paymentId}/regenerate")
+    public ResponseEntity<InvoiceResponse> regenerateInvoiceForPayment(
+            @PathVariable Integer estimatedId,
+            @PathVariable Integer paymentId,
+            @Valid @RequestBody UpdateInvoiceRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(service.regenerateInvoiceForPayment(estimatedId, paymentId, request));
     }
 
     @PutMapping("/{id}")
@@ -89,15 +90,19 @@ public class InvoiceController {
     }
 
     @GetMapping("/{id}/pdf")
-    public ResponseEntity<byte[]> downloadInvoicePdf(@PathVariable Integer id) {
+    public ResponseEntity<byte[]> getInvoicePdf(
+            @PathVariable Integer id,
+            @RequestParam(defaultValue = "false") boolean inline) {
         InvoiceResponse invoice = service.getInvoice(id);
         byte[] pdfBytes = service.generateInvoicePdf(id);
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_PDF);
-        headers.setContentDisposition(
-                ContentDisposition.attachment()
-                        .filename("invoice-" + invoice.invoiceNo() + ".pdf")
-                        .build());
+        ContentDisposition disposition = (inline
+                ? ContentDisposition.inline()
+                : ContentDisposition.attachment())
+                .filename("invoice-" + invoice.invoiceNo() + ".pdf")
+                .build();
+        headers.setContentDisposition(disposition);
         return ResponseEntity.ok().headers(headers).body(pdfBytes);
     }
 

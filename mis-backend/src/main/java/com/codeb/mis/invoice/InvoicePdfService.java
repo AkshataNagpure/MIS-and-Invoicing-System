@@ -35,14 +35,14 @@ public class InvoicePdfService {
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd MMM yyyy");
     private static final DateTimeFormatter DATE_TIME_FMT = DateTimeFormatter.ofPattern("dd MMM yyyy, hh:mm a");
 
-    public byte[] generateInvoicePdf(Invoice invoice, List<InvoicePayment> paymentHistory) {
+    public byte[] generateInvoicePdf(Invoice invoice, List<InvoicePayment> paymentHistoryUpToInvoice) {
         try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
             Document document = new Document(PageSize.A4, 40, 40, 42, 42);
             PdfWriter.getInstance(document, outputStream);
             document.open();
 
             Font titleFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 20, PRIMARY);
-            Font subtitleFont = FontFactory.getFont(FontFactory.HELVETICA, 10, TEXT_MUTED);
+            Font subtitleFont = FontFactory.getFont(FontFactory.HELVETICA, 9, TEXT_MUTED);
             Font sectionFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 11, PRIMARY);
             Font labelFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 9, TEXT_MUTED);
             Font valueFont = FontFactory.getFont(FontFactory.HELVETICA, 10, Color.DARK_GRAY);
@@ -53,7 +53,7 @@ public class InvoicePdfService {
             // Header bar
             PdfPTable headerTable = new PdfPTable(2);
             headerTable.setWidthPercentage(100);
-            headerTable.setWidths(new float[] { 65f, 35f });
+            headerTable.setWidths(new float[] { 60f, 40f });
 
             PdfPCell brandCell = new PdfPCell();
             brandCell.setBorder(Rectangle.BOTTOM);
@@ -69,11 +69,15 @@ public class InvoicePdfService {
             invoiceMetaCell.setBorderColor(PRIMARY);
             invoiceMetaCell.setBorderWidthBottom(2f);
             invoiceMetaCell.setPaddingBottom(10f);
-            invoiceMetaCell.setHorizontalAlignment(Element.ALIGN_RIGHT);
 
             Paragraph invHeading = new Paragraph("INVOICE #" + invoice.getInvoiceNo(), sectionFont);
             invHeading.setAlignment(Element.ALIGN_RIGHT);
             invoiceMetaCell.addElement(invHeading);
+
+            Paragraph invDate = new Paragraph(
+                    "Invoice Date: " + invoice.getDateOfPayment().toLocalDate().format(DATE_FMT), subtitleFont);
+            invDate.setAlignment(Element.ALIGN_RIGHT);
+            invoiceMetaCell.addElement(invDate);
 
             Paragraph estMeta = new Paragraph("Estimate ID: #" + invoice.getEstimate().getEstimatedId(), subtitleFont);
             estMeta.setAlignment(Element.ALIGN_RIGHT);
@@ -89,7 +93,7 @@ public class InvoicePdfService {
 
             document.add(spacer(16));
 
-            // Bill To & Invoice Metadata
+            // Bill To & Service / Delivery details
             PdfPTable infoTable = new PdfPTable(2);
             infoTable.setWidthPercentage(100);
             infoTable.setWidths(new float[] { 55f, 45f });
@@ -99,8 +103,8 @@ public class InvoicePdfService {
             billToCell.addElement(new Paragraph(invoice.getChain().getCompanyName(), sectionFont));
             billToCell.addElement(new Paragraph("Group: " + invoice.getChain().getGroup().getGroupName(), valueFont));
             billToCell.addElement(new Paragraph("Chain ID: #" + invoice.getChain().getChainId(), valueFont));
-            billToCell.addElement(new Paragraph("GSTN: " + invoice.getChain().getGstnNo(), valueFont));
-            billToCell.addElement(new Paragraph("Email: " + invoice.getEmailId(), valueFont));
+            billToCell.addElement(new Paragraph("GSTIN: " + invoice.getChain().getGstnNo(), valueFont));
+            billToCell.addElement(new Paragraph("Recipient Email: " + invoice.getEmailId(), valueFont));
             infoTable.addCell(billToCell);
 
             PdfPCell serviceCell = boxCell();
@@ -108,7 +112,7 @@ public class InvoicePdfService {
             serviceCell.addElement(new Paragraph("Brand: " + invoice.getEstimate().getBrandName(), valueFont));
             serviceCell.addElement(new Paragraph("Zone: " + invoice.getEstimate().getZoneName(), valueFont));
             serviceCell.addElement(new Paragraph(
-                    "Service Date: " + invoice.getDateOfService().format(DATE_FMT), valueFont));
+                    "Delivery Date: " + invoice.getDateOfService().format(DATE_FMT), valueFont));
             String deliveryText = invoice.getDeliveryDetails() == null
                     ? "Not specified"
                     : invoice.getDeliveryDetails();
@@ -124,8 +128,8 @@ public class InvoicePdfService {
             itemTable.setWidths(new float[] { 46f, 14f, 20f, 20f });
 
             itemTable.addCell(headerCell("Service Details", tableHeaderFont, Element.ALIGN_LEFT));
-            itemTable.addCell(headerCell("Qty", tableHeaderFont, Element.ALIGN_RIGHT));
-            itemTable.addCell(headerCell("Cost per Qty", tableHeaderFont, Element.ALIGN_RIGHT));
+            itemTable.addCell(headerCell("Quantity", tableHeaderFont, Element.ALIGN_RIGHT));
+            itemTable.addCell(headerCell("Cost per Quantity", tableHeaderFont, Element.ALIGN_RIGHT));
             itemTable.addCell(headerCell("Amount Payable", tableHeaderFont, Element.ALIGN_RIGHT));
 
             itemTable.addCell(dataCell(invoice.getServiceDetails(), valueFont, Element.ALIGN_LEFT));
@@ -138,20 +142,20 @@ public class InvoicePdfService {
 
             // Totals summary
             PdfPTable summaryTable = new PdfPTable(2);
-            summaryTable.setWidthPercentage(50);
+            summaryTable.setWidthPercentage(52);
             summaryTable.setHorizontalAlignment(Element.ALIGN_RIGHT);
-            summaryTable.setWidths(new float[] { 55f, 45f });
+            summaryTable.setWidths(new float[] { 58f, 42f });
 
             BigDecimal amountPaid = invoice.calculateAmountPaid();
             addSummaryRow(summaryTable, "Amount Payable", formatMoney(invoice.getAmountPayable()), totalLabelFont, totalValueFont, false);
-            addSummaryRow(summaryTable, "Amount Paid", formatMoney(amountPaid), labelFont, valueFont, false);
-            addSummaryRow(summaryTable, "Balance Due", formatMoney(invoice.getBalance()), totalLabelFont, totalValueFont, true);
+            addSummaryRow(summaryTable, "Amount Paid (Cumulative)", formatMoney(amountPaid), labelFont, valueFont, false);
+            addSummaryRow(summaryTable, "Outstanding Balance", formatMoney(invoice.getBalance()), totalLabelFont, totalValueFont, true);
             document.add(summaryTable);
 
-            // Payment history section
-            if (paymentHistory != null && !paymentHistory.isEmpty()) {
+            // Payment history up to this invoice's payment
+            if (paymentHistoryUpToInvoice != null && !paymentHistoryUpToInvoice.isEmpty()) {
                 document.add(spacer(18));
-                Paragraph historyHeading = new Paragraph("Payment History", sectionFont);
+                Paragraph historyHeading = new Paragraph("Payment History (Up to This Payment)", sectionFont);
                 historyHeading.setSpacingAfter(6f);
                 document.add(historyHeading);
 
@@ -162,7 +166,7 @@ public class InvoicePdfService {
                 historyTable.addCell(headerCell("Amount Paid", tableHeaderFont, Element.ALIGN_RIGHT));
                 historyTable.addCell(headerCell("Balance After Payment", tableHeaderFont, Element.ALIGN_RIGHT));
 
-                for (InvoicePayment payment : paymentHistory) {
+                for (InvoicePayment payment : paymentHistoryUpToInvoice) {
                     historyTable.addCell(dataCell(
                             payment.getPaymentDate().format(DATE_TIME_FMT), valueFont, Element.ALIGN_LEFT));
                     historyTable.addCell(dataCell(
@@ -175,8 +179,8 @@ public class InvoicePdfService {
 
             document.add(spacer(24));
             Paragraph note = new Paragraph(
-                    "Note: GSTN is displayed from the associated Chain record. "
-                            + "No separate tax rate has been applied beyond the estimate amount.",
+                    "Note: GSTIN is retrieved dynamically from the associated Chain record. "
+                            + "No separate tax rate has been added beyond the estimate amount.",
                     subtitleFont);
             document.add(note);
 

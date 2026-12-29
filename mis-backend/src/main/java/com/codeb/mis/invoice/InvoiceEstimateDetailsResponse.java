@@ -5,7 +5,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 public record InvoiceEstimateDetailsResponse(
-        Integer nextInvoiceNo,
+        Long nextInvoiceNo,
         Integer estimatedId,
         boolean estimateActive,
         Integer chainId,
@@ -13,7 +13,7 @@ public record InvoiceEstimateDetailsResponse(
         String groupName,
         String brandName,
         String zoneName,
-        String gstnNo,
+        String gstin,
         String serviceDetails,
         Integer qty,
         BigDecimal costPerQty,

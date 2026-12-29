@@ -54,7 +54,7 @@ public class Invoice {
 
     @NotNull
     @Column(name = "invoice_no", nullable = false, unique = true)
-    private Integer invoiceNo;
+    private Long invoiceNo;
 
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -119,7 +119,7 @@ public class Invoice {
     }
 
     public Invoice(
-            Integer invoiceNo,
+            Long invoiceNo,
             Estimate estimate,
             CustomerChain chain,
             String serviceDetails,
@@ -180,7 +180,7 @@ public class Invoice {
         return id;
     }
 
-    public Integer getInvoiceNo() {
+    public Long getInvoiceNo() {
         return invoiceNo;
     }
 

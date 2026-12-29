@@ -9,22 +9,17 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
+/**
+ * Request payload for generating a new invoice together with a newly received
+ * partial or full payment.
+ */
 public record CreateInvoiceRequest(
         @NotNull(message = "Estimate ID is required.")
         Integer estimatedId,
 
-        /**
-         * Optional existing payment ID when generating (or regenerating) an invoice
-         * for a previously recorded payment.
-         */
-        Integer paymentId,
-
-        /**
-         * New payment amount received when recording a partial or full payment
-         * together with invoice generation. Required when {@code paymentId} is null.
-         */
-        @DecimalMin(value = "0.01", message = "Amount paid must be greater than zero.")
-        @Digits(integer = 10, fraction = 2, message = "Amount paid must have at most 10 digits and 2 decimal places.")
+        @NotNull(message = "Payment amount is required.")
+        @DecimalMin(value = "0.01", message = "Payment amount must be greater than zero.")
+        @Digits(integer = 10, fraction = 2, message = "Payment amount must have at most 10 digits and 2 decimal places.")
         BigDecimal amountPaid,
 
         @NotBlank(message = "Email ID is required.")

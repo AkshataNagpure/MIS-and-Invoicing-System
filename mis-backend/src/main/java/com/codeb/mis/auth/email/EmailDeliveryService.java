@@ -79,7 +79,7 @@ public class EmailDeliveryService {
     public void sendInvoiceEmail(
             String recipient,
             String recipientName,
-            int invoiceNo,
+            long invoiceNo,
             String companyName,
             String serviceDetails,
             String amountPayableFormatted,

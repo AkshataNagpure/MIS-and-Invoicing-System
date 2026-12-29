@@ -5,14 +5,14 @@ import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
@@ -29,24 +29,31 @@ public class InvoiceService {
 
     private final InvoiceRepository invoiceRepository;
     private final InvoicePaymentRepository paymentRepository;
+    private final InvoiceNumberSequenceRepository sequenceRepository;
     private final EstimateRepository estimateRepository;
     private final InvoicePdfService pdfService;
     private final EmailDeliveryService emailDeliveryService;
     private final TransactionTemplate transactionTemplate;
+    private final TransactionTemplate requiresNewTransactionTemplate;
 
     public InvoiceService(
             InvoiceRepository invoiceRepository,
             InvoicePaymentRepository paymentRepository,
+            InvoiceNumberSequenceRepository sequenceRepository,
             EstimateRepository estimateRepository,
             InvoicePdfService pdfService,
             EmailDeliveryService emailDeliveryService,
-            TransactionTemplate transactionTemplate) {
+            TransactionTemplate transactionTemplate,
+            PlatformTransactionManager transactionManager) {
         this.invoiceRepository = invoiceRepository;
         this.paymentRepository = paymentRepository;
+        this.sequenceRepository = sequenceRepository;
         this.estimateRepository = estimateRepository;
         this.pdfService = pdfService;
         this.emailDeliveryService = emailDeliveryService;
         this.transactionTemplate = transactionTemplate;
+        this.requiresNewTransactionTemplate = new TransactionTemplate(transactionManager);
+        this.requiresNewTransactionTemplate.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
     }
 
     @Transactional(readOnly = true)
@@ -85,19 +92,13 @@ public class InvoiceService {
         List<Invoice> invoices = invoiceRepository
                 .findByEstimate_EstimatedIdOrderByInvoiceNoDesc(estimatedId);
 
-        Set<LocalDateTime> invoicedDates = invoices.stream()
-                .map(Invoice::getDateOfPayment)
-                .collect(Collectors.toSet());
-
         BigDecimal totalPaid = calculateTotalPaid(payments);
         BigDecimal amountPayable = estimate.getTotalCost().setScale(2, RoundingMode.HALF_UP);
         BigDecimal currentBalance = amountPayable.subtract(totalPaid).max(BigDecimal.ZERO)
                 .setScale(2, RoundingMode.HALF_UP);
 
         List<InvoicePaymentResponse> paymentResponses = payments.stream()
-                .map(payment -> InvoicePaymentResponse.from(
-                        payment,
-                        invoicedDates.contains(payment.getPaymentDate())))
+                .map(InvoicePaymentResponse::from)
                 .toList();
 
         List<InvoiceResponse> invoiceResponses = invoices.stream()
@@ -105,7 +106,7 @@ public class InvoiceService {
                 .toList();
 
         return new InvoiceEstimateDetailsResponse(
-                generateNextInvoiceNo(),
+                peekNextInvoiceNo(),
                 estimate.getEstimatedId(),
                 estimate.isActive(),
                 estimate.getChain().getChainId(),
@@ -126,29 +127,40 @@ public class InvoiceService {
                 invoiceResponses);
     }
 
-    @Transactional
-    public InvoicePaymentResponse recordPayment(Integer estimatedId, RecordPaymentRequest request) {
-        Estimate estimate = findActiveEstimate(estimatedId);
-        validateEstimateAmountBounds(estimate);
-        InvoicePayment saved = saveNewPayment(estimate, request.amountPaid());
-        return InvoicePaymentResponse.from(saved, false);
-    }
-
     /**
-     * Persists the invoice inside a DB transaction first, then attempts PDF generation
-     * and Brevo email delivery outside the transaction so email failures never create
-     * duplicate invoices or roll back a valid recorded payment/invoice.
+     * Records a newly received partial/full payment, allocates a unique sequential BIGINT
+     * invoice number (never reused), creates the invoice, and links the payment to it
+     * atomically inside a DB transaction. PDF email delivery runs outside the transaction
+     * so email failures never roll back or duplicate the invoice or payment.
      */
     public InvoiceResponse createInvoice(CreateInvoiceRequest request) {
-        PersistedInvoiceResult persisted = transactionTemplate.execute(status -> persistInvoice(request));
+        PersistedInvoiceResult persisted = transactionTemplate.execute(status -> persistNewPaymentInvoice(request));
         if (persisted == null) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Could not create invoice.");
         }
 
-        EmailDeliveryOutcome emailOutcome = sendInvoiceEmailSafely(
+        EmailDeliveryOutcome emailOutcome = sendInvoiceEmailSafely(persisted.invoice(), persisted.pdfBytes());
+        return InvoiceResponse.from(
                 persisted.invoice(),
-                persisted.pdfBytes());
+                emailOutcome.sent(),
+                emailOutcome.message());
+    }
 
+    /**
+     * Recovery endpoint for regenerating an invoice for an existing unlinked payment
+     * (for example, after an invoice was deleted) without recording a duplicate payment.
+     */
+    public InvoiceResponse regenerateInvoiceForPayment(
+            Integer estimatedId,
+            Integer paymentId,
+            UpdateInvoiceRequest request) {
+        PersistedInvoiceResult persisted = transactionTemplate.execute(
+                status -> persistRegeneratedInvoice(estimatedId, paymentId, request.emailId()));
+        if (persisted == null) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Could not regenerate invoice.");
+        }
+
+        EmailDeliveryOutcome emailOutcome = sendInvoiceEmailSafely(persisted.invoice(), persisted.pdfBytes());
         return InvoiceResponse.from(
                 persisted.invoice(),
                 emailOutcome.sent(),
@@ -162,9 +174,15 @@ public class InvoiceService {
         return InvoiceResponse.from(invoiceRepository.saveAndFlush(invoice));
     }
 
+    /**
+     * Deletes only the invoice row. Clears {@code invoice_payments.invoice_id} to NULL
+     * (matching {@code ON DELETE SET NULL}) so payment history, estimate, and chain records
+     * remain intact. The deleted invoice number is never reused.
+     */
     @Transactional
     public void deleteInvoice(Integer id) {
         Invoice invoice = findInvoice(id);
+        paymentRepository.clearInvoiceReference(invoice.getId());
         invoiceRepository.delete(invoice);
         invoiceRepository.flush();
     }
@@ -172,19 +190,19 @@ public class InvoiceService {
     @Transactional(readOnly = true)
     public byte[] generateInvoicePdf(Integer id) {
         Invoice invoice = findInvoice(id);
-        List<InvoicePayment> history = paymentRepository
-                .findByEstimate_EstimatedIdOrderByPaymentDateAscPaymentIdAsc(
-                        invoice.getEstimate().getEstimatedId());
-        return pdfService.generateInvoicePdf(invoice, history);
+        List<InvoicePayment> historyUpToInvoice = loadPaymentHistoryUpTo(
+                invoice.getEstimate().getEstimatedId(),
+                invoice.getDateOfPayment());
+        return pdfService.generateInvoicePdf(invoice, historyUpToInvoice);
     }
 
     public InvoiceResponse resendInvoiceEmail(Integer id) {
         PersistedInvoiceResult loaded = transactionTemplate.execute(status -> {
             Invoice invoice = findInvoice(id);
-            List<InvoicePayment> history = paymentRepository
-                    .findByEstimate_EstimatedIdOrderByPaymentDateAscPaymentIdAsc(
-                            invoice.getEstimate().getEstimatedId());
-            byte[] pdfBytes = pdfService.generateInvoicePdf(invoice, history);
+            List<InvoicePayment> historyUpToInvoice = loadPaymentHistoryUpTo(
+                    invoice.getEstimate().getEstimatedId(),
+                    invoice.getDateOfPayment());
+            byte[] pdfBytes = pdfService.generateInvoicePdf(invoice, historyUpToInvoice);
             return new PersistedInvoiceResult(invoice, pdfBytes);
         });
         if (loaded == null) {
@@ -197,45 +215,51 @@ public class InvoiceService {
                 emailOutcome.message());
     }
 
-    private PersistedInvoiceResult persistInvoice(CreateInvoiceRequest request) {
+    private PersistedInvoiceResult persistNewPaymentInvoice(CreateInvoiceRequest request) {
+        // Pessimistically lock estimate row to prevent concurrent overpayments
+        estimateRepository.findLockedByEstimatedId(request.estimatedId())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Estimate was not found."));
         Estimate estimate = findActiveEstimate(request.estimatedId());
         validateEstimateAmountBounds(estimate);
 
-        boolean hasPaymentId = request.paymentId() != null;
-        boolean hasAmountPaid = request.amountPaid() != null;
-        if (!hasPaymentId && !hasAmountPaid) {
+        InvoicePayment payment = saveNewPayment(estimate, request.amountPaid());
+        return saveInvoiceAndLinkPayment(estimate, payment, request.emailId());
+    }
+
+    private PersistedInvoiceResult persistRegeneratedInvoice(
+            Integer estimatedId,
+            Integer paymentId,
+            String emailId) {
+        estimateRepository.findLockedByEstimatedId(estimatedId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Estimate was not found."));
+        Estimate estimate = findActiveEstimate(estimatedId);
+        validateEstimateAmountBounds(estimate);
+
+        InvoicePayment payment = paymentRepository
+                .findByPaymentIdAndEstimate_EstimatedId(paymentId, estimatedId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Payment record was not found for this estimate."));
+
+        if (payment.getInvoice() != null
+                || invoiceRepository.existsByEstimate_EstimatedIdAndDateOfPayment(
+                        estimatedId, payment.getPaymentDate())) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "A valid partial or full payment is required before generating an invoice.");
-        }
-        if (hasPaymentId && hasAmountPaid) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Choose either an existing payment or enter a new payment amount, not both.");
+                    HttpStatus.CONFLICT,
+                    "An invoice has already been generated for this payment.");
         }
 
-        InvoicePayment payment;
-        if (hasPaymentId) {
-            payment = paymentRepository
-                    .findByPaymentIdAndEstimate_EstimatedId(request.paymentId(), estimate.getEstimatedId())
-                    .orElseThrow(() -> new ResponseStatusException(
-                            HttpStatus.BAD_REQUEST, "Selected payment was not found for this estimate."));
-            if (invoiceRepository.existsByEstimate_EstimatedIdAndDateOfPayment(
-                    estimate.getEstimatedId(), payment.getPaymentDate())) {
-                throw new ResponseStatusException(
-                        HttpStatus.CONFLICT,
-                        "An invoice has already been generated for this payment.");
-            }
-        } else {
-            payment = saveNewPayment(estimate, request.amountPaid());
-        }
+        return saveInvoiceAndLinkPayment(estimate, payment, emailId);
+    }
 
-        List<InvoicePayment> history = paymentRepository
-                .findByEstimate_EstimatedIdOrderByPaymentDateAscPaymentIdAsc(estimate.getEstimatedId());
-
+    private PersistedInvoiceResult saveInvoiceAndLinkPayment(
+            Estimate estimate,
+            InvoicePayment payment,
+            String emailId) {
+        Long invoiceNo = allocateNextInvoiceNo();
         BigDecimal amountPayable = estimate.getTotalCost().setScale(2, RoundingMode.HALF_UP);
         BigDecimal balance = payment.getBalanceAfter().setScale(2, RoundingMode.HALF_UP);
-        Integer invoiceNo = generateNextInvoiceNo();
 
         Invoice invoice = new Invoice(
                 invoiceNo,
@@ -249,12 +273,18 @@ public class InvoiceService {
                 payment.getPaymentDate(),
                 estimate.getDeliveryDate(),
                 estimate.getDeliveryDetails(),
-                request.emailId());
+                emailId);
 
         try {
-            Invoice saved = invoiceRepository.saveAndFlush(invoice);
-            byte[] pdfBytes = pdfService.generateInvoicePdf(saved, history);
-            return new PersistedInvoiceResult(saved, pdfBytes);
+            Invoice savedInvoice = invoiceRepository.saveAndFlush(invoice);
+            payment.linkInvoice(savedInvoice);
+            paymentRepository.saveAndFlush(payment);
+
+            List<InvoicePayment> historyUpToInvoice = loadPaymentHistoryUpTo(
+                    estimate.getEstimatedId(),
+                    savedInvoice.getDateOfPayment());
+            byte[] pdfBytes = pdfService.generateInvoicePdf(savedInvoice, historyUpToInvoice);
+            return new PersistedInvoiceResult(savedInvoice, pdfBytes);
         } catch (DataIntegrityViolationException exception) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
@@ -302,6 +332,59 @@ public class InvoiceService {
                 amountPaid,
                 balanceAfter,
                 paymentDate));
+    }
+
+    private Long peekNextInvoiceNo() {
+        long maxExisting = defaultZero(invoiceRepository.findMaxInvoiceNo());
+        long seqNext = sequenceRepository.findById(InvoiceNumberSequence.INVOICE_SEQUENCE_NAME)
+                .map(InvoiceNumberSequence::getNextValue)
+                .orElse(1L);
+        return Math.max(seqNext, maxExisting + 1L);
+    }
+
+    private Long allocateNextInvoiceNo() {
+        long maxExisting = defaultZero(invoiceRepository.findMaxInvoiceNo());
+        InvoiceNumberSequence sequence = sequenceRepository
+                .findLockedBySequenceName(InvoiceNumberSequence.INVOICE_SEQUENCE_NAME)
+                .orElseGet(() -> {
+                    ensureSequenceRowExists(maxExisting);
+                    return sequenceRepository
+                            .findLockedBySequenceName(InvoiceNumberSequence.INVOICE_SEQUENCE_NAME)
+                            .orElseThrow(() -> new ResponseStatusException(
+                                    HttpStatus.INTERNAL_SERVER_ERROR,
+                                    "Could not initialize invoice number sequence."));
+                });
+
+        long allocated = Math.max(sequence.getNextValue(), maxExisting + 1L);
+        sequence.setNextValue(allocated + 1L);
+        sequenceRepository.saveAndFlush(sequence);
+        return allocated;
+    }
+
+    private void ensureSequenceRowExists(long maxExisting) {
+        try {
+            requiresNewTransactionTemplate.executeWithoutResult(status -> {
+                if (!sequenceRepository.existsById(InvoiceNumberSequence.INVOICE_SEQUENCE_NAME)) {
+                    sequenceRepository.saveAndFlush(new InvoiceNumberSequence(
+                            InvoiceNumberSequence.INVOICE_SEQUENCE_NAME,
+                            Math.max(1L, maxExisting + 1L)));
+                }
+            });
+        } catch (DataIntegrityViolationException ignored) {
+            // Another concurrent transaction initialized the sequence row first.
+        }
+    }
+
+    private long defaultZero(Long value) {
+        return value == null ? 0L : value;
+    }
+
+    private List<InvoicePayment> loadPaymentHistoryUpTo(Integer estimatedId, LocalDateTime cutoff) {
+        return paymentRepository
+                .findByEstimate_EstimatedIdOrderByPaymentDateAscPaymentIdAsc(estimatedId)
+                .stream()
+                .filter(payment -> !payment.getPaymentDate().isAfter(cutoff))
+                .toList();
     }
 
     private EmailDeliveryOutcome sendInvoiceEmailSafely(Invoice invoice, byte[] pdfBytes) {
@@ -373,11 +456,6 @@ public class InvoiceService {
                 .map(InvoicePayment::getAmountPaid)
                 .reduce(BigDecimal.ZERO, BigDecimal::add)
                 .setScale(2, RoundingMode.HALF_UP);
-    }
-
-    private Integer generateNextInvoiceNo() {
-        Integer max = invoiceRepository.findMaxInvoiceNo();
-        return (max == null ? 1000 : max) + 1;
     }
 
     private record PersistedInvoiceResult(Invoice invoice, byte[] pdfBytes) {

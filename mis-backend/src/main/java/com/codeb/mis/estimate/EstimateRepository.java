@@ -6,8 +6,11 @@ import java.util.Optional;
 
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+
+import jakarta.persistence.LockModeType;
 
 public interface EstimateRepository extends JpaRepository<Estimate, Integer> {
 
@@ -30,6 +33,10 @@ public interface EstimateRepository extends JpaRepository<Estimate, Integer> {
 
     @EntityGraph(attributePaths = { "chain", "chain.group" })
     Optional<Estimate> findWithChainAndGroupByEstimatedId(Integer estimatedId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT e FROM Estimate e WHERE e.estimatedId = :estimatedId")
+    Optional<Estimate> findLockedByEstimatedId(@Param("estimatedId") Integer estimatedId);
 
     @Query("""
             SELECT e FROM Estimate e

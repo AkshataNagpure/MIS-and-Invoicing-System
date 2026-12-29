@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ArrowLeft, Building2, Download, LogOut, Mail, Save, UserCircle2 } from 'lucide-react'
+import { ArrowLeft, Building2, Download, Eye, LogOut, Mail, Save, UserCircle2 } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router-dom'
 import AdminSidebar from '../components/AdminSidebar.jsx'
 import useAuth from '../auth/useAuth.js'
@@ -131,12 +131,30 @@ function UpdateInvoice() {
     }
   }
 
+  async function handlePreviewPdf() {
+    if (!invoice) return
+    setError('')
+    setDownloading(true)
+    try {
+      const blob = await downloadInvoicePdf(invoice.id, true)
+      const url = URL.createObjectURL(blob)
+      window.open(url, '_blank', 'noopener,noreferrer')
+      window.setTimeout(() => URL.revokeObjectURL(url), 60000)
+    } catch (pdfError) {
+      if (!handleAuthFailure(pdfError)) {
+        setError(extractApiError(pdfError, 'Could not preview invoice PDF.'))
+      }
+    } finally {
+      setDownloading(false)
+    }
+  }
+
   async function handleDownloadPdf() {
     if (!invoice) return
     setError('')
     setDownloading(true)
     try {
-      const blob = await downloadInvoicePdf(invoice.id)
+      const blob = await downloadInvoicePdf(invoice.id, false)
       const url = URL.createObjectURL(blob)
       const link = document.createElement('a')
       link.href = url
@@ -330,12 +348,12 @@ function UpdateInvoice() {
                 </div>
 
                 <div className="col-md-4">
-                  <label className="form-label" htmlFor="updGstn">GSTN</label>
+                  <label className="form-label" htmlFor="updGstin">GSTIN</label>
                   <input
                     className="form-control bg-light"
-                    id="updGstn"
+                    id="updGstin"
                     readOnly
-                    value={invoice.gstnNo}
+                    value={invoice.gstin}
                   />
                 </div>
 
@@ -383,6 +401,14 @@ function UpdateInvoice() {
                   <button className="btn btn-primary" disabled={saving} type="submit">
                     <Save size={16} className="me-2" />
                     {saving ? 'Updating...' : 'Update Email'}
+                  </button>
+                  <button
+                    className="btn btn-outline-secondary"
+                    disabled={downloading}
+                    onClick={handlePreviewPdf}
+                    type="button"
+                  >
+                    <Eye size={16} className="me-2" />Preview PDF
                   </button>
                   <button
                     className="btn btn-outline-secondary"

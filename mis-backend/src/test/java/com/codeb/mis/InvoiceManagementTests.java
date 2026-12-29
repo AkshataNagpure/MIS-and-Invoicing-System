@@ -1,12 +1,15 @@
 package com.codeb.mis;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -20,7 +23,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.stream.Collectors;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -30,7 +41,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.codeb.mis.auth.JwtService;
@@ -43,10 +53,15 @@ import com.codeb.mis.estimate.Estimate;
 import com.codeb.mis.estimate.EstimateRepository;
 import com.codeb.mis.group.CustomerGroup;
 import com.codeb.mis.group.CustomerGroupRepository;
+import com.codeb.mis.invoice.CreateInvoiceRequest;
 import com.codeb.mis.invoice.Invoice;
+import com.codeb.mis.invoice.InvoiceNumberSequence;
+import com.codeb.mis.invoice.InvoiceNumberSequenceRepository;
 import com.codeb.mis.invoice.InvoicePayment;
 import com.codeb.mis.invoice.InvoicePaymentRepository;
 import com.codeb.mis.invoice.InvoiceRepository;
+import com.codeb.mis.invoice.InvoiceResponse;
+import com.codeb.mis.invoice.InvoiceService;
 import com.codeb.mis.user.Role;
 import com.codeb.mis.user.User;
 import com.codeb.mis.user.UserRepository;
@@ -63,7 +78,6 @@ import com.codeb.mis.zone.ZoneRepository;
         "app.jwt.secret=MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=",
         "app.frontend-url=http://localhost:5173"
 })
-@Transactional
 class InvoiceManagementTests {
 
     private static final String GSTIN_1 = "27AABCU9603R1ZM";
@@ -94,6 +108,12 @@ class InvoiceManagementTests {
     private InvoiceRepository invoiceRepository;
 
     @Autowired
+    private InvoiceNumberSequenceRepository sequenceRepository;
+
+    @Autowired
+    private InvoiceService invoiceService;
+
+    @Autowired
     private UserRepository userRepository;
 
     @Autowired
@@ -105,268 +125,338 @@ class InvoiceManagementTests {
     @MockBean
     private EmailDeliveryService emailDeliveryService;
 
+    @BeforeEach
+    void resetTables() {
+        paymentRepository.deleteAllInBatch();
+        invoiceRepository.deleteAllInBatch();
+        sequenceRepository.deleteAllInBatch();
+        estimateRepository.deleteAllInBatch();
+        zoneRepository.deleteAllInBatch();
+        brandRepository.deleteAllInBatch();
+        chainRepository.deleteAllInBatch();
+        groupRepository.deleteAllInBatch();
+    }
+
     @Test
-    void partialAndFullPaymentsGenerateUniqueInvoicesCalculateBalanceAndDownloadPdf() throws Exception {
+    void sequentialNumberingStartsAtOneSupportsPartialCumulativePaymentsAndPdfPreviewAndDownload() throws Exception {
         doNothing().when(emailDeliveryService).sendInvoiceEmail(
-                anyString(), anyString(), anyInt(), anyString(), anyString(),
+                anyString(), anyString(), anyLong(), anyString(), anyString(),
                 anyString(), anyString(), anyString(), any(byte[].class), anyString());
 
-        String adminToken = tokenFor("inv-create-admin@example.com", Role.ADMIN);
-        Fixture fixture = createFixture("Hospitality Group", "Acme Hospitality", GSTIN_1, "Banner Print", 10, "500.00");
+        String adminToken = tokenFor("inv-cum-admin@example.com", Role.ADMIN);
+        Fixture fixture = createFixture("Hospitality Group", "Acme Hospitality", GSTIN_1, "Banner Print", 8, "1000.00");
 
-        // Preview before any payment
+        // Preview before any payment: nextInvoiceNo == 1
         mockMvc.perform(get("/api/admin/invoices/estimate/" + fixture.estimate.getEstimatedId())
                 .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.nextInvoiceNo").value(1001))
-                .andExpect(jsonPath("$.gstnNo").value(GSTIN_1))
-                .andExpect(jsonPath("$.amountPayable").value(5000.00))
+                .andExpect(jsonPath("$.nextInvoiceNo").value(1))
+                .andExpect(jsonPath("$.gstin").value(GSTIN_1))
+                .andExpect(jsonPath("$.amountPayable").value(8000.00))
                 .andExpect(jsonPath("$.totalAmountPaid").value(0.00))
-                .andExpect(jsonPath("$.currentBalance").value(5000.00))
-                .andExpect(jsonPath("$.payments.length()").value(0));
+                .andExpect(jsonPath("$.currentBalance").value(8000.00));
 
-        // Partial payment of Rs. 2000 -> Invoice #1001, Balance Rs. 3000
+        // Payment 1: Rs. 2,000 -> Invoice #1, cumulative paid Rs. 2,000, balance Rs. 6,000
         mockMvc.perform(post("/api/admin/invoices")
                 .header("Authorization", "Bearer " + adminToken)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                        {
-                          "estimatedId": %d,
-                          "amountPaid": 2000.00,
-                          "emailId": "billing@acme.test"
-                        }
+                        {"estimatedId": %d, "amountPaid": 2000.00, "emailId": "billing@acme.test"}
                         """.formatted(fixture.estimate.getEstimatedId())))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.invoiceNo").value(1001))
-                .andExpect(jsonPath("$.estimatedId").value(fixture.estimate.getEstimatedId()))
-                .andExpect(jsonPath("$.chainId").value(fixture.chain.getChainId()))
-                .andExpect(jsonPath("$.gstnNo").value(GSTIN_1))
-                .andExpect(jsonPath("$.amountPayable").value(5000.00))
+                .andExpect(jsonPath("$.invoiceNo").value(1))
+                .andExpect(jsonPath("$.gstin").value(GSTIN_1))
+                .andExpect(jsonPath("$.amountPayable").value(8000.00))
                 .andExpect(jsonPath("$.amountPaid").value(2000.00))
-                .andExpect(jsonPath("$.balance").value(3000.00))
-                .andExpect(jsonPath("$.emailId").value("billing@acme.test"))
+                .andExpect(jsonPath("$.balance").value(6000.00))
                 .andExpect(jsonPath("$.emailSent").value(true));
 
-        verify(emailDeliveryService).sendInvoiceEmail(
-                anyString(), anyString(), anyInt(), anyString(), anyString(),
-                anyString(), anyString(), anyString(), any(byte[].class), anyString());
+        // Payment 2: Rs. 3,000 -> Invoice #2, cumulative paid Rs. 5,000, balance Rs. 3,000
+        mockMvc.perform(post("/api/admin/invoices")
+                .header("Authorization", "Bearer " + adminToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"estimatedId": %d, "amountPaid": 3000.00, "emailId": "billing@acme.test"}
+                        """.formatted(fixture.estimate.getEstimatedId())))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.invoiceNo").value(2))
+                .andExpect(jsonPath("$.amountPayable").value(8000.00))
+                .andExpect(jsonPath("$.amountPaid").value(5000.00))
+                .andExpect(jsonPath("$.balance").value(3000.00));
 
         // Overpayment rejected
         mockMvc.perform(post("/api/admin/invoices")
                 .header("Authorization", "Bearer " + adminToken)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                        {
-                          "estimatedId": %d,
-                          "amountPaid": 3500.00,
-                          "emailId": "billing@acme.test"
-                        }
+                        {"estimatedId": %d, "amountPaid": 3500.00, "emailId": "billing@acme.test"}
                         """.formatted(fixture.estimate.getEstimatedId())))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Payment amount cannot exceed the remaining balance of Rs. 3000.00."));
 
-        // Remaining payment of Rs. 3000 -> Invoice #1002, Balance Rs. 0
+        // Payment 3: Rs. 3,000 -> Invoice #3, cumulative paid Rs. 8,000, balance Rs. 0
         mockMvc.perform(post("/api/admin/invoices")
                 .header("Authorization", "Bearer " + adminToken)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                        {
-                          "estimatedId": %d,
-                          "amountPaid": 3000.00,
-                          "emailId": "accounts@acme.test"
-                        }
+                        {"estimatedId": %d, "amountPaid": 3000.00, "emailId": "accounts@acme.test"}
                         """.formatted(fixture.estimate.getEstimatedId())))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.invoiceNo").value(1002))
-                .andExpect(jsonPath("$.amountPayable").value(5000.00))
-                .andExpect(jsonPath("$.amountPaid").value(5000.00))
+                .andExpect(jsonPath("$.invoiceNo").value(3))
+                .andExpect(jsonPath("$.amountPayable").value(8000.00))
+                .andExpect(jsonPath("$.amountPaid").value(8000.00))
                 .andExpect(jsonPath("$.balance").value(0.00));
 
-        // Additional payment on already fully paid estimate rejected
+        // Additional payment after full settlement rejected
         mockMvc.perform(post("/api/admin/invoices")
                 .header("Authorization", "Bearer " + adminToken)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                        {
-                          "estimatedId": %d,
-                          "amountPaid": 100.00,
-                          "emailId": "accounts@acme.test"
-                        }
+                        {"estimatedId": %d, "amountPaid": 1.00, "emailId": "accounts@acme.test"}
                         """.formatted(fixture.estimate.getEstimatedId())))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("This estimate is already fully paid."));
 
-        // Summary count == 2
-        mockMvc.perform(get("/api/admin/invoices/summary")
-                .header("Authorization", "Bearer " + adminToken))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.totalInvoices").value(2));
+        // Each payment record is linked 1-to-1 with its invoice
+        List<InvoicePayment> payments = paymentRepository
+                .findByEstimate_EstimatedIdOrderByPaymentDateAscPaymentIdAsc(fixture.estimate.getEstimatedId());
+        assertEquals(3, payments.size());
+        payments.forEach(payment -> assertNotNull(payment.getInvoice()));
 
-        // Payment history has 2 distinct records preserved
-        assertEquals(2, paymentRepository
-                .findByEstimate_EstimatedIdOrderByPaymentDateAscPaymentIdAsc(fixture.estimate.getEstimatedId())
-                .size());
-
-        // Download PDF returns valid PDF header bytes
-        Invoice firstInvoice = invoiceRepository.findByEstimate_EstimatedIdOrderByInvoiceNoDesc(
+        // PDF download (attachment) & inline preview
+        Invoice thirdInvoice = invoiceRepository.findByEstimate_EstimatedIdOrderByInvoiceNoDesc(
                 fixture.estimate.getEstimatedId()).get(0);
-        byte[] pdfBytes = mockMvc.perform(get("/api/admin/invoices/" + firstInvoice.getId() + "/pdf")
+
+        byte[] downloaded = mockMvc.perform(get("/api/admin/invoices/" + thirdInvoice.getId() + "/pdf")
                 .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_PDF))
                 .andExpect(header().string("Content-Disposition",
-                        "attachment; filename=\"invoice-" + firstInvoice.getInvoiceNo() + ".pdf\""))
-                .andReturn()
-                .getResponse()
-                .getContentAsByteArray();
+                        "attachment; filename=\"invoice-3.pdf\""))
+                .andReturn().getResponse().getContentAsByteArray();
+        assertEquals("%PDF-", new String(downloaded, 0, 5, StandardCharsets.ISO_8859_1));
 
-        String pdfHeader = new String(pdfBytes, 0, Math.min(pdfBytes.length, 5), StandardCharsets.ISO_8859_1);
-        assertEquals("%PDF-", pdfHeader);
-        assertTrue(pdfBytes.length > 500);
+        mockMvc.perform(get("/api/admin/invoices/" + thirdInvoice.getId() + "/pdf")
+                .param("inline", "true")
+                .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_PDF))
+                .andExpect(header().string("Content-Disposition",
+                        "inline; filename=\"invoice-3.pdf\""));
+
+        // Resend email does not duplicate invoice or payment
+        mockMvc.perform(post("/api/admin/invoices/" + thirdInvoice.getId() + "/send-email")
+                .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.emailSent").value(true));
+        assertEquals(3, invoiceRepository.count());
+        assertEquals(3, paymentRepository.count());
+        verify(emailDeliveryService, times(4)).sendInvoiceEmail(
+                anyString(), anyString(), anyLong(), anyString(), anyString(),
+                anyString(), anyString(), anyString(), any(byte[].class), anyString());
     }
 
     @Test
-    void rejectsNoPaymentInactiveEstimateAndDuplicatePaymentInvoice() throws Exception {
+    void supportsInvoiceNumbersBeyondFourDigitsAndNeverReusesDeletedNumbers() throws Exception {
+        String adminToken = tokenFor("inv-big-admin@example.com", Role.ADMIN);
+        Fixture fixture = createFixture("Big Seq Group", "Scale Corp", GSTIN_1, "Scale Service", 10, "500.00");
+
+        sequenceRepository.saveAndFlush(new InvoiceNumberSequence(
+                InvoiceNumberSequence.INVOICE_SEQUENCE_NAME, 9999L));
+
+        mockMvc.perform(post("/api/admin/invoices")
+                .header("Authorization", "Bearer " + adminToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"estimatedId": %d, "amountPaid": 1000.00, "emailId": "a@scale.test"}
+                        """.formatted(fixture.estimate.getEstimatedId())))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.invoiceNo").value(9999));
+
+        // 5-digit invoice number (no 4-digit restriction)
+        mockMvc.perform(post("/api/admin/invoices")
+                .header("Authorization", "Bearer " + adminToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"estimatedId": %d, "amountPaid": 1000.00, "emailId": "b@scale.test"}
+                        """.formatted(fixture.estimate.getEstimatedId())))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.invoiceNo").value(10000));
+
+        // Delete invoice #10000 -> next invoice MUST be #10001 (never reuse #10000)
+        Invoice inv10000 = invoiceRepository.findAllByOrderByInvoiceNoDesc().get(0);
+        assertEquals(10000L, inv10000.getInvoiceNo());
+
+        mockMvc.perform(delete("/api/admin/invoices/" + inv10000.getId())
+                .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isNoContent());
+
+        // Payment history preserved with invoice_id = NULL
+        List<InvoicePayment> payments = paymentRepository
+                .findByEstimate_EstimatedIdOrderByPaymentDateAscPaymentIdAsc(fixture.estimate.getEstimatedId());
+        assertEquals(2, payments.size());
+        InvoicePayment unlinkedPayment = payments.get(1);
+        assertNull(unlinkedPayment.getInvoice());
+
+        // Recovery regeneration reuses the unlinked payment and allocates #10001
+        mockMvc.perform(post("/api/admin/invoices/estimate/" + fixture.estimate.getEstimatedId()
+                + "/payments/" + unlinkedPayment.getPaymentId() + "/regenerate")
+                .header("Authorization", "Bearer " + adminToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"emailId": "regen@scale.test"}
+                        """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.invoiceNo").value(10001))
+                .andExpect(jsonPath("$.emailId").value("regen@scale.test"));
+
+        // Attempting duplicate regeneration for the SAME payment returns 409 Conflict
+        mockMvc.perform(post("/api/admin/invoices/estimate/" + fixture.estimate.getEstimatedId()
+                + "/payments/" + unlinkedPayment.getPaymentId() + "/regenerate")
+                .header("Authorization", "Bearer " + adminToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"emailId": "dup@scale.test"}
+                        """))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("An invoice has already been generated for this payment."));
+
+        assertEquals(2, paymentRepository.count());
+    }
+
+    @Test
+    void concurrentInvoiceCreationAssignsUniqueSequentialNumbers() throws Exception {
+        doNothing().when(emailDeliveryService).sendInvoiceEmail(
+                anyString(), anyString(), anyLong(), anyString(), anyString(),
+                anyString(), anyString(), anyString(), any(byte[].class), anyString());
+
+        Fixture f1 = createFixture("Conc Group 1", "Conc Co 1", GSTIN_1, "Svc 1", 1, "500.00");
+        Fixture f2 = createFixture("Conc Group 2", "Conc Co 2", GSTIN_2, "Svc 2", 1, "500.00");
+        Fixture f3 = createFixture("Conc Group 3", "Conc Co 3", "24ABCDE1234F1Z2", "Svc 3", 1, "500.00");
+
+        ExecutorService executor = Executors.newFixedThreadPool(3);
+        try {
+            List<Callable<InvoiceResponse>> tasks = List.of(
+                    () -> invoiceService.createInvoice(new CreateInvoiceRequest(
+                            f1.estimate.getEstimatedId(), new BigDecimal("500.00"), "c1@test.com")),
+                    () -> invoiceService.createInvoice(new CreateInvoiceRequest(
+                            f2.estimate.getEstimatedId(), new BigDecimal("500.00"), "c2@test.com")),
+                    () -> invoiceService.createInvoice(new CreateInvoiceRequest(
+                            f3.estimate.getEstimatedId(), new BigDecimal("500.00"), "c3@test.com")));
+
+            List<Future<InvoiceResponse>> results = executor.invokeAll(tasks);
+            Set<Long> invoiceNos = results.stream()
+                    .map(future -> {
+                        try {
+                            return future.get().invoiceNo();
+                        } catch (Exception e) {
+                            throw new RuntimeException(e);
+                        }
+                    })
+                    .collect(Collectors.toSet());
+
+            assertEquals(3, invoiceNos.size());
+            assertTrue(invoiceNos.containsAll(Set.of(1L, 2L, 3L)));
+        } finally {
+            executor.shutdown();
+        }
+    }
+
+    @Test
+    void validatesMissingZeroNegativePaymentInactiveEstimateAndEmailFailure() throws Exception {
+        doThrow(new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Email delivery is not configured."))
+                .when(emailDeliveryService)
+                .sendInvoiceEmail(
+                        anyString(), anyString(), anyLong(), anyString(), anyString(),
+                        anyString(), anyString(), anyString(), any(byte[].class), anyString());
+
         String adminToken = tokenFor("inv-val-admin@example.com", Role.ADMIN);
         Fixture activeFixture = createFixture("Val Group", "Val Company", GSTIN_1, "Service X", 2, "1000.00");
         Fixture inactiveFixture = createFixture("Inact Group", "Inact Company", GSTIN_2, "Service Y", 1, "500.00");
         inactiveFixture.estimate.deactivate();
         estimateRepository.saveAndFlush(inactiveFixture.estimate);
 
-        // Neither paymentId nor amountPaid provided
+        // Missing payment amount
         mockMvc.perform(post("/api/admin/invoices")
                 .header("Authorization", "Bearer " + adminToken)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                        {
-                          "estimatedId": %d,
-                          "emailId": "client@example.test"
-                        }
+                        {"estimatedId": %d, "emailId": "client@example.test"}
                         """.formatted(activeFixture.estimate.getEstimatedId())))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value(
-                        "A valid partial or full payment is required before generating an invoice."));
+                .andExpect(jsonPath("$.fieldErrors.amountPaid").exists());
+
+        // Zero / negative payment amount
+        mockMvc.perform(post("/api/admin/invoices")
+                .header("Authorization", "Bearer " + adminToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"estimatedId": %d, "amountPaid": 0, "emailId": "client@example.test"}
+                        """.formatted(activeFixture.estimate.getEstimatedId())))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors.amountPaid").exists());
+
+        mockMvc.perform(post("/api/admin/invoices")
+                .header("Authorization", "Bearer " + adminToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"estimatedId": %d, "amountPaid": -50, "emailId": "client@example.test"}
+                        """.formatted(activeFixture.estimate.getEstimatedId())))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors.amountPaid").exists());
 
         // Inactive estimate rejected
         mockMvc.perform(post("/api/admin/invoices")
                 .header("Authorization", "Bearer " + adminToken)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                        {
-                          "estimatedId": %d,
-                          "amountPaid": 500.00,
-                          "emailId": "client@example.test"
-                        }
+                        {"estimatedId": %d, "amountPaid": 500.00, "emailId": "client@example.test"}
                         """.formatted(inactiveFixture.estimate.getEstimatedId())))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Cannot generate an invoice for an inactive estimate."));
-
-        // Record payment via dedicated endpoint
-        mockMvc.perform(post("/api/admin/invoices/estimate/" + activeFixture.estimate.getEstimatedId() + "/payments")
-                .header("Authorization", "Bearer " + adminToken)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {"amountPaid": 750.00}
-                        """))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.amountPaid").value(750.00))
-                .andExpect(jsonPath("$.balanceAfter").value(1250.00));
-
-        InvoicePayment recordedPayment = paymentRepository
-                .findByEstimate_EstimatedIdOrderByPaymentDateAscPaymentIdAsc(activeFixture.estimate.getEstimatedId())
-                .get(0);
-
-        // First invoice for recordedPayment succeeds
-        mockMvc.perform(post("/api/admin/invoices")
-                .header("Authorization", "Bearer " + adminToken)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {
-                          "estimatedId": %d,
-                          "paymentId": %d,
-                          "emailId": "client@example.test"
-                        }
-                        """.formatted(activeFixture.estimate.getEstimatedId(), recordedPayment.getPaymentId())))
-                .andExpect(status().isCreated());
-
-        // Duplicate invoice for SAME payment rejected with 409
-        mockMvc.perform(post("/api/admin/invoices")
-                .header("Authorization", "Bearer " + adminToken)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {
-                          "estimatedId": %d,
-                          "paymentId": %d,
-                          "emailId": "client@example.test"
-                        }
-                        """.formatted(activeFixture.estimate.getEstimatedId(), recordedPayment.getPaymentId())))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message").value("An invoice has already been generated for this payment."));
 
         // Invalid email rejected
         mockMvc.perform(post("/api/admin/invoices")
                 .header("Authorization", "Bearer " + adminToken)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                        {
-                          "estimatedId": %d,
-                          "amountPaid": 100.00,
-                          "emailId": "not-an-email"
-                        }
+                        {"estimatedId": %d, "amountPaid": 500.00, "emailId": "not-an-email"}
                         """.formatted(activeFixture.estimate.getEstimatedId())))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors.emailId").exists());
-    }
 
-    @Test
-    void emailFailureDoesNotFailOrDuplicateInvoice() throws Exception {
-        doThrow(new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Email delivery is not configured."))
-                .when(emailDeliveryService)
-                .sendInvoiceEmail(
-                        anyString(), anyString(), anyInt(), anyString(), anyString(),
-                        anyString(), anyString(), anyString(), any(byte[].class), anyString());
-
-        String adminToken = tokenFor("inv-email-admin@example.com", Role.ADMIN);
-        Fixture fixture = createFixture("Mail Group", "Mail Company", GSTIN_1, "Print Service", 5, "200.00");
-
+        // Email failure still commits invoice & payment once without duplication
         mockMvc.perform(post("/api/admin/invoices")
                 .header("Authorization", "Bearer " + adminToken)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                        {
-                          "estimatedId": %d,
-                          "amountPaid": 1000.00,
-                          "emailId": "fail@example.test"
-                        }
-                        """.formatted(fixture.estimate.getEstimatedId())))
+                        {"estimatedId": %d, "amountPaid": 1000.00, "emailId": "fail@example.test"}
+                        """.formatted(activeFixture.estimate.getEstimatedId())))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.invoiceNo").isNumber())
+                .andExpect(jsonPath("$.invoiceNo").value(1))
                 .andExpect(jsonPath("$.emailSent").value(false))
                 .andExpect(jsonPath("$.emailMessage").exists());
 
         assertEquals(1, invoiceRepository.count());
+        assertEquals(1, paymentRepository.count());
     }
 
     @Test
-    void searchUpdateEmailAndDeletePreserveEstimateChainAndPaymentsAndAllowRegeneration() throws Exception {
-        String adminToken = tokenFor("inv-crud-admin@example.com", Role.ADMIN);
+    void searchUpdateEmailAndSecurityEnforcementWorkProperly() throws Exception {
+        String adminToken = tokenFor("inv-sec-admin@example.com", Role.ADMIN);
+        String salesToken = tokenFor("inv-sales@example.com", Role.SALES_PERSON);
         Fixture fixture = createFixture("Search Group", "Horizon Retail", GSTIN_1, "Hoarding Setup", 2, "1500.00");
 
         mockMvc.perform(post("/api/admin/invoices")
                 .header("Authorization", "Bearer " + adminToken)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                        {
-                          "estimatedId": %d,
-                          "amountPaid": 3000.00,
-                          "emailId": "old@horizon.test"
-                        }
+                        {"estimatedId": %d, "amountPaid": 3000.00, "emailId": "old@horizon.test"}
                         """.formatted(fixture.estimate.getEstimatedId())))
                 .andExpect(status().isCreated());
 
         Invoice created = invoiceRepository.findAllByOrderByInvoiceNoDesc().get(0);
 
-        // Search by company name, invoice no, estimate id, chain id
         mockMvc.perform(get("/api/admin/invoices/search")
                 .param("query", "horizon")
                 .header("Authorization", "Bearer " + adminToken))
@@ -388,7 +478,7 @@ class InvoiceManagementTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1));
 
-        // Update only Email ID
+        // Update only Email ID — no extra invoice or payment created
         mockMvc.perform(put("/api/admin/invoices/" + created.getId())
                 .header("Authorization", "Bearer " + adminToken)
                 .contentType(MediaType.APPLICATION_JSON)
@@ -396,66 +486,38 @@ class InvoiceManagementTests {
                         {"emailId":"new@horizon.test"}
                         """))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.emailId").value("new@horizon.test"))
-                .andExpect(jsonPath("$.invoiceNo").value(created.getInvoiceNo()))
-                .andExpect(jsonPath("$.amountPayable").value(3000.00));
+                .andExpect(jsonPath("$.emailId").value("new@horizon.test"));
+        assertEquals(1, invoiceRepository.count());
+        assertEquals(1, paymentRepository.count());
 
-        // Delete invoice -> estimate, chain, and payment history remain intact
-        mockMvc.perform(delete("/api/admin/invoices/" + created.getId())
-                .header("Authorization", "Bearer " + adminToken))
-                .andExpect(status().isNoContent());
-
-        assertEquals(0, invoiceRepository.count());
-        assertTrue(estimateRepository.existsById(fixture.estimate.getEstimatedId()));
-        assertTrue(chainRepository.existsById(fixture.chain.getChainId()));
-        InvoicePayment preservedPayment = paymentRepository
-                .findByEstimate_EstimatedIdOrderByPaymentDateAscPaymentIdAsc(fixture.estimate.getEstimatedId())
-                .get(0);
-
-        // Regenerate invoice from preserved payment
-        mockMvc.perform(post("/api/admin/invoices")
-                .header("Authorization", "Bearer " + adminToken)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {
-                          "estimatedId": %d,
-                          "paymentId": %d,
-                          "emailId": "regen@horizon.test"
-                        }
-                        """.formatted(fixture.estimate.getEstimatedId(), preservedPayment.getPaymentId())))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.emailId").value("regen@horizon.test"))
-                .andExpect(jsonPath("$.balance").value(0.00));
-    }
-
-    @Test
-    void invoiceEndpointsRequireAdminRole() throws Exception {
-        String salesToken = tokenFor("inv-sales@example.com", Role.SALES_PERSON);
-
+        // Unauthenticated -> 401
         mockMvc.perform(get("/api/admin/invoices")).andExpect(status().isUnauthorized());
         mockMvc.perform(get("/api/admin/invoices/summary")).andExpect(status().isUnauthorized());
 
+        // SALES_PERSON -> 403
         mockMvc.perform(get("/api/admin/invoices").header("Authorization", "Bearer " + salesToken))
                 .andExpect(status().isForbidden());
         mockMvc.perform(get("/api/admin/invoices/summary").header("Authorization", "Bearer " + salesToken))
                 .andExpect(status().isForbidden());
         mockMvc.perform(get("/api/admin/invoices/search").header("Authorization", "Bearer " + salesToken))
                 .andExpect(status().isForbidden());
-        mockMvc.perform(get("/api/admin/invoices/1").header("Authorization", "Bearer " + salesToken))
+        mockMvc.perform(get("/api/admin/invoices/" + created.getId()).header("Authorization", "Bearer " + salesToken))
                 .andExpect(status().isForbidden());
         mockMvc.perform(post("/api/admin/invoices")
                 .header("Authorization", "Bearer " + salesToken)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{}"))
                 .andExpect(status().isForbidden());
-        mockMvc.perform(put("/api/admin/invoices/1")
+        mockMvc.perform(put("/api/admin/invoices/" + created.getId())
                 .header("Authorization", "Bearer " + salesToken)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{}"))
                 .andExpect(status().isForbidden());
-        mockMvc.perform(delete("/api/admin/invoices/1").header("Authorization", "Bearer " + salesToken))
+        mockMvc.perform(delete("/api/admin/invoices/" + created.getId())
+                .header("Authorization", "Bearer " + salesToken))
                 .andExpect(status().isForbidden());
-        mockMvc.perform(get("/api/admin/invoices/1/pdf").header("Authorization", "Bearer " + salesToken))
+        mockMvc.perform(get("/api/admin/invoices/" + created.getId() + "/pdf")
+                .header("Authorization", "Bearer " + salesToken))
                 .andExpect(status().isForbidden());
     }
 

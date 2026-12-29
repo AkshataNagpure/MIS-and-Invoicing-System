@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import {
   Building2,
   Download,
+  Eye,
   LogOut,
   Pencil,
   Receipt,
@@ -157,11 +158,28 @@ function ManageInvoices() {
     setError('')
     setDownloadingId(invoice.id)
     try {
-      const blob = await downloadInvoicePdf(invoice.id)
+      const blob = await downloadInvoicePdf(invoice.id, false)
       triggerBlobDownload(blob, `invoice-${invoice.invoiceNo}.pdf`)
     } catch (pdfError) {
       if (!handleAuthFailure(pdfError)) {
         setError(extractApiError(pdfError, 'Could not download invoice PDF.'))
+      }
+    } finally {
+      setDownloadingId(null)
+    }
+  }
+
+  async function handlePreviewPdf(invoice) {
+    setError('')
+    setDownloadingId(invoice.id)
+    try {
+      const blob = await downloadInvoicePdf(invoice.id, true)
+      const url = URL.createObjectURL(blob)
+      window.open(url, '_blank', 'noopener,noreferrer')
+      window.setTimeout(() => URL.revokeObjectURL(url), 60000)
+    } catch (pdfError) {
+      if (!handleAuthFailure(pdfError)) {
+        setError(extractApiError(pdfError, 'Could not preview invoice PDF.'))
       }
     } finally {
       setDownloadingId(null)
@@ -364,15 +382,27 @@ function ManageInvoices() {
                           )}
                         </td>
                         <td>
-                          <button
-                            className="btn btn-sm btn-outline-secondary text-nowrap"
-                            disabled={downloadingId === invoice.id}
-                            onClick={() => handleDownloadPdf(invoice)}
-                            type="button"
-                          >
-                            <Download size={14} className="me-1" />
-                            {downloadingId === invoice.id ? 'Loading...' : 'PDF'}
-                          </button>
+                          <div className="d-flex gap-1">
+                            <button
+                              className="btn btn-sm btn-outline-secondary text-nowrap"
+                              disabled={downloadingId === invoice.id}
+                              onClick={() => handlePreviewPdf(invoice)}
+                              title="Preview PDF"
+                              type="button"
+                            >
+                              <Eye size={14} className="me-1" />View
+                            </button>
+                            <button
+                              className="btn btn-sm btn-outline-secondary text-nowrap"
+                              disabled={downloadingId === invoice.id}
+                              onClick={() => handleDownloadPdf(invoice)}
+                              title="Download PDF"
+                              type="button"
+                            >
+                              <Download size={14} className="me-1" />
+                              {downloadingId === invoice.id ? '...' : 'PDF'}
+                            </button>
+                          </div>
                         </td>
                         <td>
                           <button

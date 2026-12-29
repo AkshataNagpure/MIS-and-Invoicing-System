@@ -336,13 +336,6 @@ export async function getInvoiceEstimateDetails(estimatedId) {
   return response.data
 }
 
-export async function recordInvoicePayment(estimatedId, amountPaid) {
-  const response = await apiClient.post(`/admin/invoices/estimate/${estimatedId}/payments`, {
-    amountPaid,
-  })
-  return response.data
-}
-
 export async function getInvoiceById(id) {
   const response = await apiClient.get(`/admin/invoices/${id}`)
   return response.data
@@ -362,8 +355,9 @@ export async function deleteInvoice(id) {
   await apiClient.delete(`/admin/invoices/${id}`)
 }
 
-export async function downloadInvoicePdf(id) {
+export async function downloadInvoicePdf(id, inline = false) {
   const response = await apiClient.get(`/admin/invoices/${id}/pdf`, {
+    params: inline ? { inline: true } : undefined,
     responseType: 'blob',
   })
   return response.data
