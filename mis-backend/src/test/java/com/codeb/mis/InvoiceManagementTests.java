@@ -295,33 +295,21 @@ class InvoiceManagementTests {
         List<InvoicePayment> payments = paymentRepository
                 .findByEstimate_EstimatedIdOrderByPaymentDateAscPaymentIdAsc(fixture.estimate.getEstimatedId());
         assertEquals(2, payments.size());
-        InvoicePayment unlinkedPayment = payments.get(1);
-        assertNull(unlinkedPayment.getInvoice());
+        assertNull(payments.get(1).getInvoice());
 
-        // Recovery regeneration reuses the unlinked payment and allocates #10001
-        mockMvc.perform(post("/api/admin/invoices/estimate/" + fixture.estimate.getEstimatedId()
-                + "/payments/" + unlinkedPayment.getPaymentId() + "/regenerate")
+        // Next newly recorded payment gets #10001 (never reuses deleted #10000)
+        mockMvc.perform(post("/api/admin/invoices")
                 .header("Authorization", "Bearer " + adminToken)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                        {"emailId": "regen@scale.test"}
-                        """))
+                        {"estimatedId": %d, "amountPaid": 1000.00, "emailId": "next@scale.test"}
+                        """.formatted(fixture.estimate.getEstimatedId())))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.invoiceNo").value(10001))
-                .andExpect(jsonPath("$.emailId").value("regen@scale.test"));
+                .andExpect(jsonPath("$.amountPaid").value(3000.00))
+                .andExpect(jsonPath("$.balance").value(2000.00));
 
-        // Attempting duplicate regeneration for the SAME payment returns 409 Conflict
-        mockMvc.perform(post("/api/admin/invoices/estimate/" + fixture.estimate.getEstimatedId()
-                + "/payments/" + unlinkedPayment.getPaymentId() + "/regenerate")
-                .header("Authorization", "Bearer " + adminToken)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {"emailId": "dup@scale.test"}
-                        """))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message").value("An invoice has already been generated for this payment."));
-
-        assertEquals(2, paymentRepository.count());
+        assertEquals(3, paymentRepository.count());
     }
 
     @Test

@@ -541,6 +541,7 @@ function CreateInvoice() {
 
                   <div className="col-12">
                     <hr className="my-2" />
+                    <h3 className="fs-6 fw-bold mb-0">Record New Partial / Full Payment</h3>
                   </div>
 
                   <div className="col-md-6">

@@ -146,27 +146,6 @@ public class InvoiceService {
                 emailOutcome.message());
     }
 
-    /**
-     * Recovery endpoint for regenerating an invoice for an existing unlinked payment
-     * (for example, after an invoice was deleted) without recording a duplicate payment.
-     */
-    public InvoiceResponse regenerateInvoiceForPayment(
-            Integer estimatedId,
-            Integer paymentId,
-            UpdateInvoiceRequest request) {
-        PersistedInvoiceResult persisted = transactionTemplate.execute(
-                status -> persistRegeneratedInvoice(estimatedId, paymentId, request.emailId()));
-        if (persisted == null) {
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Could not regenerate invoice.");
-        }
-
-        EmailDeliveryOutcome emailOutcome = sendInvoiceEmailSafely(persisted.invoice(), persisted.pdfBytes());
-        return InvoiceResponse.from(
-                persisted.invoice(),
-                emailOutcome.sent(),
-                emailOutcome.message());
-    }
-
     @Transactional
     public InvoiceResponse updateInvoiceEmail(Integer id, UpdateInvoiceRequest request) {
         Invoice invoice = findInvoice(id);
@@ -225,32 +204,6 @@ public class InvoiceService {
 
         InvoicePayment payment = saveNewPayment(estimate, request.amountPaid());
         return saveInvoiceAndLinkPayment(estimate, payment, request.emailId());
-    }
-
-    private PersistedInvoiceResult persistRegeneratedInvoice(
-            Integer estimatedId,
-            Integer paymentId,
-            String emailId) {
-        estimateRepository.findLockedByEstimatedId(estimatedId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Estimate was not found."));
-        Estimate estimate = findActiveEstimate(estimatedId);
-        validateEstimateAmountBounds(estimate);
-
-        InvoicePayment payment = paymentRepository
-                .findByPaymentIdAndEstimate_EstimatedId(paymentId, estimatedId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Payment record was not found for this estimate."));
-
-        if (payment.getInvoice() != null
-                || invoiceRepository.existsByEstimate_EstimatedIdAndDateOfPayment(
-                        estimatedId, payment.getPaymentDate())) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "An invoice has already been generated for this payment.");
-        }
-
-        return saveInvoiceAndLinkPayment(estimate, payment, emailId);
     }
 
     private PersistedInvoiceResult saveInvoiceAndLinkPayment(

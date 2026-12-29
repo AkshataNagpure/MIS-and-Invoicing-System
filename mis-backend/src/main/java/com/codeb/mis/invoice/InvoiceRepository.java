@@ -1,6 +1,5 @@
 package com.codeb.mis.invoice;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -15,8 +14,6 @@ public interface InvoiceRepository extends JpaRepository<Invoice, Integer> {
     Long findMaxInvoiceNo();
 
     boolean existsByInvoiceNo(Long invoiceNo);
-
-    boolean existsByEstimate_EstimatedIdAndDateOfPayment(Integer estimatedId, LocalDateTime dateOfPayment);
 
     @EntityGraph(attributePaths = { "estimate", "chain", "chain.group" })
     List<Invoice> findAllByOrderByInvoiceNoDesc();

@@ -1,221 +1,416 @@
-# Assignment 7 – Invoice Management System
+
+
+# Assignment 7 – Invoice Management
 
 ## MIS and Invoicing System — End-User Guide
 
 ## 1. Introduction and Purpose
 
-The Invoice Management module is part of the MIS and Invoicing System. It enables administrators to generate, view, search, preview, download, update recipient email addresses for, and delete invoices generated from active estimates.
+The Invoice Management module is part of the MIS and Invoicing System. It allows administrators to generate, view, update, search, and delete invoices against existing estimates.
 
-Each invoice links directly to its associated **Estimate** and **Chain (Company)**, retrieves the Chain's **GSTIN** dynamically without hardcoding GSTIN values or tax rates, records partial and full payments sequentially, generates a downloadable PDF invoice using OpenPDF, and sends the PDF through the existing Brevo transactional email integration.
+Invoices are generated when a partial or full payment is received against an estimate. The system automatically retrieves GSTIN details from the associated Chain and generates an invoice in PDF format.
+
+The module maintains payment records and tracks the amount paid and remaining balance for each estimate.
 
 ### Main Features
 
-- Admin-only Invoice Management dashboard at `/admin/invoices`.
-- **Generate Invoice** button integrated into the **Manage Estimate** table.
-- Concurrency-safe sequential invoice numbering starting from `1` (`1, 2, 3, ..., 1000, 1001, ...`) with **no four-digit limit**, stored as `BIGINT`, and **never reused** after deletion.
-- Automatic loading of Group, Chain, Brand, Zone, Company Name, Chain GSTIN, service, pricing, delivery date, and delivery details.
-- Single **New Payment Amount** input supporting multiple partial payments and full payments.
-- Automatic cumulative **Amount Paid** (`Amount Payable − Balance`) and remaining **Balance** calculations using `BigDecimal`.
-- Separate payment history stored in `invoice_payments` with nullable `invoice_id` (`ON DELETE SET NULL`) so deleting an invoice preserves payment history, estimates, and chains.
-- Dynamic PDF generation, inline browser preview, and file download using OpenPDF.
-- Automated invoice PDF email delivery via Brevo with safe failure handling and email resend without creating duplicate invoices or payments.
-- Search by Invoice Number, Estimate ID, Chain ID, or Company Name.
-- Email-only update page (`/admin/invoices/:id/edit`).
-- Delete invoice with confirmation dialog.
+- View all generated invoices.
+- Generate invoices against existing estimates.
+- Automatically generate unique sequential invoice numbers starting from 1.
+- Record partial and full payments.
+- Automatically calculate cumulative amount paid and remaining balance.
+- Retrieve GSTIN details from the associated Chain.
+- Preview and download invoice PDFs.
+- Send generated invoices to the recipient's email address.
+- Search invoices by Invoice Number, Estimate ID, Chain ID, and Company Name.
+- Update the invoice email address.
+- Delete invoices while preserving payment records.
+- Restrict Invoice Management access to administrators.
 
 ## 2. Accessing Invoice Management
 
-1. Log in to the MIS and Invoicing System with an **ADMIN** account.
-2. Open **Manage Invoices** from the Admin Sidebar, or click **Generate Invoice** on any active estimate in **Manage Estimate**.
+1. Open the MIS and Invoicing System.
+2. Log in using an administrator account.
+3. Navigate to **Manage Invoices** from the Admin Sidebar.
+4. The Invoice Management dashboard will open.
 
-**Application Routes:**
+**Application Route:** `/admin/invoices`
 
-- Manage Invoices Dashboard: `/admin/invoices`
-- Create Invoice: `/admin/invoices/create/:estimatedId`
-- Update Invoice Email: `/admin/invoices/:id/edit`
+**Local Application URL:** `http://localhost:5173/admin/invoices`
 
-*Screenshot pending – capture from the running application.*
+### Screenshot 1 – Invoice Management Dashboard
 
-## 3. Manage Invoices Dashboard
+![Invoice Management Dashboard](../Screenshots/invoice-management-access.png)
 
-The dashboard displays:
+*Displays the Invoice Management page accessible through the Admin Sidebar.*
 
-- **Total Invoices** and **Matching Results** summary cards.
-- **Search Invoices** input (matches Invoice Number, Estimate ID, Chain ID, or Company Name).
-- **Generate from Estimate** button navigating to **Manage Estimate**.
-- Invoice table columns: `Sr. No.`, `Invoice No.`, `Estimate ID`, `Chain ID`, `Company Name`, `Service Details`, `Total Qty`, `Price Per Qty`, `Total`, `PDF` (**View** preview and **PDF** download), `Edit`, `Delete`.
+## 3. Invoice Management Dashboard
 
-*Screenshot pending – capture from the running application.*
+The Invoice Management dashboard provides an overview of all generated invoices.
 
-## 4. Invoice Numbering Rules
+Administrators can view invoice information, search for invoices, preview and download PDFs, update email addresses, and delete invoices.
 
-- Automatically generated on the **backend** using the concurrency-safe `invoice_number_sequence` table (`PESSIMISTIC_WRITE` lock).
-- Starts from `1` and increments sequentially for every new invoice (`1, 2, 3, ..., 999, 1000, 1001, ..., 10000, ...`).
-- Stored as `BIGINT` with **no four-digit restriction** and **no zero padding** (e.g., `1`, not `0001`).
-- Never decremented or reused when an invoice is deleted.
-- Existing invoice numbers are preserved when initializing the sequence (`COALESCE(MAX(invoice_no), 0) + 1`).
+### 3.1 Summary Cards
+
+The dashboard displays the total number of generated invoices.
+
+### 3.2 Invoice Search
+
+Administrators can search for invoices using the following details:
+
+- Invoice Number
+- Estimate ID
+- Chain ID
+- Company Name
+
+The search results display invoices matching the entered search information.
+
+### 3.3 Invoice Listing Table
+
+The invoice table displays the saved invoice records.
+
+| Column | Description |
+|---|---|
+| Sr. No. | Displays the serial number. |
+| Invoice No. | Displays the unique invoice number. |
+| Estimate ID | Displays the associated Estimate ID. |
+| Chain ID | Displays the associated Chain ID. |
+| Company Name | Displays the associated company name. |
+| Service Details | Displays the service included in the invoice. |
+| Total Qty | Displays the total service quantity. |
+| Price Per Qty | Displays the cost per unit. |
+| Total | Displays the total invoice amount. |
+| Actions | Provides options to view, download, edit, and delete invoices. |
+
+All monetary values are displayed in Indian Rupees (₹).
+
+### Screenshot 2 – Invoice Dashboard
+
+![Invoice Dashboard](../Screenshots/invoice-dashboard.png)
+
+*Displays the invoice listing, search option, and available invoice actions.*
+
+## 4. Invoice Numbering
+
+Invoice numbers are generated automatically by the system.
+
+### Invoice Numbering Rules
+
+- Invoice numbering starts from **1**.
+- Each newly generated invoice receives the next sequential number.
+- Invoice numbers are unique.
+- There is no four-digit limit.
+- Deleted invoice numbers are not reused.
+- The system maintains the sequence even when multiple administrators generate invoices.
+
+**Example:**
+
+| Generated Invoice | Invoice Number |
+|---|---:|
+| First Invoice | 1 |
+| Second Invoice | 2 |
+| Third Invoice | 3 |
+| Fourth Invoice | 4 |
+| 1000th Invoice | 1000 |
+| 1001st Invoice | 1001 |
 
 ## 5. Generating an Invoice from an Estimate
 
-1. Open **Manage Estimate** (`/admin/estimates`).
-2. Select an active estimate and click **Generate Invoice**.
-3. The system navigates directly to `/admin/invoices/create/:estimatedId` and loads the selected estimate's details:
-   - Preview of next sequential **Invoice No** (read-only)
-   - Group, Brand, and Zone metadata
-   - **Estimate ID**, **Chain ID**, **Company Name**, and **Chain GSTIN** (read-only)
-   - **Service Provided**, **Quantity**, **Cost per Quantity**, and **Amount Payable** (read-only)
-   - **Amount Paid (Cumulative)** and **Balance** (auto-calculated in real time)
-   - **Delivery Date** and **Other Delivery Details** (read-only)
-4. Enter the newly received payment in **New Payment Amount (Rs.)** (must be `> 0` and `≤` remaining balance).
-5. Enter the recipient **Email ID**.
-6. Click **Generate Invoice**.
-7. The backend locks the estimate row, validates the payment and remaining balance, allocates the next unique `invoice_no`, saves the new payment record, saves the invoice, links the payment to the invoice (`invoice_payments.invoice_id`), generates the PDF, and attempts to send it via Brevo.
-8. After creation, a summary banner provides **Preview PDF**, **Download PDF**, and **Go to Manage Invoices** actions.
+Administrators can generate invoices against existing estimates.
 
-### Partial and Full Payment Calculation Example
+### 5.1 Steps to Generate an Invoice
 
-For an estimate with **Amount Payable = ₹8,000.00**:
+1. Open the **Manage Estimates** dashboard.
+2. Find the estimate for which an invoice needs to be generated.
+3. Click the **Generate Invoice** button.
+4. The Create Invoice page will open with the selected estimate details.
+5. Verify the displayed estimate and Chain information.
+6. Enter the newly received payment amount.
+7. Enter the recipient's Email ID.
+8. Verify the amount paid and remaining balance.
+9. Click **Generate Invoice**.
+10. After successful submission, the invoice is generated and saved.
+11. The generated invoice PDF can be previewed and downloaded.
+
+### 5.2 Create Invoice Form Fields
+
+| Field | Description |
+|---|---|
+| Invoice No | Displays the automatically generated invoice number. |
+| Estimate ID | Displays the selected Estimate ID. |
+| Chain ID | Displays the associated Chain ID. |
+| Company Name | Displays the associated company name. |
+| GSTIN | Displays the GSTIN retrieved from the associated Chain. |
+| Service Provided | Displays the service included in the estimate. |
+| Quantity | Displays the estimated quantity. |
+| Cost Per Quantity | Displays the cost per unit. |
+| Amount Payable | Displays the total estimated amount. |
+| New Payment Amount | Enter the newly received payment amount. |
+| Amount Paid (Cumulative) | Displays the total amount received so far. |
+| Balance | Displays the remaining amount to be paid. |
+| Delivery Date | Displays the expected delivery date. |
+| Other Delivery Details | Displays additional delivery instructions or address information. |
+| Email ID | Enter the recipient's email address. |
+
+Estimate-related information is automatically fetched from the selected estimate. These details are displayed as read-only fields.
+
+### 5.3 Sample Invoice Information
+
+**Example: First Payment**
+
+| Field | Sample Value |
+|---|---|
+| Estimate ID | 1 |
+| Chain ID | 2 |
+| Company Name | Panaya |
+| Service Provided | Shaft Maintenance |
+| Quantity | 2 |
+| Cost Per Quantity | ₹4,000 |
+| Amount Payable | ₹8,000 |
+| New Payment Amount | ₹2,000 |
+| Amount Paid (Cumulative) | ₹2,000 |
+| Balance | ₹6,000 |
+
+**Example: Subsequent Payment**
+
+If another payment of ₹3,000 is received:
+
+| Field | Sample Value |
+|---|---:|
+| Amount Payable | ₹8,000 |
+| Previous Amount Paid | ₹2,000 |
+| New Payment Amount | ₹3,000 |
+| Amount Paid (Cumulative) | ₹5,000 |
+| Balance | ₹3,000 |
+
+Each newly received payment generates a separate invoice.
+
+### Screenshot 3 – Create Invoice Form
+
+![Create Invoice Form](../Screenshots/create-invoice-from-estimate.png)
+
+*Displays the Create Invoice page with the selected estimate details and payment entry field.*
+
+## 6. Payment Calculation and Tracking
+
+The system automatically calculates the cumulative amount paid and remaining balance whenever a new payment is recorded.
+
+**Calculation Formulas:**
+
+`Amount Paid (Cumulative) = Previous Amount Paid + New Payment Amount`
+
+`Balance = Amount Payable - Amount Paid (Cumulative)`
+
+**Example:**
+
+Consider an estimate with an amount payable of ₹8,000.
 
 | Payment | New Payment Amount | Cumulative Amount Paid | Remaining Balance |
-| --- | ---: | ---: | ---: |
-| First | ₹2,000.00 | ₹2,000.00 | ₹6,000.00 |
-| Second | ₹3,000.00 | ₹5,000.00 | ₹3,000.00 |
-| Third | ₹3,000.00 | ₹8,000.00 | ₹0.00 |
+|---|---:|---:|---:|
+| First Payment | ₹2,000 | ₹2,000 | ₹6,000 |
+| Second Payment | ₹3,000 | ₹5,000 | ₹3,000 |
+| Third Payment | ₹3,000 | ₹8,000 | ₹0 |
 
-- Every new payment is saved as a separate row in `invoice_payments`.
-- **Amount Paid** on each invoice represents the cumulative amount paid up to that payment (`Amount Payable − Balance`).
-- Once the remaining balance reaches `₹0.00`, no additional payments are accepted for that estimate.
+The payment history is displayed on the Create Invoice page so administrators can review previously recorded payments.
 
-*Screenshot pending – capture from the running application.*
+Once the full amount is paid, the system does not allow additional payments against that estimate.
 
-## 6. PDF Generation, Preview, and Download
+## 7. Invoice PDF Generation and Download
 
-Invoices are generated dynamically using OpenPDF (`application/pdf`). No `pdf_path` column is stored in the database.
+After an invoice is generated successfully, the system creates an invoice PDF.
 
-Each PDF includes:
+Administrators can:
 
-- Invoice Number, Invoice Date, Estimate ID, and Payment Date
-- Bill To details: Company/Chain Name, Group Name, Chain ID, **GSTIN** (from the associated Chain record), and Recipient Email
-- Service & Delivery Details: Brand Name, Zone Name, Delivery Date, and Delivery Details
-- Line item table: Service Details, Quantity, Cost per Quantity, and Amount Payable
-- Totals summary: Amount Payable, Amount Paid (Cumulative), and Outstanding Balance
-- **Payment History (Up to This Payment)** showing recorded payment transactions up to that invoice's payment date
+1. Preview the generated invoice.
+2. Download the invoice PDF.
+3. Return to the Manage Invoices dashboard.
 
-You can **Preview** (`?inline=true`) or **Download** (`attachment`) the PDF immediately after creation, from **Manage Invoices**, or from **Update Invoice** without creating duplicate invoices or payments.
+The PDF contains the following information:
 
-*Note: GSTIN is retrieved dynamically from the associated `chains` table. No hardcoded GSTIN or tax rate is applied beyond the estimate amount.*
+- Invoice Number and Invoice Date.
+- Estimate ID and Chain ID.
+- Company Name and GSTIN.
+- Group, Brand, and Zone details.
+- Service details and quantity.
+- Cost per quantity and amount payable.
+- Cumulative amount paid.
+- Outstanding balance.
+- Recipient Email ID.
+- Relevant payment history.
 
-*Screenshot pending – capture from the running application.*
+The payment history displayed in an invoice PDF includes payments recorded up to the payment associated with that invoice.
 
-## 7. Email Delivery and Failure Handling
+### Screenshot 4 – Invoice PDF Preview
 
-- Reuses the existing **Brevo** transactional email integration with the generated invoice PDF attached.
-- Invoice and payment records are committed **before** calling Brevo.
-- If Brevo is unconfigured or unavailable, the invoice and payment remain saved once (no duplicates), and a warning message is displayed.
-- Administrators can resend the invoice PDF from **Update Invoice** using **Send Invoice Email**; resending never creates another invoice or payment record.
+![Invoice PDF Preview](../Screenshots/invoice-pdf-preview.png)
 
-*Screenshot pending – capture from the running application.*
+*Displays the generated invoice PDF with invoice, company, GSTIN, service, and payment details.*
 
-## 8. Updating an Invoice
+## 8. Email Delivery
 
-1. Open **Manage Invoices** and click **Edit** on an invoice row.
-2. All invoice details remain read-only except **Email ID**.
-3. Update the recipient email address and click **Update Email**.
-4. Optionally click **Preview PDF**, **Download PDF**, or **Send Invoice Email**.
+The system sends the generated invoice PDF to the recipient's email address entered during invoice creation.
 
-Updating the email address never creates a duplicate payment or invoice. If invoice amounts or service details need changes, update the associated estimate and follow the invoice regeneration process.
+### Email Delivery Features
 
-*Screenshot pending – capture from the running application.*
+- The invoice PDF is sent as an email attachment.
+- The recipient email address is taken from the invoice form.
+- Administrators can update the email address from the Update Invoice page.
+- If email delivery fails, the invoice and payment records remain saved.
+- Email delivery can be retried without generating a duplicate invoice or payment.
 
-## 9. Deleting an Invoice and Payment Preservation
+### Screenshot 5 – Invoice Email Delivery
 
-1. Open **Manage Invoices** and click **Delete** on an invoice row.
-2. Review the confirmation dialog and click **Confirm Delete**.
-3. Only the row in `invoices` is removed.
-4. The associated **Estimate**, **Chain**, and **Payment History** (`invoice_payments`) remain intact, and the deleted invoice's payment record has its `invoice_id` set to `NULL` (`ON DELETE SET NULL`).
-5. The deleted `invoice_no` is **never reused**.
+![Invoice Email Delivery](../Screenshots/invoice-email-delivery.png)
 
-### Payment Recovery API (Backend)
+*Displays the invoice email delivery information or email notification.*
 
-If an administrator must regenerate an invoice for a previously saved payment whose invoice was deleted, the backend provides a separate recovery endpoint:
+## 9. Updating an Existing Invoice
 
-`POST /api/admin/invoices/estimate/{estimatedId}/payments/{paymentId}/regenerate`
+Administrators can update the email address associated with an existing invoice.
 
-It accepts `{"emailId": "..."}`, reuses the existing unlinked payment record (without creating a duplicate payment), allocates the next unused sequential `invoice_no`, and rejects the request with `409 Conflict` if the payment is already linked to an invoice.
+### 9.1 Steps to Update an Invoice
 
-*Screenshot pending – capture from the running application.*
+1. Open the Invoice Management dashboard.
+2. Find the invoice that needs to be updated.
+3. Click the **Edit** option.
+4. The Update Invoice page will open with the existing invoice details.
+5. Update the Email ID if required.
+6. Click the **Update Invoice** button.
+7. After successful submission, the updated email address is saved.
 
-## 10. Validation and Error Handling
+Other invoice details are displayed as read-only fields.
 
-| Scenario | Expected Behavior |
-| --- | --- |
-| Payment amount missing | `400 Bad Request` |
-| Payment amount zero or negative | `400 Bad Request` |
-| Payment exceeds remaining balance | `400 Bad Request` |
-| Estimate already fully paid | `400 Bad Request` |
-| Inactive or missing estimate | `400` / `404` |
-| Duplicate invoice for the same payment | `409 Conflict` |
-| Duplicate invoice number | Rejected by DB unique constraint |
-| Invalid Email ID | `400 Bad Request` |
-| Brevo email failure | Invoice and payment remain saved; warning displayed |
-| Concurrent payments | Locked via `PESSIMISTIC_WRITE` on estimate row to prevent overpayment |
-| Concurrent invoice creation | Unique sequential numbers via `PESSIMISTIC_WRITE` on sequence table |
-| Invoice number exceeds four digits | Allowed (`BIGINT`) |
-| `SALES_PERSON` access | `403 Forbidden` |
-| Unauthenticated access | `401 Unauthorized` |
+### Screenshot 6 – Update Invoice
 
-*Screenshot pending – capture from the running application.*
+![Update Invoice](../Screenshots/update-invoice-email.png)
 
-## 11. Role-Based Access
+*Displays the Update Invoice page with the existing invoice details and editable Email ID field.*
 
-| Role | Access |
-| --- | --- |
-| `ADMIN` | Full access to Invoice Management pages and APIs. |
-| `SALES_PERSON` | Denied (`403 Forbidden`); sidebar option is hidden. |
-| Unauthenticated | Redirected to login; backend returns `401 Unauthorized`. |
+## 10. Deleting an Invoice
 
-## 12. Database Structure
+Administrators can delete an invoice when it is no longer required.
 
-### `invoices` Table
+### 10.1 Steps to Delete an Invoice
 
-| Column | Data Type | Notes |
-| --- | --- | --- |
-| `id` | `INT` | Primary Key, Auto Increment |
-| `invoice_no` | `BIGINT` | UNIQUE, NOT NULL (sequential from `1`, never reused) |
-| `estimated_id` | `INT` | NOT NULL, FK → `estimates(estimated_id)` |
-| `chain_id` | `INT` | NOT NULL, FK → `chains(chain_id)` |
-| `service_details` | `VARCHAR(50)` | NOT NULL |
-| `qty` | `INT` | NOT NULL |
-| `cost_per_qty` | `DECIMAL(12,2)` | NOT NULL |
-| `amount_payable` | `DECIMAL(12,2)` | NOT NULL |
-| `balance` | `DECIMAL(12,2)` | NOT NULL |
-| `date_of_payment` | `DATETIME(6)` | NOT NULL |
-| `date_of_service` | `DATE` | NOT NULL |
-| `delivery_details` | `VARCHAR(100)` | Nullable |
-| `email_id` | `VARCHAR(255)` | NOT NULL |
+1. Open the Invoice Management dashboard.
+2. Find the invoice that needs to be deleted.
+3. Click the **Delete** option.
+4. Review the confirmation popup.
+5. Confirm the deletion.
+6. The selected invoice is deleted from the invoice listing.
 
-### `invoice_payments` Table
+**Important:**
 
-| Column | Data Type | Notes |
-| --- | --- | --- |
-| `payment_id` | `INT` | Primary Key, Auto Increment |
-| `estimated_id` | `INT` | NOT NULL, FK → `estimates(estimated_id)` |
-| `invoice_id` | `INT NULL` | Nullable UNIQUE FK → `invoices(id) ON DELETE SET NULL` |
-| `amount_paid` | `DECIMAL(12,2)` | NOT NULL |
-| `balance_after` | `DECIMAL(12,2)` | NOT NULL |
-| `payment_date` | `DATETIME(6)` | NOT NULL |
+- Deleting an invoice does not delete its associated estimate.
+- The payment record is preserved.
+- The payment can be linked to a newly generated invoice through the payment recovery functionality.
+- The deleted invoice number is not reused.
 
-### `invoice_number_sequence` Table
+### Screenshot 7 – Delete Invoice Confirmation
 
-| Column | Data Type | Notes |
-| --- | --- | --- |
-| `sequence_name` | `VARCHAR(50)` | Primary Key (`INVOICE_NO`) |
-| `next_value` | `BIGINT` | NOT NULL (initialized from `COALESCE(MAX(invoice_no), 0) + 1`) |
+![Delete Invoice Confirmation](../Screenshots/delete-invoice-confirmation.png)
 
-Migration script: `mis-backend/src/main/resources/db/migrations/invoice_management_schema.sql`
+*Displays the confirmation popup before deleting an invoice.*
+
+## 11. Validation and Error Handling
+
+The Invoice Management module validates invoice and payment information before processing a request.
+
+| Validation | Expected Behavior |
+|---|---|
+| Invalid Estimate ID | Displays an appropriate error message. |
+| Payment amount is empty or zero | Prevents invoice generation. |
+| Negative payment amount | Prevents invoice generation. |
+| Payment exceeds remaining balance | Rejects the payment. |
+| Estimate is fully paid | Prevents additional payments. |
+| Duplicate invoice number | Prevents duplicate invoice numbers. |
+| Invalid email address | Displays an appropriate validation error. |
+| Invoice does not exist | Displays an appropriate error response. |
+| Already linked payment | Prevents duplicate invoice generation for the same payment. |
+| Unauthorized user | Prevents access to Invoice Management. |
+
+If email delivery fails after invoice generation, the invoice and payment information remain saved.
+
+### Screenshot 8 – Invoice Validation Messages
+
+![Invoice Validation Messages](../Screenshots/invoice-validation-errors.png)
+
+*Displays validation or error messages for invalid invoice or payment information.*
+
+## 12. Role-Based Access and Database Structure
+
+### 12.1 Role-Based Access
+
+Invoice Management is available only to users with the ADMIN role.
+
+| User Role | Access |
+|---|---|
+| ADMIN | Can access and manage invoices. |
+| SALES_PERSON | Cannot access Invoice Management. |
+
+The application uses its existing authentication, JWT, and Spring Security configuration to protect the Invoice Management page and backend APIs.
+
+### 12.2 Database Structure
+
+The Invoice Management module uses the following database tables.
+
+**1. `invoices` Table**
+
+Purpose: Stores the main invoice details generated against estimates.
+
+| Column | Description |
+|---|---|
+| id | Unique identifier for each invoice. |
+| invoice_no | Unique sequential invoice number. |
+| estimated_id | References the associated estimate. |
+| chain_id | References the associated Chain. |
+| service_details | Stores the service description. |
+| qty | Stores the service quantity. |
+| cost_per_qty | Stores the cost per unit. |
+| amount_payable | Stores the total payable amount. |
+| balance | Stores the remaining balance. |
+| date_of_payment | Stores the payment date associated with the invoice. |
+| date_of_service | Stores the service delivery date. |
+| delivery_details | Stores additional delivery information. |
+| email_id | Stores the recipient's email address. |
+
+**2. `invoice_payments` Table**
+
+Purpose: Stores individual payment records separately from invoices. It helps maintain payment history even when an invoice is deleted.
+
+| Column | Description |
+|---|---|
+| payment_id | Unique identifier for each payment. |
+| estimated_id | References the associated estimate. |
+| invoice_id | References the associated invoice; can be NULL when the invoice is deleted. |
+| amount_paid | Stores the newly received payment amount. |
+| balance_after | Stores the remaining balance after the payment. |
+| payment_date | Stores the payment date. |
+
+**3. `invoice_number_sequence` Table**
+
+Purpose: Maintains the next invoice number to ensure sequential and unique invoice numbering, including when multiple administrators generate invoices.
+
+| Column | Description |
+|---|---|
+| sequence_name | Identifies the invoice number sequence. |
+| next_value | Stores the next invoice number to be generated. |
+
+### 12.3 Payment and Invoice Relationship
+
+- Each invoice is associated with an existing estimate.
+- Each newly recorded payment is stored as a separate payment record.
+- A payment is linked to its generated invoice.
+- If an invoice is deleted, its payment record is preserved.
+- A preserved payment can be used to regenerate an invoice without recording the payment again.
 
 ## 13. Conclusion
 
-The Invoice Management module delivers a secure, concurrency-safe end-to-end **Group → Chain → Brand → Zone → Estimate → Invoice** workflow in the MIS and Invoicing System with sequential `BIGINT` invoice numbering, cumulative partial/full payment tracking, Chain GSTIN retrieval, dynamic PDF preview/download, and resilient Brevo email delivery.
+The Invoice Management module allows administrators to generate, view, search, update, and delete invoices against existing estimates.
+
+It supports partial and full payments, automatic invoice numbering, GSTIN retrieval, PDF generation, email delivery, and payment tracking.
+
+By maintaining invoice and payment records separately, the module ensures that payment information is preserved even when an invoice is deleted.
 
 **End of Assignment 7**
+

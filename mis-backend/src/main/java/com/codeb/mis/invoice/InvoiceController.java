@@ -67,15 +67,6 @@ public class InvoiceController {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.createInvoice(request));
     }
 
-    @PostMapping("/estimate/{estimatedId}/payments/{paymentId}/regenerate")
-    public ResponseEntity<InvoiceResponse> regenerateInvoiceForPayment(
-            @PathVariable Integer estimatedId,
-            @PathVariable Integer paymentId,
-            @Valid @RequestBody UpdateInvoiceRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(service.regenerateInvoiceForPayment(estimatedId, paymentId, request));
-    }
-
     @PutMapping("/{id}")
     public InvoiceResponse updateInvoice(
             @PathVariable Integer id,
