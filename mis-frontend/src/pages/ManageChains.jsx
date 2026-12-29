@@ -8,6 +8,7 @@ import {
   LogOut,
   Pencil,
   Plus,
+  RotateCcw,
   UserCircle2,
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
@@ -161,6 +162,15 @@ function ManageChains() {
     setSelectedGroupId(groupIdValue)
     setMobileFilterOpen(false)
   }
+
+  function handleClearFilters() {
+    setLoading(true)
+    setError('')
+    setSelectedGroupId('ALL')
+    setMobileFilterOpen(false)
+  }
+
+  const hasActiveFilters = selectedGroupId !== 'ALL'
 
   function openAddForm() {
     setEditingChain(null)
@@ -605,7 +615,18 @@ function ManageChains() {
               </section>
             </div>
 
-            <aside className="chain-filter-panel" aria-label="Filter by Group">
+            <div className="filter-panel-stack">
+              {hasActiveFilters && (
+                <button
+                  className="btn btn-sm btn-outline-secondary w-100"
+                  onClick={handleClearFilters}
+                  type="button"
+                >
+                  <RotateCcw size={14} className="me-1" />Clear Filters
+                </button>
+              )}
+
+              <aside className="chain-filter-panel" aria-label="Filter by Group">
               <div className="chain-filter-header">
                 <div className="d-flex align-items-center gap-2">
                   <Filter size={17} aria-hidden="true" />
@@ -647,6 +668,7 @@ function ManageChains() {
                 )}
               </div>
             </aside>
+            </div>
           </div>
         </div>
       </div>

@@ -184,6 +184,68 @@ export async function activateBrand(brandId) {
   return response.data
 }
 
+export async function getZones({ groupId, chainId, brandId } = {}) {
+  const params = {}
+  if (groupId) params.groupId = groupId
+  if (chainId) params.chainId = chainId
+  if (brandId) params.brandId = brandId
+  const response = await apiClient.get('/admin/zones', {
+    params: Object.keys(params).length > 0 ? params : undefined,
+  })
+  return response.data
+}
+
+export async function getZoneSummary() {
+  const response = await apiClient.get('/admin/zones/summary')
+  return response.data
+}
+
+export async function getZoneBrandOptions(activeOnly = false) {
+  const response = await apiClient.get('/admin/zones/brands', {
+    params: { activeOnly },
+  })
+  return response.data
+}
+
+export async function getZoneChainOptions(activeOnly = false) {
+  const response = await apiClient.get('/admin/zones/chains', {
+    params: { activeOnly },
+  })
+  return response.data
+}
+
+export async function getZoneGroupOptions(activeOnly = false) {
+  const response = await apiClient.get('/admin/zones/groups', {
+    params: { activeOnly },
+  })
+  return response.data
+}
+
+export async function getZoneById(zoneId) {
+  const response = await apiClient.get(`/admin/zones/${zoneId}`)
+  return response.data
+}
+
+export async function createZone(payload) {
+  const response = await apiClient.post('/admin/zones', payload)
+  return response.data
+}
+
+export async function updateZone(zoneId, payload) {
+  const response = await apiClient.put(`/admin/zones/${zoneId}`, payload)
+  return response.data
+}
+
+export async function deactivateZone(zoneId) {
+  const response = await apiClient.patch(`/admin/zones/${zoneId}/deactivate`)
+  return response.data
+}
+
+export async function activateZone(zoneId) {
+  const response = await apiClient.patch(`/admin/zones/${zoneId}/activate`)
+  return response.data
+}
+
 export async function getSalesProfile() {
   const response = await apiClient.get('/sales/profile')
   return response.data

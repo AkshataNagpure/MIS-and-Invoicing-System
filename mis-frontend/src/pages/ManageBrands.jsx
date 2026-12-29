@@ -8,6 +8,7 @@ import {
   LogOut,
   Pencil,
   Plus,
+  RotateCcw,
   Tags,
   UserCircle2,
 } from 'lucide-react'
@@ -195,6 +196,16 @@ function ManageBrands() {
     setSelectedCompanyId(companyIdValue)
     setMobileFiltersOpen(false)
   }
+
+  function handleClearFilters() {
+    setLoading(true)
+    setError('')
+    setSelectedGroupId('ALL')
+    setSelectedCompanyId('ALL')
+    setMobileFiltersOpen(false)
+  }
+
+  const hasActiveFilters = selectedGroupId !== 'ALL' || selectedCompanyId !== 'ALL'
 
   function openAddForm() {
     setEditingBrand(null)
@@ -624,6 +635,16 @@ function ManageBrands() {
             </div>
 
             <div className="filter-panel-stack">
+              {hasActiveFilters && (
+                <button
+                  className="btn btn-sm btn-outline-secondary w-100"
+                  onClick={handleClearFilters}
+                  type="button"
+                >
+                  <RotateCcw size={14} className="me-1" />Clear Filters
+                </button>
+              )}
+
               <aside className="chain-filter-panel" aria-label="Filter by Group">
                 <div className="chain-filter-header">
                   <div className="d-flex align-items-center gap-2">

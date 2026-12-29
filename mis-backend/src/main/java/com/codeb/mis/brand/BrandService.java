@@ -12,6 +12,7 @@ import com.codeb.mis.chain.ChainGroupOptionResponse;
 import com.codeb.mis.chain.CustomerChain;
 import com.codeb.mis.chain.CustomerChainRepository;
 import com.codeb.mis.group.CustomerGroupRepository;
+import com.codeb.mis.zone.ZoneRepository;
 
 @Service
 public class BrandService {
@@ -19,14 +20,17 @@ public class BrandService {
     private final BrandRepository brandRepository;
     private final CustomerChainRepository chainRepository;
     private final CustomerGroupRepository groupRepository;
+    private final ZoneRepository zoneRepository;
 
     public BrandService(
             BrandRepository brandRepository,
             CustomerChainRepository chainRepository,
-            CustomerGroupRepository groupRepository) {
+            CustomerGroupRepository groupRepository,
+            ZoneRepository zoneRepository) {
         this.brandRepository = brandRepository;
         this.chainRepository = chainRepository;
         this.groupRepository = groupRepository;
+        this.zoneRepository = zoneRepository;
     }
 
     @Transactional(readOnly = true)
@@ -118,8 +122,11 @@ public class BrandService {
         if (!brand.isActive()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "This brand is already inactive.");
         }
-        // Note: Zone-to-Brand relationship protection is pending the Zone/SubZone module.
-        // No Zone/SubZone entity, table, or relationship exists in the project yet.
+        if (zoneRepository.existsByBrand_BrandId(brandId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "This brand cannot be deactivated because it is associated with one or more zones.");
+        }
         brand.deactivate();
         return BrandResponse.from(brandRepository.saveAndFlush(brand));
     }

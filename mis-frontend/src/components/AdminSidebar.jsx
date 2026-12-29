@@ -17,7 +17,7 @@ const NAV_ITEMS = [
   { label: 'Manage Groups', to: '/admin/groups', icon: FolderKanban, enabled: true },
   { label: 'Manage Chain', to: '/admin/chains', icon: Building2, enabled: true },
   { label: 'Manage Brands', to: '/admin/brands', icon: Tags, enabled: true },
-  { label: 'Manage SubZones', icon: MapPin, enabled: false },
+  { label: 'Manage SubZones', to: '/admin/zones', icon: MapPin, enabled: true },
   { label: 'Manage Estimate', icon: FileSpreadsheet, enabled: false },
   { label: 'Manage Invoices', icon: Receipt, enabled: false },
 ]
