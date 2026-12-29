@@ -4,6 +4,19 @@
 
 ## MIS and Invoicing System — End-User Guide
 
+### Generate Invoice Button
+
+The **Generate Invoice** button is available in Manage Estimates dashboard. Administrators can use this button to start the invoice generation process.
+
+The administrator can select the required estimate and proceed to the Create Invoice page using this option.
+
+### Screenshot – Generate Invoice Button
+
+![Generate Invoice Button](../Screenshots/generate-invoice-button.png)
+
+*Displays the Generate Invoice button on the Manage Estimates dashboard.*
+
+
 ## 1. Introduction and Purpose
 
 The Invoice Management module is part of the MIS and Invoicing System. It allows administrators to generate, view, update, search, and delete invoices against existing estimates.
@@ -19,6 +32,8 @@ The module maintains payment records and tracks the amount paid and remaining ba
 - Automatically generate unique sequential invoice numbers starting from 1.
 - Record partial and full payments.
 - Automatically calculate cumulative amount paid and remaining balance.
+- View payment history for estimates.
+- Display a message when an estimate is fully paid.
 - Retrieve GSTIN details from the associated Chain.
 - Preview and download invoice PDFs.
 - Send generated invoices to the recipient's email address.
@@ -63,7 +78,9 @@ Administrators can search for invoices using the following details:
 - Chain ID
 - Company Name
 
-The search results display invoices matching the entered search information.
+Enter the required invoice information in the search field. The dashboard displays matching invoice records.
+
+Administrators can use these search options to find a particular invoice without manually checking the entire invoice listing.
 
 ### 3.3 Invoice Listing Table
 
@@ -84,11 +101,34 @@ The invoice table displays the saved invoice records.
 
 All monetary values are displayed in Indian Rupees (₹).
 
+### 3.4 Viewing and Downloading Invoices
+
+Administrators can use the available invoice actions:
+
+- **View PDF:** Opens the generated invoice PDF for preview.
+- **Download PDF:** Downloads the invoice PDF to the computer.
+- **Edit:** Opens the Update Invoice page.
+- **Delete:** Opens the invoice deletion confirmation.
+
+The View PDF option allows administrators to check invoice details before downloading or sharing the document.
+
 ### Screenshot 2 – Invoice Dashboard
 
 ![Invoice Dashboard](../Screenshots/invoice-dashboard.png)
 
 *Displays the invoice listing, search option, and available invoice actions.*
+
+### Screenshot 3 – Invoice Search
+
+![Invoice Search](../Screenshots/invoice-search.png)
+
+*Displays the search functionality using Invoice Number, Estimate ID, Chain ID, or Company Name.*
+
+### Screenshot 4 – View Invoice PDF Option
+
+![View Invoice PDF Option](../Screenshots/invoice-view-pdf-option.png)
+
+*Displays the View PDF option available for a generated invoice.*
 
 ## 4. Invoice Numbering
 
@@ -185,7 +225,7 @@ If another payment of ₹3,000 is received:
 
 Each newly received payment generates a separate invoice.
 
-### Screenshot 3 – Create Invoice Form
+### Screenshot 5 – Create Invoice Form
 
 ![Create Invoice Form](../Screenshots/create-invoice-from-estimate.png)
 
@@ -211,9 +251,47 @@ Consider an estimate with an amount payable of ₹8,000.
 | Second Payment | ₹3,000 | ₹5,000 | ₹3,000 |
 | Third Payment | ₹3,000 | ₹8,000 | ₹0 |
 
-The payment history is displayed on the Create Invoice page so administrators can review previously recorded payments.
+### 6.1 Payment History
 
-Once the full amount is paid, the system does not allow additional payments against that estimate.
+The Create Invoice page displays the payment history of the selected estimate.
+
+Administrators can view previously recorded payments, including:
+
+- Payment ID
+- Payment Amount
+- Remaining Balance After Payment
+- Payment Date
+
+This helps administrators check previous payments before recording a new payment.
+
+### 6.2 Fully Paid Estimate
+
+When the total amount payable has been received, the estimate is considered fully paid.
+
+When an administrator opens the Generate Invoice option for a fully paid estimate:
+
+- The previously recorded payment history is displayed.
+- The cumulative amount paid equals the total amount payable.
+- The remaining balance is ₹0.
+- The system prevents additional payments.
+
+The following message is displayed:
+
+**"This estimate is already fully paid. No additional payments can be recorded."**
+
+No new payment or invoice can be generated through the normal payment entry process for that fully paid estimate.
+
+### Screenshot 6 – Payment History
+
+![Payment History](../Screenshots/invoice-payment-history.png)
+
+*Displays previously recorded payments for the selected estimate, including payment amounts and remaining balances.*
+
+### Screenshot 7 – Fully Paid Estimate Message
+
+![Fully Paid Estimate](../Screenshots/invoice-fully-paid-message.png)
+
+*Displays the payment history and message shown when an estimate is already fully paid.*
 
 ## 7. Invoice PDF Generation and Download
 
@@ -240,7 +318,7 @@ The PDF contains the following information:
 
 The payment history displayed in an invoice PDF includes payments recorded up to the payment associated with that invoice.
 
-### Screenshot 4 – Invoice PDF Preview
+### Screenshot 8 – Invoice PDF Preview
 
 ![Invoice PDF Preview](../Screenshots/invoice-pdf-preview.png)
 
@@ -258,11 +336,11 @@ The system sends the generated invoice PDF to the recipient's email address ente
 - If email delivery fails, the invoice and payment records remain saved.
 - Email delivery can be retried without generating a duplicate invoice or payment.
 
-### Screenshot 5 – Invoice Email Delivery
+### Screenshot 9 – Invoice Email Delivery
 
 ![Invoice Email Delivery](../Screenshots/invoice-email-delivery.png)
 
-*Displays the invoice email delivery information or email notification.*
+*Displays the received invoice email with the invoice PDF attached.*
 
 ## 9. Updating an Existing Invoice
 
@@ -280,7 +358,7 @@ Administrators can update the email address associated with an existing invoice.
 
 Other invoice details are displayed as read-only fields.
 
-### Screenshot 6 – Update Invoice
+### Screenshot 10 – Update Invoice
 
 ![Update Invoice](../Screenshots/update-invoice-email.png)
 
@@ -305,7 +383,7 @@ Administrators can delete an invoice when it is no longer required.
 - The payment record is preserved in payment history (`invoice_id` is set to `NULL`).
 - The deleted invoice number is not reused.
 
-### Screenshot 7 – Delete Invoice Confirmation
+### Screenshot 11 – Delete Invoice Confirmation
 
 ![Delete Invoice Confirmation](../Screenshots/delete-invoice-confirmation.png)
 
@@ -321,7 +399,7 @@ The Invoice Management module validates invoice and payment information before p
 | Payment amount is empty or zero | Prevents invoice generation. |
 | Negative payment amount | Prevents invoice generation. |
 | Payment exceeds remaining balance | Rejects the payment. |
-| Estimate is fully paid | Prevents additional payments. |
+| Estimate is fully paid | Displays the fully paid message and prevents additional payments. |
 | Duplicate invoice number | Prevents duplicate invoice numbers. |
 | Invalid email address | Displays an appropriate validation error. |
 | Invoice does not exist | Displays an appropriate error response. |
@@ -329,7 +407,7 @@ The Invoice Management module validates invoice and payment information before p
 
 If email delivery fails after invoice generation, the invoice and payment information remain saved.
 
-### Screenshot 8 – Invoice Validation Messages
+### Screenshot 12 – Invoice Validation Messages
 
 ![Invoice Validation Messages](../Screenshots/invoice-validation-errors.png)
 
